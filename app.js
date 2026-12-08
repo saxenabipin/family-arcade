@@ -104,6 +104,14 @@ function fxStop(){if(!FX.on)return;FX.on=false;cancelAnimationFrame(FX.raf);FX.c
 function fxSync(){const want=host&&S.g==="lobby"&&!(matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);if(!want){fxStop();return}
  if(!FX.cv){FX.cv=document.createElement("canvas");FX.cv.className="bk-cv";bkp.append(FX.cv);FX.x=FX.cv.getContext("2d");addEventListener("resize",()=>{fxSize();if(FX.on)FX.st=FXD[FX.th].init(FX.cv.width,FX.cv.height)})}
  const k=FXD[curTh]?curTh:"general";if(FX.on&&FX.th===k)return;FX.th=k;fxSize();FX.st=FXD[k].init(FX.cv.width,FX.cv.height);FX.on=true;FX.last=performance.now();cancelAnimationFrame(FX.raf);FX.cv.classList.add("on");FX.raf=requestAnimationFrame(fxLoop)}
+/* ---------- lobby fit: scale the lobby content to fit the screen, then centre it below the title ---------- */
+function fitLobby(){const st=document.querySelector(".lobv>.stage"),br=document.querySelector(".lobv>.brand");if(!st||!br)return;
+ st.style.transform="";st.style.width="";st.style.marginBottom="";if(innerWidth<1000)return;
+ const avail=innerHeight-br.getBoundingClientRect().bottom-Math.max(64,innerHeight*.065);let s=1,nat=st.offsetHeight;
+ for(let i=0;i<4&&nat>avail*1.005;i++){s=Math.max(.5,Math.min(1,avail/nat*s));st.style.transformOrigin="top left";st.style.width=(100/s)+"%";st.style.transform="scale("+s+")";nat=st.offsetHeight*s;if(s<=.5)break}
+ if(s<1)st.style.marginBottom=(-(st.offsetHeight*(1-s)))+"px"}
+new MutationObserver(()=>{if(document.querySelector(".lobv"))fitLobby()}).observe(app,{childList:true});
+addEventListener("resize",()=>{if(document.querySelector(".lobv"))fitLobby()});
 /* ---------- random photo backdrops ---------- */
 const BKI={general:["1683593962028-4f869c7cd342","1777120032206-7094d3ef151f","1757381133477-306ae6ccc640","1771368188458-302d6396c33f","1575252663512-b25714ec27f9","1530103862676-de8c9debad1d"],
 christmas:["1767029497569-b1d1869c7574","1612979168796-bcae1575b8c5","1765470440512-dc6fae4d326e","1609124961674-e9830bc7f9f6","1574696529617-c9084c995747","1765470440345-ce787c0dc5fe","1765234829525-c68d65d87a23"],
@@ -316,8 +324,9 @@ function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel=gm[0].id
  const url=location.origin+location.pathname+"?join="+S.code.toUpperCase();
  let qr="";try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){console.error(e)}
  const ids=Object.keys(S.pl);
+ const brand=h("div","brand",null,b=>b.append(h("div","em",T().e),h("h1","hero",null,x=>{x.append(T().t,h("small",0,"Scan to join. Everyone plays on their phone."))})));
  const left=h("div","col",null,c=>{
-  c.append(h("div","brand",null,b=>b.append(h("div","em",T().e),h("h1","hero",null,x=>{x.append(T().t,h("small",0,"Scan to join. Everyone plays on their phone."))}))),
+  c.append(
    h("div","join glass",null,j=>{j.append(h("div","qr",null,q=>q.innerHTML=qr),h("div","jt",null,t=>{t.append(h("div","lbl","Room code"),h("div","code",null,k=>[...S.code.toUpperCase()].forEach(ch=>k.append(h("span",0,ch)))),h("div","url",url.replace(/^https?:\/\//,"")))}))}),
    h("div","dock glass",null,d=>{d.append(h("h3",0,null,t=>t.append(h("span",0,"Players"),h("b",0,n))),h("div","pl",null,pl=>{
     if(!n)pl.append(h("div","empty",null,e=>e.append("Waiting for players",h("span","dots"))));
@@ -328,7 +337,7 @@ function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel=gm[0].id
    h("div","prev glass",null,p=>p.append(h("div","pt",null,t=>t.append(h("h2",0,g0.n),h("p",0,n>=2?n+" players are ready.":n===1?"One player so far. Games are better with 2 or more.":"Waiting for the first player to scan the code."))),
     btn(n>=2?"\u25b6  Start game":"Waiting for at least 2 players",g0.go,"btn cta"),n===1?btn("Start anyway",g0.go,"btn alt small"):"")))});
  const b=right.querySelector(".cta");if(b)b.disabled=n<2;
- return h("div","stage",null,s=>s.append(left,right))}
+ return h("div","lobv",null,v=>v.append(brand,h("div","stage",null,s=>s.append(left,right))))}
 
 const pwall=()=>h("div","pwall",null,w=>(S.pat||[]).forEach(id=>{const p=PT.find(x=>x.id===id),won=S.wn&&S.wn[id];w.append(h("div","pw"+(won?" won":""),null,d=>d.append(h("b",0,p.n),h("span",won?"wn":"mut",won?"🏆 "+won.join(", "):"Open"))))}));
 const mini=p=>h("div","mini",null,m=>{for(let i=0;i<25;i++)m.append(h("i",!p.m||p.m.includes(i)?"on":""));if(p.r)m.append(h("em",0,p.r))});

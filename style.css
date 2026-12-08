@@ -450,3 +450,8 @@ h1.hero small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;f
 .adm-gate{max-width:420px;margin:12vh auto 0;padding:26px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:stretch;background:rgba(14,16,34,.9)}
 .adm-gate h2{margin:0}.adm-gate .lic{font-size:2.4rem}
 @media(max-width:640px){.adm-ops{columns:1}.adm-row{flex-direction:column}}
+
+/* lobby: title stays at the top, the QR box, players and game tiles sit in the vertical middle */
+.lobv{display:flex;flex-direction:column;min-height:calc(100vh - 142px);min-height:calc(100dvh - 142px)}
+.lobv>.stage{margin:auto 0;padding:1.2vh 0}
+.lobv>.brand{margin-bottom:1.2vw}
