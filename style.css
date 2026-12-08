@@ -163,3 +163,18 @@ h1{font-size:clamp(1.8rem,6vw,3rem)}h2{font-size:clamp(1.5rem,4vw,2.6rem)}
 .gl{display:flex;gap:.8vw;justify-content:center;flex-wrap:wrap}
 .gchip{background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:.5em 1em;font-weight:600}
 @media(max-width:760px){.lcs{grid-template-columns:1fr}#app.land{justify-content:flex-start;padding-top:calc(24px + env(safe-area-inset-top,0px))}.arr{display:none}.steps{flex-direction:column;align-items:stretch}.gchip{font-size:.9em}}
+
+/* bingo win pop + mute */
+.winpop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle at center,rgba(12,12,30,.9),rgba(0,0,0,.96));backdrop-filter:blur(6px);animation:wpf .3s both;cursor:pointer}
+.wp-card{text-align:center;animation:wpz .75s cubic-bezier(.2,1.4,.4,1) both;max-width:90vw}
+.wp-av .av{--s:clamp(110px,16vw,260px)}
+.wp-av{filter:drop-shadow(0 0 40px var(--glow))}
+.wp-name{font-size:clamp(2.4rem,8vw,8rem);font-weight:800;line-height:1.05;margin:.1em 0}
+.wp-sub{font-size:clamp(1.4rem,3.4vw,3.4rem);font-weight:800;color:var(--go);letter-spacing:.2em;text-shadow:0 0 30px var(--glow)}
+.wp-pats{display:flex;gap:2vw;justify-content:center;flex-wrap:wrap;margin-top:1.2vw}
+.wp-p{width:clamp(110px,12vw,200px);padding:1vw;background:var(--cd2);border:1px solid var(--go);border-radius:20px;font-size:clamp(14px,1.3vw,22px)}
+.wp-p b{display:block;margin-top:.5em}
+@keyframes wpz{0%{transform:scale(0) rotate(-8deg);opacity:0}60%{transform:scale(1.12) rotate(2deg);opacity:1}100%{transform:none}}
+@keyframes wpf{from{opacity:0}to{opacity:1}}
+.mute{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:5;font-size:1.2rem;padding:8px 12px;border-radius:14px;border:1px solid var(--ln);background:var(--cd2);color:var(--fg);cursor:pointer;backdrop-filter:blur(12px)}
+@media(prefers-reduced-motion:reduce){.wp-card,.winpop{animation:none}}

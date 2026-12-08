@@ -21,7 +21,15 @@ const LS={get(){try{return JSON.parse(localStorage.getItem("fa_player")||"null")
 const SAVED=(()=>{const v=LS.get();return v&&v.id&&v.code&&Date.now()-v.t<432e5?v:null})();
 const myId=SAVED?SAVED.id:Math.random().toString(36).slice(2,9);
 let joined=false;
-function chime(){try{const c=chime.c||(chime.c=new(window.AudioContext||window.webkitAudioContext)());if(c.resume)c.resume();[660,880,1175].forEach((f,i)=>{const t=c.currentTime+i*.11,o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.35)})}catch(e){}}
+let muted=false;
+function ac(){if(muted)return null;try{const c=chime.c||(chime.c=new(window.AudioContext||window.webkitAudioContext)());if(c.resume)c.resume();return c}catch(e){return null}}
+function tone(c,f,t,d,type,vol,to){const o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function chime(){const c=ac();if(!c)return;[660,880,1175].forEach((f,i)=>tone(c,f,c.currentTime+i*.11,.3,"sine",.14))}
+function buzz(){const c=ac();if(!c)return;const t=c.currentTime;tone(c,311,t,.38,"sawtooth",.16,277);tone(c,277,t+.4,.38,"sawtooth",.16,247);tone(c,233,t+.8,.8,"sawtooth",.18,155)}
+function applause(){const c=ac();if(!c)return;const sr=c.sampleRate,buf=c.createBuffer(1,sr*2,sr),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const T=c.currentTime+.15;for(let i=0;i<110;i++){const r=Math.random(),t=T+r*2.6,env=Math.sin(Math.PI*Math.min(1,r*.95+.03)),sc=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();sc.buffer=buf;f.type="bandpass";f.frequency.value=1200+Math.random()*2800;f.Q.value=.9;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5*(.3+.7*env)*(.4+Math.random()*.6),t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.05+Math.random()*.05);sc.connect(f);f.connect(g);g.connect(c.destination);sc.start(t,Math.random()*1.7,.14)}
+ [523,659,784,1047].forEach((f,i)=>tone(c,f,c.currentTime+i*.12,.45,"triangle",.12))}
 const N=()=>Object.keys(S.pl).length;
 const TVC=h("canvas","cv"),PC=h("canvas","cv"),TS={},PS={};
 TVC.width=PC.width=800;TVC.height=PC.height=500;
@@ -77,7 +85,7 @@ function landing(){
 const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
 
 /* ---------- host logic ---------- */
-async function startHost(){host=true;try{chime.c=chime.c||new(window.AudioContext||window.webkitAudioContext)();chime.c.resume()}catch(e){}S={g:"lobby",v:0,th:"general",sel:"trivia",pl:{},code:Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz"[Math.random()*23|0]).join("")};
+async function startHost(){host=true;try{chime.c=chime.c||new(window.AudioContext||window.webkitAudioContext)();chime.c.resume();mkMute()}catch(e){}S={g:"lobby",v:0,th:"general",sel:"trivia",pl:{},code:Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz"[Math.random()*23|0]).join("")};
  if(!await conn(S.code))return fail();R.on("a",onA);setInterval(()=>R.emit("st",S).catch(()=>{}),2000);render()}
 const up=()=>{S.v++;R.emit("st",S).catch(()=>{});render()};
 const menu=()=>{S.g="lobby";up()};
@@ -98,14 +106,14 @@ function togglePat(id){S.pat=PT.map(x=>x.id).filter(x=>x===id?!S.pat.includes(x)
 function startBingo(){if(!S.pat.length)return;S.ph="play";S.called=[];S.last=0;S.done=false;S.wn={};S.wi={};S.wc={};S.fh=[];S.msg="";up()}
 function drawNum(){const left=[];for(let i=1;i<=75;i++)if(!S.called.includes(i))left.push(i);if(!left.length||S.done)return;S.last=left[Math.random()*left.length|0];S.called.push(S.last);S.msg="";up()}
 function claim(id,c){const ok=Array.isArray(c)&&c.length===25&&new Set(c).size===25&&c.every((n,i)=>i===12?n===0:Number.isInteger(n)&&n>(i%5)*15&&n<=(i%5)*15+15);
- if(!ok||!S.pl[id])return;const cnt=S.called.length,cs=new Set(S.called),mk=i=>i===12||cs.has(c[i]),all=m=>m.every(mk),won=[];
- const award=pid=>{const x=PT.find(q=>q.id===pid);(S.wi[pid]=S.wi[pid]||[]).push(id);S.wn[pid]=(S.wn[pid]||[]).concat(S.pl[id].n);S.wc[pid]=cnt;S.pl[id].s+=x.pts;won.push(x.n)};
+ if(!ok||!S.pl[id])return;const cnt=S.called.length,cs=new Set(S.called),mk=i=>i===12||cs.has(c[i]),all=m=>m.every(mk),won=[],wonIds=[];
+ const award=pid=>{const x=PT.find(q=>q.id===pid);wonIds.push(pid);(S.wi[pid]=S.wi[pid]||[]).push(id);S.wn[pid]=(S.wn[pid]||[]).concat(S.pl[id].n);S.wc[pid]=cnt;S.pl[id].s+=x.pts;won.push(x.n)};
  const open=pid=>S.pat.includes(pid)&&!(S.wi[pid]||[]).includes(id)&&(!(S.wi[pid]||[]).length||S.wc[pid]===cnt);
  if(open("e5")&&c.filter((n,i)=>i!==12&&cs.has(n)).length>=5)award("e5");
  PT.filter(x=>x.m&&x.id!=="e5").forEach(x=>{if(open(x.id)&&all(x.m))award(x.id)});
  if(all(c.map((_,i)=>i))){let g=S.fh.find(x=>x.ids.includes(id));if(!g){g=S.fh.find(x=>x.c===cnt);if(!g){g={c:cnt,ids:[]};S.fh.push(g)}g.ids.push(id)}const pid="f"+(S.fh.indexOf(g)+1);if(pid.length===2&&+pid[1]<=3&&open(pid))award(pid)}
- if(won.length){S.msg="🎉 "+S.pl[id].n+" won "+won.join(" + ")+"!";if(S.pat.every(q=>(S.wi[q]||[]).length)){S.done=true;S.msg+=" All patterns won. Game over!"}}
- else S.msg=S.pl[id].n+" shouted BINGO but has no new pattern!";up()}
+ if(won.length){applause();winPop(S.pl[id],wonIds);S.msg="🎉 "+S.pl[id].n+" won "+won.join(" + ")+"!";if(S.pat.every(q=>(S.wi[q]||[]).length)){S.done=true;S.msg+=" All patterns won. Game over!"}}
+ else{buzz();S.msg=S.pl[id].n+" shouted BINGO but has no new pattern!"}up()}
 function drawRound(){const ids=Object.keys(S.pl);if(!ids.length)return;S.dr=ids[(ids.indexOf(S.dr)+1)%ids.length];S.w=W[Math.random()*W.length|0];S.g="draw";S.ph="d";S.gl=[];S.by="";S.rd=(S.rd||0)+1;wipe(TVC,TS);up()}
 function guess(id,t){const nz=s=>s.toLowerCase().replace(/[^a-z]/g,"");S.gl=[...S.gl.slice(-4),{n:S.pl[id].n,t}];
  if(nz(t)&&nz(t)===nz(S.w)){S.pl[id].s+=100;if(S.pl[S.dr])S.pl[S.dr].s+=50;S.ph="r";S.by=S.pl[id].n}up()}
@@ -150,10 +158,16 @@ function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel="trivia"
  return h("div","stage",null,s=>s.append(left,right))}
 
 const pwall=()=>h("div","pwall",null,w=>(S.pat||[]).forEach(id=>{const p=PT.find(x=>x.id===id),won=S.wn&&S.wn[id];w.append(h("div","pw"+(won?" won":""),null,d=>d.append(h("b",0,p.n),h("span",won?"wn":"mut",won?"🏆 "+won.join(", "):"Open"))))}));
+const mini=p=>h("div","mini",null,m=>{for(let i=0;i<25;i++)m.append(h("i",!p.m||p.m.includes(i)?"on":""));if(p.r)m.append(h("em",0,p.r))});
+let wpT;
+function winPop(pl,ids){document.querySelectorAll(".winpop").forEach(e=>e.remove());clearTimeout(wpT);
+ const o=h("div","winpop",null,d=>d.append(h("div","wp-card",null,c=>{c.append(h("div","wp-av",null,a=>a.append(av(pl.a,150))),h("div","wp-name hero",pl.n),h("div","wp-sub","BINGO!"),h("div","wp-pats",null,w=>ids.forEach(id=>{const p=PT.find(x=>x.id===id);w.append(h("div","wp-p",null,q=>q.append(mini(p),h("b",0,p.n))))})))})));
+ o.onclick=()=>o.remove();document.body.append(o);wpT=setTimeout(()=>o.remove(),4500)}
+function mkMute(){if(document.querySelector(".mute"))return;const b=h("button","mute","\ud83d\udd0a");b.setAttribute("aria-label","Mute sounds");b.onclick=()=>{muted=!muted;b.textContent=muted?"\ud83d\udd07":"\ud83d\udd0a"};document.body.append(b)}
 function bingoPick(){const n=S.pat.length;
  return h("div",0,null,w=>w.append(h("h2",0,"🎱 Choose the winning patterns"),h("p","mut","Tap to select. The game starts when you press Start."),
   h("div","pkg",null,g=>PT.forEach(p=>g.append(h("button","pk"+(S.pat.includes(p.id)?" sel":""),null,b=>{b.onclick=()=>togglePat(p.id);
-   b.append(h("div","mini",null,m=>{for(let i=0;i<25;i++)m.append(h("i",!p.m||p.m.includes(i)?"on":""));if(p.r)m.append(h("em",0,p.r))}),h("div","pn",p.n),h("span","ck","✓"))})))),
+   b.append(mini(p),h("div","pn",p.n),h("span","ck","✓"))})))),
   h("div","row",null,r=>r.append(btn(n?"▶  Start game ("+n+" pattern"+(n>1?"s":"")+")":"Pick at least one pattern",startBingo,"btn big cta",0)))));}
 function bingoPlay(){return h("div",0,null,w=>w.append(h("div","bhead",null,t=>{t.append(h("div","ball"+(S.last?"":" idle"),null,b=>{b.append(h("small",0,S.last?"BINGO"[(S.last-1)/15|0]:"🎱"),h("b",0,S.last||"Ready?"))}),h("div","rec",null,r=>S.called.slice(-6,-1).reverse().forEach(n=>r.append(h("div","bn on",n)))),pwall())}),
   h("div",S.done?"win":"mut",S.msg||"Called "+S.called.length+" of 75"),
