@@ -15,32 +15,11 @@ const avv=x=>PH_OK(x)?x:(x|0);
 const BGC=["#7c6cff","#22c7b8","#f5b942","#ef4d6b","#34b27b","#f0640f","#ec4899","#3b82f6"];
 const cv=n=>{const c=document.createElement("canvas");c.width=c.height=n;return c};
 function loadSq(file,n){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const c=cv(n),m=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);URL.revokeObjectURL(u);ok(c)}catch(e){no(e)}};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
-/* photo props: vector shapes in a 100-wide box, drawn onto the photo before it is shrunk. slot = head | eyes | face */
-const star=(cx,cy,R,r)=>{let d="";for(let i=0;i<10;i++){const q=Math.PI/5*i-Math.PI/2,k=i%2?r:R;d+=(i?"L":"M")+(cx+k*Math.cos(q)).toFixed(1)+" "+(cy+k*Math.sin(q)).toFixed(1)}return d+"Z"};
-const PROPS={
- santa:{n:"Santa hat",slot:"head",h:72,sh:[{d:"M10 58C12 30 40 8 70 12C86 14 94 28 88 44L92 60L8 60Z",f:"#d62828"},{d:"M4 52H96V68H4Z",f:"#fff",r:7},{c:[90,44,9],f:"#fff"}]},
- party:{n:"Party hat",slot:"head",h:90,sh:[{d:"M50 4L84 84H16Z",f:"#ec4899"},{d:"M38 38L62 38L68 52L32 52Z",f:"#fde047"},{d:"M26 66L74 66L78 78L22 78Z",f:"#fde047"},{c:[50,6,8],f:"#14b8a6"}]},
- cap:{n:"Cap",slot:"head",h:62,sh:[{d:"M12 58C12 22 32 6 55 6C78 6 90 24 90 58Z",f:"#2563eb"},{d:"M58 54C74 48 98 50 106 60C98 68 70 66 56 60Z",f:"#1e40af"},{c:[55,8,4],f:"#1e3a8a"}]},
- crown:{n:"Crown",slot:"head",h:62,sh:[{d:"M8 58L8 20L30 38L50 8L70 38L92 20L92 58Z",f:"#f5b942",s:"#b8860b",l:3},{c:[50,16,4],f:"#ef4444"},{c:[12,24,4],f:"#3b82f6"},{c:[88,24,4],f:"#3b82f6"},{d:"M8 46H92V58H8Z",f:"#d99a1e"}]},
- cowboy:{n:"Cowboy hat",slot:"head",h:62,sh:[{d:"M0 48C14 64 86 64 100 48C92 38 72 44 50 44C28 44 8 38 0 48Z",f:"#8b5a2b"},{d:"M28 46C26 12 38 6 50 14C62 6 74 12 72 46Z",f:"#a9713a"},{d:"M28 40H72L72 46H28Z",f:"#4a2c10"}]},
- antlers:{n:"Antlers",slot:"head",h:70,sh:[{d:"M34 66C30 44 22 34 14 10M26 42L8 38M20 26L4 20",s:"#7a4b21",l:6,cap:1},{d:"M66 66C70 44 78 34 86 10M74 42L92 38M80 26L96 20",s:"#7a4b21",l:6,cap:1}]},
- shades:{n:"Sunglasses",slot:"eyes",h:38,sh:[{d:"M4 4H46V18C46 30 38 36 26 36C12 36 4 30 4 18Z",f:"#111"},{d:"M54 4H96V18C96 30 88 36 74 36C62 36 54 30 54 18Z",f:"#111"},{d:"M46 10Q50 5 54 10",s:"#111",l:4},{d:"M10 10L22 10",s:"rgba(255,255,255,.45)",l:3,cap:1},{d:"M60 10L72 10",s:"rgba(255,255,255,.45)",l:3,cap:1}]},
- round:{n:"Glasses",slot:"eyes",h:38,sh:[{c:[26,20,16],f:"rgba(255,255,255,.14)",s:"#1f2937",l:3.5},{c:[74,20,16],f:"rgba(255,255,255,.14)",s:"#1f2937",l:3.5},{d:"M42 18Q50 12 58 18",s:"#1f2937",l:3.5},{d:"M10 18L2 14M90 18L98 14",s:"#1f2937",l:3.5,cap:1}]},
- goggles:{n:"Goggles",slot:"eyes",h:42,sh:[{d:"M0 14H8M92 14H100",s:"#111",l:7,cap:1},{d:"M8 6H92Q98 6 98 14V28Q98 38 88 38H12Q2 38 2 28V14Q2 6 8 6Z",f:"rgba(90,210,255,.5)",s:"#1f2937",l:5},{d:"M50 6V38",s:"#1f2937",l:5},{d:"M14 14L30 14",s:"rgba(255,255,255,.7)",l:4,cap:1}]},
- stars:{n:"Star glasses",slot:"eyes",h:44,sh:[{d:star(26,22,22,10),f:"#ffd45e",s:"#d4a72c",l:2.5},{d:star(74,22,22,10),f:"#ffd45e",s:"#d4a72c",l:2.5},{d:"M44 18Q50 14 56 18",s:"#d4a72c",l:3.5}]},
- stache:{n:"Moustache",slot:"face",h:30,sh:[{d:"M50 12C40 2 20 2 4 14C14 28 36 24 50 18C64 24 86 28 96 14C80 2 60 2 50 12Z",f:"#2b1b12"}]},
- nose:{n:"Red nose",slot:"face",h:30,sh:[{c:[50,15,14],f:"#ef2b2b",s:"#a31515",l:2},{c:[45,10,4],f:"rgba(255,255,255,.7)"}]}
-};
-const PSLOT={head:{x:.5,y:.16,s:.48},eyes:{x:.5,y:.34,s:.4},face:{x:.5,y:.47,s:.22}};
-function drawProp(x,id,cx,cy,w){const p=PROPS[id];if(!p)return;const k=w/100;x.save();x.translate(cx-w/2,cy-p.h*k/2);x.scale(k,k);x.lineJoin="round";
- p.sh.forEach(o=>{x.beginPath();if(o.c)x.arc(o.c[0],o.c[1],o.c[2],0,7);else if(o.r){const P=new Path2D(o.d);x.fillStyle=o.f;x.fill(P);return}else{const P=new Path2D(o.d);if(o.f){x.fillStyle=o.f;x.fill(P)}if(o.s){x.strokeStyle=o.s;x.lineWidth=o.l||2;x.lineCap=o.cap?"round":"butt";x.stroke(P)}return}
-  if(o.f){x.fillStyle=o.f;x.fill()}if(o.s){x.strokeStyle=o.s;x.lineWidth=o.l||2;x.stroke()}});x.restore()}
-function drawProps(x,n,P){["head","eyes","face"].forEach(sl=>{const o=P[sl];if(o)drawProp(x,o.id,o.x*n,o.y*n,o.s*n)})}
 let segP=null;
 function segLoad(){return segP||(segP=new Promise((ok,no)=>{const s=document.createElement("script");s.src="vendor/selfie/selfie_segmentation.js";s.onload=()=>{try{const g=new window.SelfieSegmentation({locateFile:f=>"vendor/selfie/"+f});g.setOptions({modelSelection:0});g.initialize().then(()=>ok(g),no)}catch(e){no(e)}};s.onerror=no;document.head.append(s)}).catch(e=>{segP=null;throw e}))}
 async function cutOut(sq){const g=await segLoad();const mask=await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error("timeout")),20000);g.onResults(r=>{clearTimeout(t);const m=cv(256);m.getContext("2d").drawImage(r.segmentationMask,0,0,256,256);ok(m)});g.send({image:sq}).catch(no)});
  const c=cv(256),x=c.getContext("2d");x.drawImage(mask,0,0);x.globalCompositeOperation="source-in";x.drawImage(sq,0,0,256,256);return c}
-function photoUrl(src){const c=cv(96),x=c.getContext("2d");x.drawImage(src,0,0,96,96);const d=c.toDataURL("image/jpeg",.72);if(!PH_OK(d))throw new Error("size");return d}
+function photoUrl(src,col){const c=cv(88),x=c.getContext("2d");if(col){x.fillStyle=col;x.fillRect(0,0,88,88)}x.drawImage(src,0,0,88,88);const d=c.toDataURL("image/jpeg",.72);if(!PH_OK(d))throw new Error("size");return d}
 function theme(k){if(!TH[k])k="general";if(k===curTh)return;curTh=k;const t=TH[k];document.documentElement.dataset.th=k;Q=t.q;W=t.w;document.title=t.t;gar.textContent=(t.g+" ").repeat(14);
  fl.replaceChildren(...Array.from({length:14},(_,i)=>{const s=h("span",0,t.f);s.style.cssText="left:"+(i*7+Math.random()*5)+"%;font-size:"+(16+Math.random()*18)+"px;animation-duration:"+(9+Math.random()*9)+"s;animation-delay:-"+Math.random()*12+"s";return s}))}
 theme("general");
@@ -188,33 +167,16 @@ function landing(){
  bkVid(true);
  const n=h("input","in");n.placeholder="Your nickname";n.maxLength=14;n.autocomplete="nickname";n.value=SAVED?SAVED.n:"";
  const c=h("input","in code-in");c.placeholder="ROOM CODE";c.maxLength=4;c.autocapitalize="characters";c.autocomplete="off";c.value=PRE.toUpperCase();
- const pv=h("div","phrow");let phO="",phSq=null,phCut=null,phC=0,phP={},phBusy=false,phMsg="";
+ const pv=h("div","phrow");let phO="",phCut=null,phC=0,phBusy=false,phMsg="";
  const mark=()=>[...pk.children].forEach((x,j)=>x.className=j===myAv?"sel":"");
- const baseCv=()=>{const c=cv(256),x=c.getContext("2d");if(phCut&&phC>=0){x.fillStyle=BGC[phC];x.fillRect(0,0,256,256);x.drawImage(phCut,0,0)}else x.drawImage(phSq,0,0,256,256);return c};
- const compose=()=>{const c=baseCv();drawProps(c.getContext("2d"),256,phP);return photoUrl(c)};
- const useBg=()=>{try{myAv=phSq?compose():phO}catch(e){myAv=phO}showPv();mark()};
- const reset=()=>{phO="";phSq=null;phCut=null;phP={};phMsg=""};
- const showPv=()=>{pv.replaceChildren();if(phBusy){pv.append(h("span","mut","✨ Removing the background…"));return}
+ const useBg=()=>{try{myAv=phC<0||!phCut?phO:photoUrl(phCut,BGC[phC])}catch(e){myAv=phO}showPv();mark()};
+ const showPv=()=>{pv.replaceChildren();if(phBusy){pv.append(h("span","mut","\u2728 Removing the background\u2026"));return}
   if(phMsg)pv.append(h("span","mut",phMsg));if(!PH_OK(myAv))return;
-  pv.append(av(myAv,64),h("div","phc",null,d=>{d.append(h("span","mut","Your photo"));if(phCut)d.append(h("div","phs",null,s=>{s.append(h("button","pho"+(phC<0?" on":""),"Original",b=>{b.onclick=()=>{phC=-1;useBg()}}));BGC.forEach((col,k)=>s.append(h("button","phd"+(phC===k?" on":""),null,b=>{b.style.background=col;b.setAttribute("aria-label","Background colour "+(k+1));b.onclick=()=>{phC=k;useBg()}})))}));
-   d.append(h("div","phb",null,r=>{if(phSq)r.append(btn("🎩 Props",()=>propEd(),"btn alt small"));r.append(btn("Remove photo",()=>{myAv=Math.random()*12|0;reset();showPv();mark()},"btn alt small"))}))}))};
- function propEd(){const N=280,sel={sl:null},work={...phP};Object.keys(work).forEach(k=>work[k]={...work[k]});
-  const cvs=h("canvas","pec");cvs.width=cvs.height=N;const cx=cvs.getContext("2d"),base=baseCv();
-  const paint=()=>{cx.clearRect(0,0,N,N);cx.drawImage(base,0,0,N,N);drawProps(cx,N,work);if(sel.sl&&work[sel.sl]){const o=work[sel.sl],w=o.s*N,hh=PROPS[o.id].h*w/100;cx.strokeStyle="rgba(255,255,255,.85)";cx.setLineDash([6,5]);cx.lineWidth=2;cx.strokeRect(o.x*N-w/2-4,o.y*N-hh/2-4,w+8,hh+8)}};
-  const size=h("input","mvr",null,i=>{i.type="range";i.min=20;i.max=100;i.value=60;i.setAttribute("aria-label","Prop size");i.oninput=()=>{const o=work[sel.sl];if(o){o.s=i.value/100;paint()}}});
-  const sync=()=>{size.disabled=!(sel.sl&&work[sel.sl]);if(!size.disabled)size.value=Math.round(work[sel.sl].s*100)};
-  let drag=null;cvs.onpointerdown=e=>{const o=sel.sl&&work[sel.sl];if(!o)return;cvs.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,ox:o.x,oy:o.y}};
-  cvs.onpointermove=e=>{if(!drag)return;const o=work[sel.sl],r=cvs.getBoundingClientRect();o.x=Math.max(0,Math.min(1,drag.ox+(e.clientX-drag.x)/r.width));o.y=Math.max(0,Math.min(1,drag.oy+(e.clientY-drag.y)/r.height));paint()};
-  cvs.onpointerup=cvs.onpointercancel=()=>{drag=null};
-  const tiles=h("div","ptl",null,g=>Object.keys(PROPS).forEach(id=>{const p=PROPS[id],t=cv(60);const tx=t.getContext("2d");drawProp(tx,id,30,30,54);g.append(h("button","pt",null,b=>{b.type="button";b.setAttribute("aria-label",p.n);b.append(t,h("small",0,p.n));b.dataset.id=id;b.onclick=()=>{const cur=work[p.slot];if(cur&&cur.id===id){delete work[p.slot];sel.sl=null}else{work[p.slot]={id,...PSLOT[p.slot]};sel.sl=p.slot}[...g.children].forEach(x=>x.classList.toggle("on",!!(work[PROPS[x.dataset.id].slot]&&work[PROPS[x.dataset.id].slot].id===x.dataset.id)));sync();paint()}}))}));
-  const close=()=>ov.remove();
-  const ov=h("div","peo",null,o=>o.append(h("div","pep glass",null,m=>m.append(h("h3",0,"Add props"),h("p","mut","Tap a prop, drag it into place, and resize it. One hat, one pair of glasses and one face prop at a time."),cvs,h("div","pesz",null,z=>z.append(h("span","mut","Size"),size)),tiles,h("div","phb",null,r=>r.append(btn("Clear all",()=>{Object.keys(work).forEach(k=>delete work[k]);sel.sl=null;[...tiles.children].forEach(x=>x.classList.remove("on"));sync();paint()},"btn alt small"),btn("Cancel",close,"btn alt small"),btn("Done",()=>{phP=work;useBg();close()},"btn small")))))));
-  document.body.append(ov);[...tiles.children].forEach(x=>x.classList.toggle("on",!!(work[PROPS[x.dataset.id].slot]&&work[PROPS[x.dataset.id].slot].id===x.dataset.id)));sync();paint()}
- const pk=h("div","avp small",null,g=>AV.forEach((_,i)=>g.append(h("button",i===myAv?"sel":"",null,b=>{b.type="button";b.setAttribute("aria-label","Avatar "+(i+1));b.append(av(i));b.onclick=()=>{myAv=i;reset();showPv();mark()}}))));
+  pv.append(av(myAv,64),h("div","phc",null,d=>{d.append(h("span","mut","Your photo"));if(phCut)d.append(h("div","phs",null,s=>{s.append(h("button","pho"+(phC<0?" on":""),"Original",b=>{b.onclick=()=>{phC=-1;useBg()}}));BGC.forEach((col,k)=>s.append(h("button","phd"+(phC===k?" on":""),null,b=>{b.style.background=col;b.setAttribute("aria-label","Background colour "+(k+1));b.onclick=()=>{phC=k;useBg()}})))}));d.append(btn("Remove photo",()=>{myAv=Math.random()*12|0;phO="";phCut=null;phMsg="";showPv();mark()},"btn alt small"))}))};
+ const pk=h("div","avp small",null,g=>AV.forEach((_,i)=>g.append(h("button",i===myAv?"sel":"",null,b=>{b.type="button";b.setAttribute("aria-label","Avatar "+(i+1));b.append(av(i));b.onclick=()=>{myAv=i;phO="";phCut=null;phMsg="";showPv();mark()}}))));
  const fi=h("input",0,null,f=>{f.type="file";f.accept="image/*";f.hidden=true;f.onchange=async()=>{const fl=f.files&&f.files[0];f.value="";if(!fl)return;phMsg="";phCut=null;phBusy=true;showPv();
-  try{const sq=await loadSq(fl,256);phSq=sq;phP={};phO=photoUrl(sq);myAv=phO;mark();
-   try{phCut=await cutOut(sq);phC=Math.random()*BGC.length|0}catch(e){phMsg="Couldn\u2019t remove the background on this device, using your photo as is."}
-   phBusy=false;useBg()}
+  try{const sq=await loadSq(fl,256);phO=photoUrl(sq);myAv=phO;mark();
+   try{phCut=await cutOut(sq);phC=Math.random()*BGC.length|0;useBg()}catch(e){phMsg="Couldn\u2019t remove the background on this device, using your photo as is.";phBusy=false;showPv()}}
   catch(e){phMsg="Couldn\u2019t read that photo. Try another.";phBusy=false;showPv()}
   phBusy=false;showPv()}});
  const phBtn=btn("\ud83d\udcf7 Use my photo (optional)",()=>fi.click(),"btn alt small");showPv();
