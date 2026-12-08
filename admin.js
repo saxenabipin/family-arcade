@@ -1,7 +1,8 @@
 /* Admin settings: password-protected content manager (trivia questions, draw words, music links, pictures, videos).
    Everything is stored in this browser (localStorage key fa_admin) and applied by applyAdmin() in app.js.
    The password is a salted SHA-256 hash kept in the same place: it keeps players out of the settings on this device,
-   but it is not server-side security. Use Backup > Export to keep a copy. */
+   but it is not server-side security. A one-time recovery key (hash kept in rk) resets a forgotten password without losing content.
+   Use Backup > Export to keep a copy. */
 (function(){
 const E=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(f)f(e);return e};
 const add=(p,...k)=>{k.flat().forEach(n=>n&&p.append(n));return p};
@@ -22,6 +23,20 @@ const rsalt=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString
 const mkpw=async pw=>{const s=rsalt();return{s,h:await hash(pw,s)}};
 const chkpw=async(pw,p)=>(await hash(pw,p.s,String(p.h).startsWith("f")))===p.h;
 
+const KC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const genKey=()=>{const r=crypto.getRandomValues(new Uint8Array(16));let k="";r.forEach((x,i)=>{k+=KC[x%32];if(i%4==3&&i<15)k+="-"});return k};
+const normKey=k=>String(k||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+async function newKey(o){const k=genKey();o.rk=await mkpw(normKey(k));return k}
+function keyScreen(k,next,title){body.replaceChildren();let ok=false;
+ const done=b("I\u2019ve saved it",()=>{if(!ok)return note("Tick the box first so you know it\u2019s saved.",1);note("");next()},"btn");
+ const ck=E("input",0,null,i=>{i.type="checkbox";i.onchange=()=>{ok=i.checked}});
+ add(body,E("div","adm-gate glass",null,g=>add(g,E("div","lic","\ud83d\udddd\ufe0f"),E("h2",0,title||"Your recovery key"),
+  E("p","mut","If you ever forget the admin password, this key lets you set a new one and keep all your content. It is shown only once. Save it somewhere safe."),
+  E("div","adm-key",k),
+  E("div","adm-bar",null,x=>add(x,b("Copy",()=>{try{navigator.clipboard.writeText(k).then(()=>note("Copied."),()=>note("Couldn\u2019t copy. Select the key and copy it by hand.",1))}catch(e){note("Couldn\u2019t copy. Select the key and copy it by hand.",1)}},"btn small"),
+   b("Download .txt",()=>{const u=URL.createObjectURL(new Blob(["Family Arcade admin recovery key\n"+k+"\n"],{type:"text/plain"})),a=E("a");a.href=u;a.download="family-arcade-recovery-key.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)},"btn small"))),
+  E("label","adm-ck",null,l=>add(l,ck,E("span",0," I have saved this key"))),done)))}
+
 function note(t,bad){if(msgEl){msgEl.textContent=t||"";msgEl.className="adm-msg"+(bad?" bad":"")}}
 function put(o){if(!ADM.set(o)){note("Couldn’t save: this browser’s storage is full. Remove some uploaded pictures.",1);return false}applyAdmin();return true}
 function sel(opts,cur,fn){return E("select","vsel",null,s=>{opts.forEach(([v,t])=>{const o=E("option",0,t);o.value=v;if(v===cur)o.selected=true;s.append(o)});s.onchange=()=>fn(s.value)})}
@@ -35,19 +50,37 @@ function gate(){const p=A().pw;body.replaceChildren();
  const pw2=E("input","in",null,i=>{i.type="password";i.placeholder="Repeat the password";i.autocomplete="new-password"});
  const go=async()=>{
   if(!p){if(pw.value.length<4)return note("Use at least 4 characters.",1);if(pw.value!==pw2.value)return note("The two passwords don’t match.",1);
-   const o=A();o.pw=await mkpw(pw.value);if(put(o)){note("");show()}return}
+   const o=A();o.pw=await mkpw(pw.value);const k=await newKey(o);if(put(o)){note("");keyScreen(k,show,"Save your recovery key")}return}
   if(Date.now()<lockUntil)return note("Too many tries. Wait "+Math.ceil((lockUntil-Date.now())/1000)+" seconds.",1);
   if(await chkpw(pw.value,p)){tries=0;note("");show()}else{tries++;if(tries>=5){lockUntil=Date.now()+30000;tries=0}note("That password isn’t right.",1);pw.select()}};
  pw.onkeydown=pw2.onkeydown=e=>{if(e.key==="Enter")go()};
  add(body,E("div","adm-gate glass",null,g=>add(g,E("div","lic","🔒"),E("h2",0,p?"Admin sign-in":"Set an admin password"),
   E("p","mut",p?"Enter the admin password to manage questions, pictures, music and videos.":"Choose a password. You’ll need it every time you open Settings."),
   pw,p?null:pw2,b(p?"Unlock":"Save password",go,"btn"),
-  p?b("Forgot password?",()=>{if(confirm("Resetting removes the password AND all content changes you made in Settings (custom questions, pictures, links). Continue?")){localStorage.removeItem("fa_admin");applyAdmin();gate()}},"btn alt small"):null)));
+  p?b("Forgot password?",forgot,"btn alt small"):null)));
  setTimeout(()=>pw.focus(),50)}
+
+function forgot(){const o0=A();
+ if(!o0.rk){if(confirm("No recovery key was ever created, so resetting removes the password AND all content changes you made in Settings (custom questions, pictures, links). Continue?")){localStorage.removeItem("fa_admin");applyAdmin();gate()}return}
+ body.replaceChildren();note("");
+ const k=E("input","in",null,i=>{i.placeholder="Recovery key (XXXX-XXXX-XXXX-XXXX)";i.autocomplete="off";i.spellcheck=false});
+ const n1=E("input","in",null,i=>{i.type="password";i.placeholder="New password";i.autocomplete="new-password"});
+ const n2=E("input","in",null,i=>{i.type="password";i.placeholder="Repeat the new password";i.autocomplete="new-password"});
+ const go=async()=>{
+  if(Date.now()<lockUntil)return note("Too many tries. Wait "+Math.ceil((lockUntil-Date.now())/1000)+" seconds.",1);
+  if(n1.value.length<4)return note("Use at least 4 characters for the new password.",1);if(n1.value!==n2.value)return note("The two passwords don\u2019t match.",1);
+  const o=A();if(!(o.rk&&await chkpw(normKey(k.value),o.rk))){tries++;if(tries>=5){lockUntil=Date.now()+30000;tries=0}return note("That recovery key isn\u2019t right.",1)}
+  tries=0;o.pw=await mkpw(n1.value);const nk=await newKey(o);if(put(o)){note("");keyScreen(nk,show,"Password reset. Here is your new key")}};
+ n2.onkeydown=k.onkeydown=e=>{if(e.key==="Enter")go()};
+ add(body,E("div","adm-gate glass",null,g=>add(g,E("div","lic","\ud83d\udddd\ufe0f"),E("h2",0,"Reset with recovery key"),
+  E("p","mut","Enter your recovery key and choose a new password. Your content stays. You\u2019ll get a fresh key afterwards and the old one stops working."),
+  k,n1,n2,b("Reset password",go,"btn"),b("Back",gate,"btn alt small"))));
+ setTimeout(()=>k.focus(),50)}
 
 /* ---------- shell ---------- */
 const TABS=[["g","Games"],["q","Questions"],["w","Draw words"],["m","Music"],["p","Pictures"],["v","Videos"],["b","Backup"],["s","Security"]];
 function show(){body.replaceChildren();
+ if(!A().rk)add(body,E("div","adm-ban",null,x=>add(x,E("span",0,"No recovery key yet. Create one so a forgotten password doesn\u2019t cost you your content."),b("Create key",async()=>{const o=A(),k=await newKey(o);if(put(o))keyScreen(k,show,"Your recovery key")},"btn small"))));
  add(body,E("div","adm-tabs",null,t=>TABS.forEach(([k,n])=>t.append(E("button","adm-tab"+(ST.tab===k?" on":""),n,x=>{x.type="button";x.onclick=()=>{ST.tab=k;note("");show()}})))));
  const c=E("div","adm-body");body.append(c);({g:tabG,q:tabQ,w:tabW,m:tabM,p:tabP,v:tabV,b:tabB,s:tabS})[ST.tab](c)}
 
@@ -120,16 +153,19 @@ function tabV(c){const o=A(),base=BASE.bkv,del=o.vd||[],ui=inp("Video address (h
 
 /* ---------- backup ---------- */
 function tabB(c){const fi=E("input",0,null,f=>{f.type="file";f.accept="application/json,.json";f.hidden=true});
- fi.onchange=async()=>{const f=fi.files[0];fi.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(typeof j!=="object"||!j)throw 0;const oo=A(),pw=oo.pw;delete j.pw;const n={...j};if(pw)n.pw=pw;if(confirm("Replace your current content changes with this backup? The password stays the same.")&&put(n)){note("Backup restored.");show()}}catch(e){note("That isn’t a valid backup file.",1)}};
- add(c,sec("Backup & restore",E("p","mut","Everything you change here lives in this browser on this device. Export a backup file to keep it safe or to move it to another device (the password is not included)."),
-  E("div","adm-bar",null,x=>add(x,b("Export backup",()=>{const oo=A();delete oo.pw;const u=URL.createObjectURL(new Blob([JSON.stringify(oo,null,1)],{type:"application/json"})),a=E("a");a.href=u;a.download="family-arcade-content.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);note("Backup downloaded.")},"btn small"),b("Restore from file",()=>fi.click(),"btn small"),fi))),
-  sec("Reset",E("p","mut","Remove every custom question, word, picture, link and video and go back to the built-in content. The password is kept."),
-   b("Reset all content",()=>{if(confirm("Remove ALL custom content and go back to the defaults?")){const oo=A();put({pw:oo.pw});note("Back to defaults.");show()}},"btn alt small danger")))}
+ fi.onchange=async()=>{const f=fi.files[0];fi.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(typeof j!=="object"||!j)throw 0;const oo=A(),pw=oo.pw,rk=oo.rk;delete j.pw;delete j.rk;const n={...j};if(pw)n.pw=pw;if(rk)n.rk=rk;if(confirm("Replace your current content changes with this backup? The password stays the same.")&&put(n)){note("Backup restored.");show()}}catch(e){note("That isn’t a valid backup file.",1)}};
+ add(c,sec("Backup & restore",E("p","mut","Everything you change here lives in this browser on this device. Export a backup file to keep it safe or to move it to another device (the password and recovery key are not included)."),
+  E("div","adm-bar",null,x=>add(x,b("Export backup",()=>{const oo=A();delete oo.pw;delete oo.rk;const u=URL.createObjectURL(new Blob([JSON.stringify(oo,null,1)],{type:"application/json"})),a=E("a");a.href=u;a.download="family-arcade-content.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);note("Backup downloaded.")},"btn small"),b("Restore from file",()=>fi.click(),"btn small"),fi))),
+  sec("Reset",E("p","mut","Remove every custom question, word, picture, link and video and go back to the built-in content. The password and recovery key are kept."),
+   b("Reset all content",()=>{if(confirm("Remove ALL custom content and go back to the defaults?")){const oo=A();put({pw:oo.pw,rk:oo.rk});note("Back to defaults.");show()}},"btn alt small danger")))}
 
 /* ---------- security ---------- */
 function tabS(c){const cu=E("input","in",null,i=>{i.type="password";i.placeholder="Current password";i.autocomplete="current-password"}),n1=E("input","in",null,i=>{i.type="password";i.placeholder="New password";i.autocomplete="new-password"}),n2=E("input","in",null,i=>{i.type="password";i.placeholder="Repeat the new password";i.autocomplete="new-password"});
  add(c,sec("Change password",E("p","mut","Passwords keep other people on this device out of Settings. They aren’t a server-side lock, so don’t reuse one from anywhere important."),cu,n1,n2,
-  b("Change password",async()=>{const oo=A();if(!(await chkpw(cu.value,oo.pw)))return note("The current password isn’t right.",1);if(n1.value.length<4)return note("Use at least 4 characters.",1);if(n1.value!==n2.value)return note("The new passwords don’t match.",1);oo.pw=await mkpw(n1.value);if(put(oo)){note("Password changed.");cu.value=n1.value=n2.value=""}},"btn")))}
+  b("Change password",async()=>{const oo=A();if(!(await chkpw(cu.value,oo.pw)))return note("The current password isn’t right.",1);if(n1.value.length<4)return note("Use at least 4 characters.",1);if(n1.value!==n2.value)return note("The new passwords don’t match.",1);oo.pw=await mkpw(n1.value);if(put(oo)){note("Password changed.");cu.value=n1.value=n2.value=""}},"btn")),
+  sec("Recovery key",E("p","mut",A().rk?"A recovery key is set. It resets a forgotten password and keeps your content. Making a new one cancels the old one.":"No recovery key yet. Create one so a forgotten password doesn\u2019t cost you your content."),
+   (()=>{const pc=E("input","in",null,i=>{i.type="password";i.placeholder="Current password";i.autocomplete="current-password"});
+    return E("div",0,null,d=>add(d,pc,b(A().rk?"Make a new recovery key":"Create recovery key",async()=>{const oo=A();if(!(await chkpw(pc.value,oo.pw)))return note("The current password isn\u2019t right.",1);const k=await newKey(oo);if(put(oo))keyScreen(k,show,"Your new recovery key")},"btn")))})()))}
 
 /* ---------- open / close ---------- */
 function close(){if(ov){ov.remove();ov=null}const gl=document.querySelector(".gl");if(gl)gl.replaceChildren(...GAMES.filter(g=>!hiddenGames().includes(g[2])).map(([e,t])=>E("span","gchip",e+" "+t)));document.body.style.overflow="";document.removeEventListener("keydown",esc)}

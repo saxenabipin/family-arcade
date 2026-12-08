@@ -455,3 +455,7 @@ h1.hero small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;f
 .lobv{display:flex;flex-direction:column;min-height:calc(100vh - 142px);min-height:calc(100dvh - 142px)}
 .lobv>.stage{margin:auto 0;padding:1.2vh 0}
 .lobv>.brand{margin-bottom:1.2vw}
+.adm-key{font:700 1.35rem/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;padding:14px 10px;border-radius:12px;background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.35);user-select:all;word-break:break-all}
+.adm-ck{display:flex;gap:8px;align-items:center;justify-content:center;font-size:.9rem}
+.adm-gate .adm-bar{justify-content:center}
+.adm-ban{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;margin-bottom:10px;border-radius:12px;background:rgba(255,200,60,.14);border:1px solid rgba(255,200,60,.4);font-size:.9rem}
