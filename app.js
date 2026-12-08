@@ -189,7 +189,8 @@ function mvApply(){const c=chime.c;if(LM.on&&c&&LM.bus){const g=LM.bus.master.ga
 function lmSync(){const want=host&&S.g==="lobby"&&music&&!muted,id=YTM[curTh];
  if(want&&id&&!ytBad){lmStop();ytOn(id)}else{ytOff();if(want)lmStart();else lmStop()}}
 
-const GAMES=[["🧠","Family Trivia"],["🎬","Bollywood Trivia"],["🎱","Bingo"],["🎨","Draw & Guess"]];
+const GAMES=[["🧠","Family Trivia","trivia"],["🎬","Bollywood Trivia","bw"],["🎱","Bingo","bingo"],["🎨","Draw & Guess","draw"]];
+const hiddenGames=()=>{const gh=(ADM.get().gh||[]).filter(x=>GAMES.some(g=>g[2]===x));return gh.length>=GAMES.length?[]:gh};
 function landing(){
  const mob=PRE.length===4||matchMedia("(pointer:coarse)").matches||innerWidth<760;
  if(SAVED&&PRE.length!==4){const nv=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];if(nv&&(nv.type==="reload"||nv.type==="back_forward"))return doJoin(SAVED.code)}
@@ -216,7 +217,7 @@ function landing(){
   if(SAVED&&PRE.length!==4)x.append(btn("↩ Rejoin "+SAVED.code.toUpperCase()+" as "+SAVED.n,()=>{myName=SAVED.n;myAv=avv(SAVED.a);doJoin(SAVED.code)},"btn alt small"));
   x.append(pk,phBtn,fi,pv,n,c,btn("Join the game",go,"btn big alt"))});
  const steps=h("div","steps",null,x=>[["1","Host on the TV"],["2","Scan or enter the code"],["3","Play together"]].forEach(([k,t],i)=>{if(i)x.append(h("span","arr","→"));x.append(h("div","st",null,d=>d.append(h("b",0,k),h("span",0,t))))}));
- const dock=h("div","gdock",null,x=>{x.append(h("div","mut lbl","Included party games"));x.append(h("div","gl",null,l=>GAMES.forEach(([e,t])=>l.append(h("span","gchip",e+" "+t)))))});
+ const dock=h("div","gdock",null,x=>{x.append(h("div","mut lbl","Included party games"));x.append(h("div","gl",null,l=>GAMES.filter(g=>!hiddenGames().includes(g[2])).forEach(([e,t])=>l.append(h("span","gchip",e+" "+t)))))});
  app.className="land";
  app.replaceChildren(h("button","setlnk","\u2699 Settings",b=>{b.type="button";b.setAttribute("aria-label","Admin settings");b.onclick=openAdmin}),h("h1","hero","🎉 Family Celebration Arcade"),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
   h("div","lcs",null,x=>mob?x.append(joinCard,hostCard):x.append(hostCard,joinCard)),steps,dock);
@@ -305,12 +306,13 @@ function lbUpdate(on){if(!on){if(lbEl){lbEl.remove();lbEl=null}return}
  const ps=Object.values(S.pl).sort((x,y)=>y.s-x.s),top=ps.length&&ps[0].s>0?ps[0].s:-1;
  lbEl.replaceChildren(h("h3",0,"Scores"),h("ol",0,null,l=>ps.forEach((p,i)=>l.append(h("li",p.s===top?"lead":"",null,r=>r.append(h("span",0,i+1),av(p.a,34),h("em",0,p.n),h("b",0,p.s)))))))}
 const seen={};
-const GM=()=>[
+const GM0=()=>[
  {id:"trivia",n:"Family Trivia",tg:T().n+" questions for every age. Faster answers score more.",d:"~15 min",p:"2+ players",c:"var(--go)",ic:'<path d="M10 12h44a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30l-12 10V44h-8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path d="M26 26a6 6 0 1 1 8 5.6c-1.4.7-2 1.6-2 3.4"/><path d="M32 39v.5"/>',go:()=>pickQ("trivia")},
  {id:"bw",n:"Bollywood Trivia",tg:"Movies, stars, songs and gossip.",d:"~15 min",p:"2+ players",c:"#ff6fa8",ic:'<rect x="8" y="28" width="48" height="26" rx="4"/><path d="M8 28l5-14 38-8 4 10z"/><path d="M20 24l6-12M34 21l6-12M46 18l5-11"/>',go:()=>pickQ("bw")},
  {id:"bingo",n:"Bingo",tg:"Big balls, bigger cheers. First line shouts BINGO.",d:"~20 min",p:"1+ players",c:"var(--gn)",ic:'<circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="11"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor" stroke="none">B</text>',go:bingo},
  {id:"draw",n:"Draw & Guess",tg:"Sketch the word on your phone, family guesses on the TV.",d:"~15 min",p:"2+ players",c:"#9b8cff",ic:'<path d="M12 52l4-14L44 10l10 10-28 28z"/><path d="M38 16l10 10M12 52l8-2"/>',go:drawRound}];
-function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel="trivia";const g0=gm.find(g=>g.id===S.sel);
+const GM=()=>{const hd=hiddenGames(),l=GM0().filter(g=>!hd.includes(g.id));return l.length?l:GM0()};
+function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel=gm[0].id;const g0=gm.find(g=>g.id===S.sel);
  const url=location.origin+location.pathname+"?join="+S.code.toUpperCase();
  let qr="";try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){console.error(e)}
  const ids=Object.keys(S.pl);

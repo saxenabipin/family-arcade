@@ -5,7 +5,7 @@
 (function(){
 const E=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(f)f(e);return e};
 const add=(p,...k)=>{k.flat().forEach(n=>n&&p.append(n));return p};
-const ST={tab:"q",bank:"general",pic:"general",wth:"general"};
+const ST={tab:"g",bank:"general",pic:"general",wth:"general"};
 const THK=()=>Object.keys(TH).map(k=>[k,TH[k].n]);
 const BANKS=()=>THK().concat([["bw","Bollywood"]]);
 const A=()=>ADM.get();
@@ -46,10 +46,18 @@ function gate(){const p=A().pw;body.replaceChildren();
  setTimeout(()=>pw.focus(),50)}
 
 /* ---------- shell ---------- */
-const TABS=[["q","Questions"],["w","Draw words"],["m","Music"],["p","Pictures"],["v","Videos"],["b","Backup"],["s","Security"]];
+const TABS=[["g","Games"],["q","Questions"],["w","Draw words"],["m","Music"],["p","Pictures"],["v","Videos"],["b","Backup"],["s","Security"]];
 function show(){body.replaceChildren();
  add(body,E("div","adm-tabs",null,t=>TABS.forEach(([k,n])=>t.append(E("button","adm-tab"+(ST.tab===k?" on":""),n,x=>{x.type="button";x.onclick=()=>{ST.tab=k;note("");show()}})))));
- const c=E("div","adm-body");body.append(c);({q:tabQ,w:tabW,m:tabM,p:tabP,v:tabV,b:tabB,s:tabS})[ST.tab](c)}
+ const c=E("div","adm-body");body.append(c);({g:tabG,q:tabQ,w:tabW,m:tabM,p:tabP,v:tabV,b:tabB,s:tabS})[ST.tab](c)}
+
+/* ---------- games ---------- */
+function tabG(c){const hd=hiddenGames(),on=GAMES.filter(g=>!hd.includes(g[2]));
+ add(c,sec("Games on the menu",E("p","mut","Turn games on or off. A hidden game disappears from the host\u2019s game menu and from the list on the first page. At least one game must stay on."),
+  E("div","adm-list",null,l=>GAMES.forEach(([e,t,id])=>{const vis=!hd.includes(id);l.append(E("div","adm-row",null,r=>add(r,E("div","adm-q",null,d=>add(d,E("b",0,e+" "+t),E("small","mut",vis?"Shown on the menu":"Hidden"))),
+   E("button","swt"+(vis?" on":""),null,x=>{x.type="button";x.setAttribute("role","switch");x.setAttribute("aria-checked",vis?"true":"false");x.setAttribute("aria-label",t);x.append(E("i"));
+    x.onclick=()=>{const oo=A(),cur=hiddenGames();if(vis){if(on.length<=1)return note("At least one game must stay on.",1);oo.gh=[...cur,id]}else oo.gh=cur.filter(z=>z!==id);if(put(oo)){note("");show()}}}))))})),
+  E("p","mut",on.length+" of "+GAMES.length+" games shown.")))}
 
 /* ---------- questions ---------- */
 function tabQ(c){const bank=ST.bank,o=A(),base=BASE.q[bank],del=(o.qd&&o.qd[bank])||[],cus=(o.qa&&o.qa[bank])||[];let q="",edit=null;
@@ -124,7 +132,7 @@ function tabS(c){const cu=E("input","in",null,i=>{i.type="password";i.placeholde
   b("Change password",async()=>{const oo=A();if(!(await chkpw(cu.value,oo.pw)))return note("The current password isn’t right.",1);if(n1.value.length<4)return note("Use at least 4 characters.",1);if(n1.value!==n2.value)return note("The new passwords don’t match.",1);oo.pw=await mkpw(n1.value);if(put(oo)){note("Password changed.");cu.value=n1.value=n2.value=""}},"btn")))}
 
 /* ---------- open / close ---------- */
-function close(){if(ov){ov.remove();ov=null}document.body.style.overflow="";document.removeEventListener("keydown",esc)}
+function close(){if(ov){ov.remove();ov=null}const gl=document.querySelector(".gl");if(gl)gl.replaceChildren(...GAMES.filter(g=>!hiddenGames().includes(g[2])).map(([e,t])=>E("span","gchip",e+" "+t)));document.body.style.overflow="";document.removeEventListener("keydown",esc)}
 const esc=e=>{if(e.key==="Escape")close()};
 window.faAdmin=function(){if(ov)return;ov=E("div","adm");msgEl=E("div","adm-msg");body=E("div","adm-main");
  add(ov,E("div","adm-top",null,t=>add(t,E("h2",0,"⚙ Admin settings"),E("button","adm-x","✕ Close",x=>{x.type="button";x.onclick=close}))),msgEl,body);
