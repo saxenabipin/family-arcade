@@ -1,0 +1,133 @@
+/* Admin settings: password-protected content manager (trivia questions, draw words, music links, pictures, videos).
+   Everything is stored in this browser (localStorage key fa_admin) and applied by applyAdmin() in app.js.
+   The password is a salted SHA-256 hash kept in the same place: it keeps players out of the settings on this device,
+   but it is not server-side security. Use Backup > Export to keep a copy. */
+(function(){
+const E=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(f)f(e);return e};
+const add=(p,...k)=>{k.flat().forEach(n=>n&&p.append(n));return p};
+const ST={tab:"q",bank:"general",pic:"general",wth:"general"};
+const THK=()=>Object.keys(TH).map(k=>[k,TH[k].n]);
+const BANKS=()=>THK().concat([["bw","Bollywood"]]);
+const A=()=>ADM.get();
+const arr=(o,f,k)=>{o[f]=o[f]||{};o[f][k]=o[f][k]||[];return o[f][k]};
+const bu=e=>/^(https?:|data:)/.test(e)?e:"https://images.unsplash.com/photo-"+e+"?auto=format&fit=crop&w=420&q=60";
+let ov=null,body=null,msgEl=null,tries=0,lockUntil=0;
+
+async function hash(pw,salt,fb){const s=salt+"|"+pw;
+ if(!fb){try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}}catch(e){}}
+ let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+ return"f"+(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
+const rsalt=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const mkpw=async pw=>{const s=rsalt();return{s,h:await hash(pw,s)}};
+const chkpw=async(pw,p)=>(await hash(pw,p.s,String(p.h).startsWith("f")))===p.h;
+
+function note(t,bad){if(msgEl){msgEl.textContent=t||"";msgEl.className="adm-msg"+(bad?" bad":"")}}
+function put(o){if(!ADM.set(o)){note("Couldn’t save: this browser’s storage is full. Remove some uploaded pictures.",1);return false}applyAdmin();return true}
+function sel(opts,cur,fn){return E("select","vsel",null,s=>{opts.forEach(([v,t])=>{const o=E("option",0,t);o.value=v;if(v===cur)o.selected=true;s.append(o)});s.onchange=()=>fn(s.value)})}
+const b=(t,fn,c)=>E("button","btn "+(c||"alt small"),t,x=>{x.type="button";x.onclick=fn});
+const inp=(ph,v)=>E("input","in",null,i=>{i.placeholder=ph||"";if(v)i.value=v;i.autocomplete="off"});
+const sec=(t,...k)=>E("section","adm-sec",null,s=>{if(t)s.append(E("h3",0,t));add(s,...k)});
+
+/* ---------- gate ---------- */
+function gate(){const p=A().pw;body.replaceChildren();
+ const pw=E("input","in",null,i=>{i.type="password";i.placeholder=p?"Admin password":"Choose a password";i.autocomplete=p?"current-password":"new-password"});
+ const pw2=E("input","in",null,i=>{i.type="password";i.placeholder="Repeat the password";i.autocomplete="new-password"});
+ const go=async()=>{
+  if(!p){if(pw.value.length<4)return note("Use at least 4 characters.",1);if(pw.value!==pw2.value)return note("The two passwords don’t match.",1);
+   const o=A();o.pw=await mkpw(pw.value);if(put(o)){note("");show()}return}
+  if(Date.now()<lockUntil)return note("Too many tries. Wait "+Math.ceil((lockUntil-Date.now())/1000)+" seconds.",1);
+  if(await chkpw(pw.value,p)){tries=0;note("");show()}else{tries++;if(tries>=5){lockUntil=Date.now()+30000;tries=0}note("That password isn’t right.",1);pw.select()}};
+ pw.onkeydown=pw2.onkeydown=e=>{if(e.key==="Enter")go()};
+ add(body,E("div","adm-gate glass",null,g=>add(g,E("div","lic","🔒"),E("h2",0,p?"Admin sign-in":"Set an admin password"),
+  E("p","mut",p?"Enter the admin password to manage questions, pictures, music and videos.":"Choose a password. You’ll need it every time you open Settings."),
+  pw,p?null:pw2,b(p?"Unlock":"Save password",go,"btn"),
+  p?b("Forgot password?",()=>{if(confirm("Resetting removes the password AND all content changes you made in Settings (custom questions, pictures, links). Continue?")){localStorage.removeItem("fa_admin");applyAdmin();gate()}},"btn alt small"):null)));
+ setTimeout(()=>pw.focus(),50)}
+
+/* ---------- shell ---------- */
+const TABS=[["q","Questions"],["w","Draw words"],["m","Music"],["p","Pictures"],["v","Videos"],["b","Backup"],["s","Security"]];
+function show(){body.replaceChildren();
+ add(body,E("div","adm-tabs",null,t=>TABS.forEach(([k,n])=>t.append(E("button","adm-tab"+(ST.tab===k?" on":""),n,x=>{x.type="button";x.onclick=()=>{ST.tab=k;note("");show()}})))));
+ const c=E("div","adm-body");body.append(c);({q:tabQ,w:tabW,m:tabM,p:tabP,v:tabV,b:tabB,s:tabS})[ST.tab](c)}
+
+/* ---------- questions ---------- */
+function tabQ(c){const bank=ST.bank,o=A(),base=BASE.q[bank],del=(o.qd&&o.qd[bank])||[],cus=(o.qa&&o.qa[bank])||[];let q="",edit=null;
+ const list=E("div","adm-list"),count=E("p","mut");
+ const F={q:E("textarea","in adm-ta",null,t=>{t.placeholder="Question";t.rows=2}),o:[0,1,2,3].map(i=>inp("Option "+"ABCD"[i])),r:0};
+ const radios=[0,1,2,3].map(i=>E("input",0,null,r=>{r.type="radio";r.name="adm-correct";r.checked=i===0;r.setAttribute("aria-label","Option "+"ABCD"[i]+" is correct");r.onchange=()=>{F.r=i}}));
+ const fb=E("div","adm-form",null,f=>{f.append(E("h4",0,"Add a question"),F.q);F.o.forEach((x,i)=>f.append(E("label","adm-opt",null,l=>add(l,radios[i],x))));f.append(E("p","mut","Tick the radio button next to the correct answer."))});
+ const saveBtn=b("Add question",()=>{const t=F.q.value.trim(),os=F.o.map(x=>x.value.trim());
+  if(t.length<5)return note("Write the question first.",1);if(os.some(x=>!x)||new Set(os.map(x=>x.toLowerCase())).size<4)return note("Give four different options.",1);
+  const item=[t,os,F.r],oo=A();
+  if(edit){if(edit.cus)arr(oo,"qa",bank)[edit.i]=item;else{arr(oo,"qd",bank).push(edit.q[0]);arr(oo,"qa",bank).push(item)}}else arr(oo,"qa",bank).push(item);
+  if(put(oo)){note(edit?"Question updated.":"Question added.");ST.bank=bank;show()}},"btn");
+ const row=(it,cus,i)=>E("div","adm-row",null,r=>{r.append(E("div","adm-q",null,d=>{add(d,E("b",0,it[0]),cus?E("span","adm-badge","custom"):null);d.append(E("ol","adm-ops",null,ol=>it[1].forEach((x,k)=>ol.append(E("li",k===it[2]?"ok":"",x)))))}),
+  E("div","adm-act",null,a=>add(a,b("Edit",()=>{edit={cus,i,q:it};F.q.value=it[0];it[1].forEach((x,k)=>F.o[k].value=x);F.r=it[2];radios.forEach((r2,k)=>r2.checked=k===it[2]);saveBtn.textContent="Save changes";fb.scrollIntoView({behavior:"smooth",block:"center"})}),
+   b("Delete",()=>{const oo=A();if(cus)arr(oo,"qa",bank).splice(i,1);else arr(oo,"qd",bank).push(it[0]);if(put(oo))show()},"btn alt small danger"))))});
+ const draw=()=>{list.replaceChildren();let n=0;const m=s=>!q||s[0].toLowerCase().includes(q)||s[1].some(x=>x.toLowerCase().includes(q));
+  base.forEach(it=>{if(del.includes(it[0]))return;if(m(it)){n++;list.append(row(it,false,0))}});cus.forEach((it,i)=>{if(m(it)){n++;list.append(row(it,true,i))}});count.textContent=n+" question"+(n===1?"":"s")+" shown • "+(base.length-base.filter(x=>del.includes(x[0])).length+cus.length)+" in this bank"};
+ add(c,sec("Trivia questions",E("div","adm-bar",null,x=>add(x,sel(BANKS(),bank,v=>{ST.bank=v;show()}),E("input","in",null,i=>{i.type="search";i.placeholder="Search questions";i.oninput=()=>{q=i.value.toLowerCase();draw()}}),del.length?b("Restore "+del.length+" deleted",()=>{const oo=A();oo.qd[bank]=[];if(put(oo))show()}):null)),count,list),sec(null,fb,E("div","adm-bar",null,x=>add(x,saveBtn,b("Clear form",()=>{edit=null;F.q.value="";F.o.forEach(i=>i.value="");saveBtn.textContent="Add question"})))));draw()}
+
+/* ---------- draw words ---------- */
+function tabW(c){const k=ST.wth,o=A(),base=BASE.w[k],del=(o.wd&&o.wd[k])||[],cus=(o.wa&&o.wa[k])||[];
+ const ni=inp("New word, e.g. Snowman"),add1=()=>{const w=ni.value.trim();if(!w)return;if(w.length>30)return note("Keep words short (30 characters).",1);
+  const oo=A(),cur=[...base.filter(x=>!del.includes(x)),...cus].map(x=>x.toLowerCase());if(cur.includes(w.toLowerCase()))return note("That word is already there.",1);
+  arr(oo,"wa",k).push(w);const d=arr(oo,"wd",k),ix=d.findIndex(x=>x.toLowerCase()===w.toLowerCase());if(ix>=0)d.splice(ix,1);if(put(oo))show()};
+ ni.onkeydown=e=>{if(e.key==="Enter")add1()};
+ const chip=(w,cus)=>E("span","adm-chip"+(cus?" cus":""),null,s=>add(s,E("span",0,w),E("button",0,"✕",x=>{x.type="button";x.setAttribute("aria-label","Remove "+w);x.onclick=()=>{const oo=A();if(cus){const l=arr(oo,"wa",k);l.splice(l.indexOf(w),1)}else arr(oo,"wd",k).push(w);if(put(oo))show()}})));
+ add(c,sec("Draw & Guess words",E("div","adm-bar",null,x=>add(x,sel(THK(),k,v=>{ST.wth=v;show()}),del.length?b("Restore "+del.length+" removed",()=>{const oo=A();oo.wd[k]=[];if(put(oo))show()}):null)),
+  E("p","mut",base.filter(x=>!del.includes(x)).length+cus.length+" words. Keep at least 50 for variety. The reference picture is looked up from Wikipedia by the word."),
+  E("div","adm-chips",null,d=>{base.filter(x=>!del.includes(x)).forEach(w=>d.append(chip(w,false)));cus.forEach(w=>d.append(chip(w,true)))}),
+  E("div","adm-bar",null,x=>add(x,ni,b("Add word",add1,"btn")))))}
+
+/* ---------- music ---------- */
+const ytid=s=>{s=(s||"").trim();const m=s.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:/^[A-Za-z0-9_-]{11}$/.test(s)?s:""};
+function tabM(c){const o=A();
+ add(c,sec("Lounge music (YouTube)",E("p","mut","Soft music plays on the TV while players join. Paste any YouTube link (or the 11-character video id) per theme. The video needs to allow embedding. Clear it to go back to the default."),
+  ...THK().map(([k,n])=>E("div","adm-mrow",null,r=>{const cur=YTM[k],ip=inp("Paste a YouTube link",""),custom=!!(o.yt&&o.yt[k]);
+   add(r,E("div","adm-mt",null,d=>add(d,E("b",0,n),E("small","mut",cur?(custom?"Custom: ":"Default: ")+cur:"No track (generated music)"),cur?E("a","adm-lnk","Open on YouTube",a=>{a.href="https://youtu.be/"+cur;a.target="_blank";a.rel="noopener"}):null)),ip,
+    b("Save",()=>{const id=ytid(ip.value);if(!id)return note("That doesn’t look like a YouTube link.",1);const oo=A();oo.yt=oo.yt||{};oo.yt[k]=id;if(put(oo)){note(n+" music saved.");show()}},"btn small"),
+    custom?b("Use default",()=>{const oo=A();delete oo.yt[k];if(put(oo))show()}):null)}))))}
+
+/* ---------- pictures ---------- */
+function shrinkImg(f,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.68))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+function tabP(c){const k=ST.pic,o=A(),base=BASE.bki[k],del=(o.bd&&o.bd[k])||[],eff=BKI[k];
+ const ui=inp("Image address (https://…)"),fi=E("input",0,null,f=>{f.type="file";f.accept="image/*";f.multiple=true;f.hidden=true});
+ const addImg=src=>{const oo=A();arr(oo,"ba",k).push(src);return oo};
+ fi.onchange=async()=>{let oo=A(),n=0;for(const f of fi.files){try{arr(oo,"ba",k).push(await shrinkImg(f,1600));n++}catch(e){}}fi.value="";if(n&&put(oo)){note(n+" picture"+(n>1?"s":"")+" added.");show()}else if(!n)note("Couldn’t read that picture.",1)};
+ add(c,sec("Background pictures",E("p","mut","These random backdrops appear behind each theme (and behind the Bollywood quiz). Add pictures by web address or upload them from this device (they’re shrunk to save space). Choose scenes with no recognisable faces."),
+  E("div","adm-bar",null,x=>add(x,sel(BANKS(),k,v=>{ST.pic=v;show()}),del.length?b("Restore "+del.length+" removed",()=>{const oo=A();oo.bd[k]=[];if(put(oo))show()}):null)),
+  E("div","adm-grid",null,g=>eff.forEach(e=>{const isBase=base.includes(e);g.append(E("figure","adm-pic",null,f=>add(f,E("img",0,null,i=>{i.loading="lazy";i.alt="";i.src=bu(e)}),E("figcaption",0,null,cp=>add(cp,E("span",isBase?"":"cus",isBase?"default":"custom"),
+   eff.length>1?E("button",0,"Remove",x=>{x.type="button";x.onclick=()=>{const oo=A();if(isBase)arr(oo,"bd",k).push(e);else{const l=arr(oo,"ba",k);l.splice(l.indexOf(e),1)}if(put(oo))show()}}):null)))))})),
+  E("div","adm-bar",null,x=>add(x,ui,b("Add address",()=>{const u=ui.value.trim();if(!/^https:\/\/[^\s"'()]+$/.test(u))return note("Use a full https:// image address.",1);if(put(addImg(u)))show()},"btn small"),b("Upload pictures",()=>fi.click(),"btn small"),fi))))}
+
+/* ---------- videos ---------- */
+function tabV(c){const o=A(),base=BASE.bkv,del=o.vd||[],ui=inp("Video address (https://….mp4)");
+ add(c,sec("Opening-screen videos",E("p","mut","One of these loops silently behind the first page, chosen at random each time. Use short, subtle .mp4 clips from a site that allows embedding and free use."),
+  del.length?E("div","adm-bar",null,x=>x.append(b("Restore "+del.length+" removed",()=>{const oo=A();oo.vd=[];if(put(oo))show()}))):null,
+  E("div","adm-list",null,l=>BKV.forEach(u=>{const isBase=base.includes(u);l.append(E("div","adm-row",null,r=>add(r,E("div","adm-q",null,d=>add(d,E("span",isBase?"adm-badge":"adm-badge cus",isBase?"default":"custom"),E("a","adm-lnk",u.length>70?u.slice(0,67)+"…":u,a=>{a.href=u;a.target="_blank";a.rel="noopener"}))),
+   BKV.length>1?E("div","adm-act",null,a=>a.append(b("Remove",()=>{const oo=A();if(isBase)(oo.vd=oo.vd||[]).push(u);else oo.va.splice(oo.va.indexOf(u),1);if(put(oo))show()},"btn alt small danger"))):null)))})),
+  E("div","adm-bar",null,x=>add(x,ui,b("Add video",()=>{const u=ui.value.trim();if(!/^https:\/\/[^\s"'()]+\.mp4(\?[^\s"']*)?$/i.test(u))return note("Use a full https:// address ending in .mp4",1);const oo=A();(oo.va=oo.va||[]).push(u);if(put(oo))show()},"btn small")))))}
+
+/* ---------- backup ---------- */
+function tabB(c){const fi=E("input",0,null,f=>{f.type="file";f.accept="application/json,.json";f.hidden=true});
+ fi.onchange=async()=>{const f=fi.files[0];fi.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(typeof j!=="object"||!j)throw 0;const oo=A(),pw=oo.pw;delete j.pw;const n={...j};if(pw)n.pw=pw;if(confirm("Replace your current content changes with this backup? The password stays the same.")&&put(n)){note("Backup restored.");show()}}catch(e){note("That isn’t a valid backup file.",1)}};
+ add(c,sec("Backup & restore",E("p","mut","Everything you change here lives in this browser on this device. Export a backup file to keep it safe or to move it to another device (the password is not included)."),
+  E("div","adm-bar",null,x=>add(x,b("Export backup",()=>{const oo=A();delete oo.pw;const u=URL.createObjectURL(new Blob([JSON.stringify(oo,null,1)],{type:"application/json"})),a=E("a");a.href=u;a.download="family-arcade-content.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);note("Backup downloaded.")},"btn small"),b("Restore from file",()=>fi.click(),"btn small"),fi))),
+  sec("Reset",E("p","mut","Remove every custom question, word, picture, link and video and go back to the built-in content. The password is kept."),
+   b("Reset all content",()=>{if(confirm("Remove ALL custom content and go back to the defaults?")){const oo=A();put({pw:oo.pw});note("Back to defaults.");show()}},"btn alt small danger")))}
+
+/* ---------- security ---------- */
+function tabS(c){const cu=E("input","in",null,i=>{i.type="password";i.placeholder="Current password";i.autocomplete="current-password"}),n1=E("input","in",null,i=>{i.type="password";i.placeholder="New password";i.autocomplete="new-password"}),n2=E("input","in",null,i=>{i.type="password";i.placeholder="Repeat the new password";i.autocomplete="new-password"});
+ add(c,sec("Change password",E("p","mut","Passwords keep other people on this device out of Settings. They aren’t a server-side lock, so don’t reuse one from anywhere important."),cu,n1,n2,
+  b("Change password",async()=>{const oo=A();if(!(await chkpw(cu.value,oo.pw)))return note("The current password isn’t right.",1);if(n1.value.length<4)return note("Use at least 4 characters.",1);if(n1.value!==n2.value)return note("The new passwords don’t match.",1);oo.pw=await mkpw(n1.value);if(put(oo)){note("Password changed.");cu.value=n1.value=n2.value=""}},"btn")))}
+
+/* ---------- open / close ---------- */
+function close(){if(ov){ov.remove();ov=null}document.body.style.overflow="";document.removeEventListener("keydown",esc)}
+const esc=e=>{if(e.key==="Escape")close()};
+window.faAdmin=function(){if(ov)return;ov=E("div","adm");msgEl=E("div","adm-msg");body=E("div","adm-main");
+ add(ov,E("div","adm-top",null,t=>add(t,E("h2",0,"⚙ Admin settings"),E("button","adm-x","✕ Close",x=>{x.type="button";x.onclick=close}))),msgEl,body);
+ document.body.append(ov);document.body.style.overflow="hidden";document.addEventListener("keydown",esc);gate()};
+window.faAdmin();
+})();

@@ -40,3 +40,7 @@ teach `scripts/check-themes.js` to check it, so future themes cannot skip it.
 1. Make the change.
 2. `node scripts/check-themes.js` must pass.
 3. Commit, push to `main`, confirm the Vercel deployment is READY.
+
+## Admin Settings (first page, password protected)
+
+`admin.js` is the content manager behind the Settings link on the first page. It is built from the theme list, so a new theme appears in it automatically as long as it has its `TH` entry, a `BKI` photo list, and (optionally) a `YTM` YouTube id. Admin edits are stored in the browser (`fa_admin`) and applied on top of the built-in content by `applyAdmin()` in `app.js`. If you add a new kind of per-theme content, add a tab for it in `admin.js` and apply it in `applyAdmin()`.

@@ -114,7 +114,7 @@ bw:["1717915604557-94283edbcc1b","1759103570737-8485420df3a5","1489599849927-2ee
 let bkKey="",bkGame="",bkLast=(()=>{try{return JSON.parse(localStorage.getItem("fa_bk")||"{}")||{}}catch(e){return{}}})();
 function bkRefresh(){const key=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":(BKI[curTh]?curTh:"general");if(key===bkKey&&S.g===bkGame)return;bkKey=key;bkGame=S.g;
  const L=BKI[key];let i=Math.random()*L.length|0;if(L.length>1&&i===bkLast[key])i=(i+1+(Math.random()*(L.length-1)|0))%L.length;bkLast[key]=i;try{localStorage.setItem("fa_bk",JSON.stringify(bkLast))}catch(e){}
- const url='url("https://images.unsplash.com/photo-'+L[i]+'?auto=format&fit=crop&w=1920&q=70")',el=bkp.firstChild;
+ const e0=L[i],src=/^(https?:|data:)/.test(e0)?e0:"https://images.unsplash.com/photo-"+e0+"?auto=format&fit=crop&w=1920&q=70",url='url("'+src+'")',el=bkp.firstChild;
  if(!el.style.backgroundImage){el.style.backgroundImage=url;return}
  el.classList.add("swp");setTimeout(()=>{el.style.backgroundImage=url;el.classList.remove("swp")},650)}
 
@@ -124,7 +124,7 @@ function bkVid(on){const o=bkp.querySelector(".bk-vid");if(!on){if(o)o.remove();
  if(o||matchMedia("(prefers-reduced-motion:reduce)").matches||(navigator.connection&&navigator.connection.saveData))return;
  let i=Math.random()*BKV.length|0;try{if(i===+localStorage.getItem("fa_bv"))i=(i+1+(Math.random()*(BKV.length-1)|0))%BKV.length;localStorage.setItem("fa_bv",i)}catch(e){}
  const v=h("video","bk-vid");v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.preload="auto";
- [720,360].forEach(q=>{const s=document.createElement("source");s.src=BKV[i].replace("-360.mp4","-"+q+".mp4");s.type="video/mp4";v.append(s)});
+ (/-360\.mp4$/.test(BKV[i])?[720,360]:[0]).forEach(q=>{const s=document.createElement("source");s.src=q?BKV[i].replace("-360.mp4","-"+q+".mp4"):BKV[i];s.type="video/mp4";v.append(s)});
  v.addEventListener("playing",()=>v.classList.add("on"));bkp.insertBefore(v,bkp.children[1]);const p=v.play();if(p&&p.catch)p.catch(()=>{})}
 
 /* ---------- lounge music: generated live with Web Audio, soft and theme-based ---------- */
@@ -218,7 +218,7 @@ function landing(){
  const steps=h("div","steps",null,x=>[["1","Host on the TV"],["2","Scan or enter the code"],["3","Play together"]].forEach(([k,t],i)=>{if(i)x.append(h("span","arr","→"));x.append(h("div","st",null,d=>d.append(h("b",0,k),h("span",0,t))))}));
  const dock=h("div","gdock",null,x=>{x.append(h("div","mut lbl","Included party games"));x.append(h("div","gl",null,l=>GAMES.forEach(([e,t])=>l.append(h("span","gchip",e+" "+t)))))});
  app.className="land";
- app.replaceChildren(h("h1","hero","🎉 Family Celebration Arcade"),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
+ app.replaceChildren(h("button","setlnk","\u2699 Settings",b=>{b.type="button";b.setAttribute("aria-label","Admin settings");b.onclick=openAdmin}),h("h1","hero","🎉 Family Celebration Arcade"),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
   h("div","lcs",null,x=>mob?x.append(joinCard,hostCard):x.append(hostCard,joinCard)),steps,dock);
  if(PRE.length===4)n.focus()}
 const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
@@ -431,5 +431,19 @@ PC.onpointermove=e=>{if(pen)mv(e)};
 PC.onpointerup=PC.onpointercancel=()=>{pen=false;flush()};
 function mv(e){const p=pt(e);paint(PC,PS,[p],first,col);pend.push(p);if(first){startF=true;first=false}}
 setInterval(flush,120);
+/* ---------- admin overrides (managed from the Settings page, stored on this device) ---------- */
+const ADM={get(){try{return JSON.parse(localStorage.getItem("fa_admin")||"{}")||{}}catch(e){return{}}},set(o){try{localStorage.setItem("fa_admin",JSON.stringify(o));return true}catch(e){return false}}};
+const BASE={};
+function applyAdmin(){const A=ADM.get(),ks=Object.keys(TH),g=(f,k)=>(A[f]&&A[f][k])||[];
+ if(!BASE.q){BASE.q={};BASE.w={};ks.forEach(k=>{BASE.q[k]=TH[k].q;BASE.w[k]=TH[k].w});BASE.q.bw=QB.slice();BASE.bki=JSON.parse(JSON.stringify(BKI));BASE.bkv=BKV.slice();BASE.yt={...YTM}}
+ ks.forEach(k=>{const q=BASE.q[k].filter(x=>!g("qd",k).includes(x[0])).concat(g("qa",k));TH[k].q=q.length?q:BASE.q[k];
+  const wd=g("wd",k).map(x=>x.toLowerCase()),w=BASE.w[k].filter(x=>!wd.includes(x.toLowerCase())).concat(g("wa",k));TH[k].w=w.length?w:BASE.w[k]});
+ const bq=BASE.q.bw.filter(x=>!g("qd","bw").includes(x[0])).concat(g("qa","bw"));QB.length=0;QB.push(...(bq.length?bq:BASE.q.bw));
+ Object.keys(BASE.bki).forEach(k=>{const l=BASE.bki[k].filter(x=>!g("bd",k).includes(x)).concat(g("ba",k));BKI[k]=l.length?l:BASE.bki[k]});
+ const v=BASE.bkv.filter(x=>!(A.vd||[]).includes(x)).concat(A.va||[]);BKV.length=0;BKV.push(...(v.length?v:BASE.bkv));
+ ks.forEach(k=>{if(A.yt&&A.yt[k])YTM[k]=A.yt[k];else if(BASE.yt[k])YTM[k]=BASE.yt[k];else delete YTM[k]});
+ if(typeof curTh!=="undefined"&&TH[curTh]){Q=TH[curTh].q;W=TH[curTh].w}}
+function openAdmin(){if(window.faAdmin)return window.faAdmin();const s=document.createElement("script");s.src="admin.js?t="+Date.now();s.onload=()=>window.faAdmin&&window.faAdmin();s.onerror=()=>alert("Couldn’t load the settings page.");document.head.append(s)}
+applyAdmin();
 landing();
 bkRefresh();
