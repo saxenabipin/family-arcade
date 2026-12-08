@@ -125,25 +125,26 @@ function lmStep(c,B,T,t,n){const e=60/T.bpm/2,bar=Math.floor(n/8)%T.ch.length,po
  else if(p==="kick"&&pos%4===0)vox(c,B,60,t,"sine",.005,.18,.22);
  else if(p==="tabla"&&(pos===0||pos===3||pos===6))vox(c,B,pos?170:110,t,"sine",.004,.22,pos?.07:.12);
  else if(p==="dhol"&&(pos===0||pos===3||pos===5))vox(c,B,pos===0?80:140,t,"sine",.004,.16,pos===0?.2:.08)}
-const LMV=.26;
+let mvol=15;const lmVol=()=>.26*mvol/30;
 function lmTick(){const c=chime.c;if(!c||!LM.on)return;const T=LMT[curTh]||LMT.general,e=60/T.bpm/2;while(LM.t<c.currentTime+1.3){lmStep(c,LM.bus,T,LM.t,LM.n);LM.t+=e;LM.n++}}
 function lmStart(){if(LM.on)return;const c=ac();if(!c)return;if(!LM.bus||LM.bus.c!==c){LM.bus=lmBus(c);LM.bus.c=c}
- const g=LM.bus.master.gain,now=c.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(LMV,now+3.5);
+ const g=LM.bus.master.gain,now=c.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(lmVol(),now+3.5);
  LM.on=true;LM.n=0;LM.t=now+.3;clearInterval(LM.iv);LM.iv=setInterval(lmTick,200);lmTick()}
 function lmStop(){if(!LM.on)return;LM.on=false;const c=chime.c;if(c&&LM.bus){const g=LM.bus.master.gain,now=c.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+1.4)}clearInterval(LM.iv)}
 /* real music: a YouTube video per theme (small visible player, YouTube terms). Themes without one use the generated engine above. */
 const YTM={diwali:"u6-BfijwgnU"};
-const YTV=18;let ytp=null,ytId="",ytWant=false,ytIv=0,ytLoad=0;
+const ytVol=()=>Math.round(mvol*.4);let ytp=null,ytId="",ytWant=false,ytIv=0,ytLoad=0;
 function ytFade(to,done){clearInterval(ytIv);ytIv=setInterval(()=>{if(!ytp||!ytp.getVolume){clearInterval(ytIv);return}const v=ytp.getVolume(),d=to-v;if(Math.abs(d)<=2){ytp.setVolume(to);clearInterval(ytIv);done&&done()}else ytp.setVolume(v+(d>0?2:-2))},120)}
 function ytBox(){let b=document.getElementById("ytm");if(!b){b=document.createElement("div");b.id="ytm";b.innerHTML='<div id="ytm-p"></div>';document.body.append(b)}return b}
 function ytOn(id){ytWant=true;const b=ytBox();b.classList.add("on");
- if(ytp&&ytId===id&&ytp.playVideo){try{ytp.playVideo();ytFade(YTV)}catch(e){}return}
- if(ytp&&ytp.loadVideoById&&ytId!==id){ytId=id;try{ytp.setVolume(0);ytp.loadVideoById({videoId:id});ytFade(YTV)}catch(e){}return}
+ if(ytp&&ytId===id&&ytp.playVideo){try{ytp.playVideo();ytFade(ytVol())}catch(e){}return}
+ if(ytp&&ytp.loadVideoById&&ytId!==id){ytId=id;try{ytp.setVolume(0);ytp.loadVideoById({videoId:id});ytFade(ytVol())}catch(e){}return}
  if(ytLoad)return;ytLoad=1;ytId=id;
- const mk=()=>{ytp=new YT_.Player("ytm-p",{width:200,height:113,videoId:id,playerVars:{autoplay:1,loop:1,playlist:id,controls:0,rel:0,playsinline:1,modestbranding:1},events:{onReady:e=>{e.target.setVolume(0);if(ytWant){e.target.playVideo();ytFade(YTV)}},onStateChange:e=>{if(e.data===0&&ytWant)e.target.playVideo()},onError:()=>{ytBox().classList.remove("on");ytBad=1;lmSync()}}})};
+ const mk=()=>{ytp=new YT_.Player("ytm-p",{width:200,height:113,videoId:id,playerVars:{autoplay:1,loop:1,playlist:id,controls:0,rel:0,playsinline:1,modestbranding:1},events:{onReady:e=>{e.target.setVolume(0);if(ytWant){e.target.playVideo();ytFade(ytVol())}},onStateChange:e=>{if(e.data===0&&ytWant)e.target.playVideo()},onError:()=>{ytBox().classList.remove("on");ytBad=1;lmSync()}}})};
  if(window.YT&&window.YT.Player){YT_=window.YT;mk()}else{window.onYouTubeIframeAPIReady=()=>{YT_=window.YT;mk()};const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{ytBad=1;ytLoad=0;lmSync()};document.head.append(s)}}
 let YT_=null,ytBad=0;
 function ytOff(){ytWant=false;const b=document.getElementById("ytm");if(!ytp||!ytp.pauseVideo){if(b)b.classList.remove("on");return}ytFade(0,()=>{if(!ytWant){try{ytp.pauseVideo()}catch(e){}if(b)b.classList.remove("on")}})}
+function mvApply(){const c=chime.c;if(LM.on&&c&&LM.bus){const g=LM.bus.master.gain;g.cancelScheduledValues(c.currentTime);g.setValueAtTime(lmVol(),c.currentTime)}if(ytWant&&ytp&&ytp.setVolume){clearInterval(ytIv);try{ytp.setVolume(ytVol())}catch(e){}}}
 function lmSync(){const want=host&&S.g==="lobby"&&music&&!muted,id=YTM[curTh];
  if(want&&id&&!ytBad){lmStop();ytOn(id)}else{ytOff();if(want)lmStart();else lmStop()}}
 
@@ -282,8 +283,8 @@ function winPop(pl,ids){document.querySelectorAll(".winpop").forEach(e=>e.remove
  o.onclick=()=>o.remove();document.body.append(o);wpT=setTimeout(()=>o.remove(),4500)}
 let talk=true,VOICE=null;
 const VP=(()=>{try{return JSON.parse(localStorage.getItem("fa_voice")||"{}")||{}}catch(e){return{}}})();
-if(VP.talk===false)talk=false;if(VP.muted)muted=true;if(VP.music===false)music=false;
-const saveVP=()=>{VP.talk=talk;VP.muted=muted;VP.music=music;try{localStorage.setItem("fa_voice",JSON.stringify(VP))}catch(e){}};
+if(VP.talk===false)talk=false;if(VP.muted)muted=true;if(VP.music===false)music=false;if(typeof VP.mv==="number")mvol=Math.max(0,Math.min(100,VP.mv));
+const saveVP=()=>{VP.talk=talk;VP.muted=muted;VP.music=music;VP.mv=mvol;try{localStorage.setItem("fa_voice",JSON.stringify(VP))}catch(e){}};
 const ACC={"en-US":"American","en-GB":"British","en-IN":"Indian","en-AU":"Australian","en-CA":"Canadian","en-IE":"Irish","en-ZA":"South African","en-NZ":"New Zealand"};
 const CORE=["American","British","Indian","Australian"];
 const accOf=v=>ACC[String(v.lang).replace("_","-")]||"Other";
@@ -312,6 +313,7 @@ function mkMute(){if(document.querySelector(".mute"))return;
   let list=vs.filter(v=>(VP.acc==="any"||!VP.acc||accOf(v)===VP.acc)&&(VP.gen==="any"||!VP.gen||gOf(v)===VP.gen));if(!list.length)list=vs;
   panel.replaceChildren(h("h3",0,"Sound & voice"),
    h("div","vrow",null,r=>r.append(tgl("Sounds",!muted,()=>{muted=!muted;if(muted&&window.speechSynthesis)speechSynthesis.cancel();saveVP();sync();lmSync();draw()}),tgl("Number caller",talk,()=>{talk=!talk;if(!talk&&window.speechSynthesis)speechSynthesis.cancel();saveVP();draw()}),tgl("Lounge music",music,()=>{music=!music;saveVP();lmSync();draw()}))),
+   h("div","vl","Music volume"),h("input","mvr",null,i=>{i.type="range";i.min=0;i.max=100;i.step=1;i.value=mvol;i.setAttribute("aria-label","Lounge music volume");i.oninput=()=>{mvol=+i.value;mvApply()};i.onchange=()=>saveVP()}),
    h("div","vl","Accent"),chips(accs,VP.acc||"any",a=>{VP.acc=a;VP.name="";apply()},offA),
    h("div","vl","Voice type"),chips(["any","Female","Male"],VP.gen||"any",g=>{VP.gen=g;VP.name="";apply()}),
    h("div","vl","Voice"),

@@ -28,7 +28,7 @@ teach `scripts/check-themes.js` to check it, so future themes cannot skip it.
 ## Things every theme gets automatically (do not break them)
 
 * Random photo backdrop on every load and every new game, never twice in a row.
-* Soft lounge music in the host lobby, chosen by theme, with a switch in the speaker panel.
+* Soft lounge music in the host lobby, chosen by theme, with an on/off switch and a Music volume slider (default low) in the speaker panel; the slider applies to every theme automatically.
 * Trivia screen colours (hexagon rim, fill, letters, spotlight) follow the theme.
 * Host-picked number of questions, scores panel, final podium with applause.
 * Draw & Guess words with no repeats and a real reference photo.

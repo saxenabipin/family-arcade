@@ -13,7 +13,7 @@ const grab=(start,end)=>{const i=app.indexOf(start);if(i<0)throw new Error("Cann
 const evalIn=(expr)=>vm.runInContext(expr,ctx);
 const TH=evalIn("("+grab("const TH=","\nlet Q=").replace(/^const TH=/,"").replace(/;\s*$/,"")+")");
 const BKI=evalIn("("+grab("const BKI=","\nlet bkKey").replace(/^const BKI=/,"").replace(/;\s*$/,"")+")");
-const YTM=evalIn("("+grab("const YTM=","\nconst YTV").replace(/^const YTM=/,"").replace(/;\s*$/,"")+")");
+const YTM=evalIn("("+grab("const YTM=","\nconst ytVol").replace(/^const YTM=/,"").replace(/;\s*$/,"")+")");
 const LMT=evalIn("("+grab("const LMT=","\nconst LM=").replace(/^const LMT=/,"").replace(/;\s*$/,"")+")");
 let bad=0;const rows=[];
 const fail=(th,msg)=>{bad++;rows.push("  ✗ "+th+": "+msg)};
