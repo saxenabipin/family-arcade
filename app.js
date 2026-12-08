@@ -5,7 +5,7 @@ const sh=b=>b.map(q=>{const o=q[1].map((t,i)=>[t,i===q[2]]).sort(()=>Math.random
 const TH={christmas:{n:"Christmas",e:"\ud83c\udf84",f:"\u2744\ufe0f",t:"Family Christmas Arcade",g:"🎄🎁⛄🔔🦌⭐",q:QC,w:WC},newyear:{n:"New Year",e:"\ud83c\udf86",f:"\u2728",t:"New Year Party Arcade",g:"🥂🎆🎊🎇🍾✨",q:QN,w:WN},diwali:{n:"Diwali",e:"\ud83e\ude94",f:"\ud83e\ude94",t:"Diwali Family Arcade",g:"🪔🎇🪷🍬🪔✨",q:QD,w:WD},holi:{n:"Holi",e:"\ud83c\udfa8",f:"\ud83c\udf38",t:"Holi Party Arcade",g:"🎨🌸💦🌈🎉🌺",q:QH,w:WH},general:{n:"General",e:"\ud83c\udf89",f:"\u2b50",t:"Family Game Night",g:"🎉🎈🎲🎯🃏🎵",q:QG,w:WG}};
 let Q=QG,W=WG,curTh="";
 const T=()=>TH[S.th]||TH.general;
-const fl=h("div","fl"),gar=h("div","gar");document.body.prepend(fl);document.body.append(gar);
+const fl=h("div","fl"),gar=h("div","gar"),bkp=h("div","bkp");bkp.append(h("i","bk-img"),h("i","bk-beam"),h("i","bk-fx"));document.body.prepend(bkp);document.body.prepend(fl);document.body.append(gar);
 const AV=["🦊","🐼","🐯","🦁","🐸","🐵","🦄","🐙","🐧","🐨","🐰","🦉"],AC=["#ff8a3d","#6b7280","#f59e0b","#d97706","#22c55e","#a16207","#ec4899","#8b5cf6","#0ea5e9","#64748b","#f472b6","#b45309"];
 const av=(i,s)=>h("span","av",AV[i]||AV[0],e=>{e.style.setProperty("--c",AC[i]||AC[0]);if(s)e.style.setProperty("--s",s+"px")});
 function theme(k){if(!TH[k])k="general";if(k===curTh)return;curTh=k;const t=TH[k];document.documentElement.dataset.th=k;Q=t.q;W=t.w;document.title=t.t;gar.textContent=(t.g+" ").repeat(14);
@@ -119,7 +119,7 @@ function guess(id,t){const nz=s=>s.toLowerCase().replace(/[^a-z]/g,"");S.gl=[...
  if(nz(t)&&nz(t)===nz(S.w)){S.pl[id].s+=100;if(S.pl[S.dr])S.pl[S.dr].s+=50;S.ph="r";S.by=S.pl[id].n}up()}
 
 /* ---------- views ---------- */
-function render(){theme(S.th);app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tsel.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
+function render(){theme(S.th);document.documentElement.dataset.bk=S.g==="trivia"&&S.cat==="Bollywood"?"bw":"";app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tsel.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
  app.replaceChildren(host?tv():phone())}
 const board=()=>h("div","board",null,b=>Object.values(S.pl).sort((a,b)=>b.s-a.s).forEach(p=>b.append(h("span","chip",null,c=>c.append(av(p.a),h("span",0,p.n),h("b",0,p.s))))));
 const gmeta=()=>S.g==="trivia"?(S.cat==="Bollywood"?{e:"🎬",n:"Bollywood Trivia",t:"🎬 Bollywood"}:{e:"🧠",n:"Family Trivia",t:T().e+" "+T().n}):S.g==="bingo"?{e:"🎱",n:"Bingo",t:T().e+" "+T().n}:{e:"🎨",n:"Draw & Guess",t:T().e+" "+T().n};
