@@ -278,3 +278,4 @@ body{background:transparent}
 #app{padding-bottom:calc(max(16px,3vh) + 22px + env(safe-area-inset-bottom,0px))}
 @media(min-width:1600px){.cpy{font-size:13px}}
 .cpy{bottom:0;padding:14px 0 calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(5,6,18,.85) 70%)}
+.cpy{background:linear-gradient(transparent,rgba(5,6,18,.96) 55%)}
