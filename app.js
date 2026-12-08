@@ -122,6 +122,13 @@ function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0
   else if(id===S.dr&&d.k==="c")wipe(TVC,TS);
   else if(d.k==="gs"&&S.ph==="d"&&id!==S.dr)guess(id,String(d.t||"").slice(0,30))}}
 function trivia(i){S.g="trivia";S.q=i;S.ph="q";S.t0=Date.now();A={};S.na=0;S.qt=Q[i][0];S.op=Q[i][1];S.cr=-1;up()}
+function finish(){S.fin=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:p.s})).sort((x,y)=>y.s-x.s);S.fgame=gmeta().n;S.g="final";applause();up()}
+const rankd=ps=>{let rk=0,pv=null;return ps.map((p,i)=>{if(p.s!==pv){rk=i+1;pv=p.s}return{...p,r:rk}})};
+function finalView(){const R=rankd(S.fin||[]),top=R.slice(0,3),order=[1,0,2].filter(i=>top[i]),dl=[.9,.5,.15];
+ return h("div","final",null,f=>f.append(h("div","fin-t hero","🏆 Final Standings"),h("div","mut",S.fgame||""),
+  h("div","podium",null,p=>order.forEach(i=>{const x=top[i];p.append(h("div","pod pos"+(i+1),null,d=>{d.style.animationDelay=dl[i]+"s";d.append(h("div","crown",i===0?"👑":""),av(x.a,i===0?120:96),h("div","pn",x.n),h("div","ps",x.s+" pts"),h("div","step",x.r))}))})),
+  R.length>3?h("div","frest",null,l=>R.slice(3).forEach(x=>l.append(h("div","fr",null,r=>r.append(h("span",0,x.r),av(x.a,30),h("em",0,x.n),h("b",0,x.s)))))):"",
+  btn("⌂  Back to main page",menu,"btn big cta")))}
 function reveal(){const c=Q[S.q][2];S.cr=c;for(const id in A)if(A[id].c===c&&S.pl[id])S.pl[id].s+=100+Math.max(0,Math.round(100*(1-A[id].t/20000)));S.ph="r";up()}
 const rowm=r=>[0,1,2,3,4].map(c=>r*5+c);
 const PT=[{id:"c4",n:"Four Corners",m:[0,4,20,24],pts:150},{id:"e5",n:"Early 5",m:[2,6,12,16,22],pts:100},{id:"top",n:"Top Horizontal Line",m:rowm(0),pts:200},{id:"mid",n:"Middle Horizontal Line",m:rowm(2),pts:200},{id:"bot",n:"Bottom Horizontal Line",m:rowm(4),pts:200},{id:"f1",n:"First Full House",m:null,r:"1st",pts:500},{id:"f2",n:"Second Full House",m:null,r:"2nd",pts:300},{id:"f3",n:"Third Full House",m:null,r:"3rd",pts:200}];
@@ -143,18 +150,18 @@ function guess(id,t){const nz=s=>s.toLowerCase().replace(/[^a-z]/g,"");S.gl=[...
  if(nz(t)&&nz(t)===nz(S.w)){S.pl[id].s+=100;if(S.pl[S.dr])S.pl[S.dr].s+=50;S.ph="r";S.by=S.pl[id].n}up()}
 
 /* ---------- views ---------- */
-function render(){bkVid(false);theme(S.th);document.documentElement.dataset.bk=S.g==="trivia"&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tsel.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
+function render(){bkVid(false);theme(S.th);document.documentElement.dataset.bk=S.g==="trivia"&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tsel.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
  app.replaceChildren(host?tv():phone())}
 const board=()=>h("div","board",null,b=>Object.values(S.pl).sort((a,b)=>b.s-a.s).forEach(p=>b.append(h("span","chip",null,c=>c.append(av(p.a),h("span",0,p.n),h("b",0,p.s))))));
 const gmeta=()=>S.g==="trivia"?(S.cat==="Bollywood"?{e:"🎬",n:"Bollywood Trivia",t:"🎬 Bollywood"}:{e:"🧠",n:"Family Trivia",t:T().e+" "+T().n}):S.g==="bingo"?{e:"🎱",n:"Bingo",t:T().e+" "+T().n}:{e:"🎨",n:"Draw & Guess",t:T().e+" "+T().n};
 const gbar=()=>{const m=gmeta();return h("div","gbar",null,b=>{b.append(h("span","gname",m.e+" "+m.n),h("span","gth",m.t));if(S.g==="trivia")b.append(h("span","gq","Question "+(S.q+1)+" / "+Q.length),h("span","pips",null,p=>Q.forEach((_,i)=>p.append(h("i",i<S.q?"d":i===S.q?"c":"")))))})};
-function tv(){const w=h("div","tv"+(S.g==="trivia"?" kbc"+(S.cat==="Bollywood"?" bw":""):""));if(S.g!=="lobby")w.append(gbar());
+function tv(){if(S.g==="final")return h("div","tv",null,w=>w.append(finalView()));const w=h("div","tv"+(S.g==="trivia"?" kbc"+(S.cat==="Bollywood"?" bw":""):""));if(S.g!=="lobby")w.append(gbar());
  if(S.g==="lobby"){w.append(lobby())}else if(S.g==="trivia"){const el=S.ph==="q"?Math.max(0,Date.now()-S.t0):0;
   w.append(h("div","kbbg"),h("div","kq hx",null,q=>q.append(h("span",0,S.qt))),
   h("div","opts kb",null,o=>S.op.forEach((t,i)=>o.append(h("div","opt hx"+(S.ph==="r"?(i===S.cr?" ok":" dim"):""),null,d=>d.append(h("b","ol","ABCD"[i]),h("span",0,t)))))),
   S.ph==="q"?h("div","tmr",null,t=>t.append(h("i",0,null,i=>i.style.animationDelay="-"+el+"ms"))):h("div","tmr off"),
   h("div","mut",S.ph==="q"?S.na+" of "+N()+" answered":"Faster correct answers score more!"),
-  h("div","row",null,r=>r.append(S.ph==="q"?btn("Reveal answer",reveal):btn(S.q+1<Q.length?"Next question":"Finish",()=>S.q+1<Q.length?trivia(S.q+1):menu()))))}
+  h("div","row",null,r=>r.append(S.ph==="q"?btn("Reveal answer",reveal):btn(S.q+1<Q.length?"Next question":"Finish",()=>S.q+1<Q.length?trivia(S.q+1):finish()))))}
  else if(S.g==="bingo"){w.append(S.ph==="pick"?bingoPick():bingoPlay())} else{w.append(h("div","mut",(S.pl[S.dr]?S.pl[S.dr].n:"?")+" is drawing. Guess on your phone!"),TVC,
   h("div","gs",null,g=>(S.gl||[]).forEach(x=>g.append(h("div",0,x.n+": "+x.t)))));
   if(S.ph==="r")w.append(h("div","win","The word was \u201c"+S.w+"\u201d"+(S.by?" \u00b7 "+S.by+" got it! \ud83c\udf89":"")));
@@ -251,12 +258,14 @@ const sendG=()=>{const t=GI.value.trim();if(t){R.emit("a",{k:"gs",id:myId,n:myNa
 GI.onkeydown=e=>{if(e.key==="Enter")sendG()};
 function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true;try{navigator.vibrate&&navigator.vibrate([70,40,70])}catch(e){}}
  w.append(h("div","pmini",null,e=>e.append(av(myAv),h("span",0,myName),h("b",0,(me?me.s:0)+" pts"))));
- if(S.g!=="lobby"){const m=gmeta();w.append(h("div","gtag",m.e+" "+m.n+" · "+m.t))}
+ if(S.g!=="lobby"&&S.g!=="final"){const m=gmeta();w.append(h("div","gtag",m.e+" "+m.n+" · "+m.t))}
  if(S.g==="lobby")w.append(h("div","me",null,e=>e.append(av(myAv))),h("h2","hero",T().e+" You\u2019re in!"),h("p","mut","Watch the TV. The host will pick a game."));
  else if(S.g==="trivia"){w.append(h("h3",0,S.qt));
   S.op.forEach((t,i)=>{const b=btn("ABCD"[i]+"   "+t,()=>{mine={q:S.q,c:i};R.emit("a",{k:"ans",id:myId,n:myName,q:S.q,c:i}).catch(()=>{});lastSig="";render()},"opt"+(mine.q===S.q&&mine.c===i?" sel":"")+(S.ph==="r"?(i===S.cr?" ok":" dim"):""));b.disabled=mine.q===S.q||S.ph==="r";w.append(b)});
   if(mine.q===S.q&&S.ph==="q")w.append(h("p","mut","Locked in \u2713 Waiting for the reveal\u2026"));
   if(S.ph==="r")w.append(h("p","win",mine.q!==S.q?"\u23f1 No answer this time":mine.c===S.cr?"\u2705 Correct!":"\u274c Not this time"))}
+ else if(S.g==="final"){const R=rankd(S.fin||[]),mi=R.find(x=>x.id===myId);
+  w.append(h("h2","hero","🏆 Game over!"),h("p","win",mi?"You finished #"+mi.r+" of "+R.length+" with "+mi.s+" pts":"Thanks for playing!"),h("div","frest",null,l=>R.slice(0,3).forEach(x=>l.append(h("div","fr",null,r=>r.append(h("span",0,x.r),av(x.a,30),h("em",0,x.n),h("b",0,x.s)))))),h("p","mut","Watch the TV for the final standings."))}
  else if(S.g==="bingo"){
   if(S.ph!=="play")w.append(h("h3",0,"The host is choosing the winning patterns"),h("p","mut","Get ready, your card is coming!"));
   else{if(!card||cardBg!==S.bg){card=mk();cardBg=S.bg}

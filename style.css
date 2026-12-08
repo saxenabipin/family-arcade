@@ -279,3 +279,22 @@ body{background:transparent}
 @media(min-width:1600px){.cpy{font-size:13px}}
 .cpy{bottom:0;padding:14px 0 calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(5,6,18,.85) 70%)}
 .cpy{background:linear-gradient(transparent,rgba(5,6,18,.96) 55%)}
+
+/* final standings */
+.final{min-height:calc(100vh - 2*max(16px,3vh) - 40px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.fin-t{font-size:clamp(2rem,4vw,4.4rem);font-weight:900;margin:0}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(12px,2vw,36px);margin:18px 0 10px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:clamp(120px,14vw,260px);opacity:0;animation:zin .9s cubic-bezier(.2,1.5,.4,1) forwards}
+.pod .pn{font-weight:800;font-size:1.05em;max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .ps{color:var(--go);font-weight:800}
+.pod .crown{font-size:clamp(28px,3.4vw,60px);height:1.2em;line-height:1.2;filter:drop-shadow(0 0 14px var(--glow))}
+.pod .step{width:100%;display:grid;place-items:center;font-size:clamp(2rem,3.6vw,4rem);font-weight:900;border-radius:16px 16px 0 0;color:#2a1a00;background:linear-gradient(180deg,#ffe29a,#c98a14)}
+.pos1 .step{height:clamp(110px,18vh,200px)}
+.pos2 .step{height:clamp(80px,13vh,150px);background:linear-gradient(180deg,#f1f3f8,#9aa3b5)}
+.pos3 .step{height:clamp(56px,9vh,110px);background:linear-gradient(180deg,#f0b27a,#a0622d)}
+.pos1 .av{box-shadow:0 0 0 4px var(--go),0 0 40px var(--glow)}
+@keyframes zin{0%{opacity:0;transform:scale(.1) translateY(40px)}100%{opacity:1;transform:none}}
+.frest{display:flex;flex-direction:column;gap:6px;width:min(92%,420px);margin:6px 0}
+.fr{display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:12px;background:var(--cd);border:1px solid var(--ln);text-align:left}
+.fr span{width:1.4em;color:var(--mu);font-weight:700;text-align:center}.fr em{font-style:normal;font-weight:600;flex:1}.fr b{color:var(--go)}
+@media(prefers-reduced-motion:reduce){.pod{animation:none;opacity:1}}
