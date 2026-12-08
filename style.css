@@ -352,3 +352,34 @@ h1.hero{font-family:var(--tf);font-weight:700;letter-spacing:.01em;line-height:1
 :root[data-th="newyear"] h1.hero{font-style:italic;font-weight:800}
 :root[data-th="diwali"] h1.hero{font-weight:900}
 h1.hero small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal;font-weight:400;letter-spacing:normal}
+
+/* ---- Sound & voice panel redesign ---- */
+.vpanel{padding:0;overflow:hidden;border-radius:20px;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.55);max-height:calc(100vh - 90px);overflow-y:auto;width:min(94vw,440px);background:rgba(14,16,34,.94)}
+.vh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;position:sticky;top:0;background:rgba(14,16,34,.97);z-index:1}
+.vpanel .vh h3{margin:0;font-size:1.15em;letter-spacing:.01em}
+.vx{font:inherit;width:30px;height:30px;border-radius:50%;border:0;background:var(--cd2);color:var(--fg);cursor:pointer;line-height:1}
+.vx:hover{background:var(--ln)}
+.vs{margin:0 14px 12px;padding:6px 14px 14px;border-radius:16px;background:var(--cd);border:1px solid var(--ln);transition:opacity .2s}
+.vs.dim,.vol.dim,.vopt.dim{opacity:.45}
+.vol.dim,.vopt.dim{pointer-events:none}
+.vs.dim{pointer-events:none}
+.vt{margin:10px 0 4px;color:var(--mu);font-size:.72em;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.sr{display:flex;align-items:center;gap:12px;padding:8px 0}
+.si{font-size:1.35em;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--cd2)}
+.sxt{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.sxt small{color:var(--mu);font-size:.78em}
+.swt{position:relative;width:46px;height:26px;border-radius:99px;border:0;background:rgba(255,255,255,.22);cursor:pointer;flex:none;transition:background .2s;padding:0}
+.swt i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:transform .2s}
+.swt.on{background:var(--gn)}.swt.on i{transform:translateX(20px)}
+.swt:focus-visible,.vx:focus-visible,.mvr:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+.vol{display:flex;align-items:center;gap:10px;padding:4px 2px 2px 46px}
+.vi{font-size:.95em;opacity:.8}
+.mvr{flex:1;margin:0;accent-color:var(--go)}
+.mvv{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--go)}
+.vopt{padding-top:4px}
+.vpanel .vl{margin:.8em 0 .35em}
+.seg{display:inline-flex;padding:3px;border-radius:99px;background:rgba(0,0,0,.3);border:1px solid var(--ln)}
+.seg button{font:inherit;border:0;background:transparent;color:var(--fg);padding:5px 18px;border-radius:99px;cursor:pointer}
+.seg button.on{background:var(--go);color:#1a1405;font-weight:700}
+.vpanel .vsel{margin-bottom:10px}
+.vpanel .vnote{margin:0 18px 16px;font-size:.78em;line-height:1.4}

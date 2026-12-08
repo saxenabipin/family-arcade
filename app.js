@@ -305,21 +305,25 @@ function mkMute(){if(document.querySelector(".mute"))return;
  const sync=()=>{b.textContent=muted?"🔇":"🔊"};sync();
  const close=()=>{if(panel){panel.remove();panel=null;document.removeEventListener("click",outside,true)}};
  function outside(e){if(panel&&!panel.contains(e.target)&&e.target!==b)close()}
- const tgl=(label,on,fn)=>h("button","tg"+(on?" on":""),null,x=>{x.append(h("span",0,label),h("b",0,on?"ON":"OFF"));x.onclick=fn});
+ const sw=(ic,label,desc,on,fn)=>h("div","sr",null,r=>{r.append(h("span","si",ic),h("div","sxt",null,t=>t.append(h("b",0,label),h("small",0,desc))),h("button","swt"+(on?" on":""),null,x=>{x.setAttribute("role","switch");x.setAttribute("aria-checked",on?"true":"false");x.setAttribute("aria-label",label);x.append(h("i"));x.onclick=fn}))});
  const chips=(list,cur,fn,off)=>h("div","vcs",null,c=>list.forEach(x=>{const dis=off&&off.includes(x);c.append(h("button","vc"+(cur===x?" on":""),(x==="any"?"Any":x)+(dis?" (n/a)":""),e=>{e.disabled=!!dis;e.onclick=()=>fn(x)}))}));
+ const seg=(list,cur,fn)=>h("div","seg",null,c=>list.forEach(x=>c.append(h("button",cur===x?"on":"",x==="any"?"Any":x,e=>{e.onclick=()=>fn(x)}))));
  const apply=()=>{VOICE=pickVoice();saveVP();draw();if(!muted)speak("Bee. 7. Welcome to bingo.")};
  function draw(){const vs=enVoices(),have=[...new Set(vs.map(accOf))];
   const accs=["any",...CORE,...have.filter(a=>!CORE.includes(a)&&a!=="Other")],offA=CORE.filter(a=>!have.includes(a));
   let list=vs.filter(v=>(VP.acc==="any"||!VP.acc||accOf(v)===VP.acc)&&(VP.gen==="any"||!VP.gen||gOf(v)===VP.gen));if(!list.length)list=vs;
-  panel.replaceChildren(h("h3",0,"Sound & voice"),
-   h("div","vrow",null,r=>r.append(tgl("Sounds",!muted,()=>{muted=!muted;if(muted&&window.speechSynthesis)speechSynthesis.cancel();saveVP();sync();lmSync();draw()}),tgl("Number caller",talk,()=>{talk=!talk;if(!talk&&window.speechSynthesis)speechSynthesis.cancel();saveVP();draw()}),tgl("Lounge music",music,()=>{music=!music;saveVP();lmSync();draw()}))),
-   h("div","vl","Music volume"),h("input","mvr",null,i=>{i.type="range";i.min=0;i.max=100;i.step=1;i.value=mvol;i.setAttribute("aria-label","Lounge music volume");i.oninput=()=>{mvol=+i.value;mvApply()};i.onchange=()=>saveVP()}),
-   h("div","vl","Accent"),chips(accs,VP.acc||"any",a=>{VP.acc=a;VP.name="";apply()},offA),
-   h("div","vl","Voice type"),chips(["any","Female","Male"],VP.gen||"any",g=>{VP.gen=g;VP.name="";apply()}),
-   h("div","vl","Voice"),
-   vs.length?h("select","vsel",null,s2=>{list.forEach(v=>{const o=h("option",0,v.name.replace(/^(Microsoft|Google)\s+/,"")+" · "+accOf(v)+(gOf(v)?" · "+gOf(v):""));o.value=v.name;if(VOICE&&v.name===VOICE.name)o.selected=true;s2.append(o)});s2.onchange=()=>{VP.name=s2.value;apply()}}):h("p","mut","No English voices found on this device."),
-   btn("▶ Test voice",()=>speak("Bee. 7. Welcome to bingo."),"btn alt small"),
-   h("p","mut vnote","Voices come from this device’s browser. Pick Edge or Chrome for the most natural ones."))}
+  const vol=h("span","mvv",mvol+"%");
+  panel.replaceChildren(
+   h("div","vh",null,x=>x.append(h("h3",0,"Sound & voice"),h("button","vx","✕",c=>{c.setAttribute("aria-label","Close");c.onclick=close}))),
+   h("section","vs",null,s=>s.append(h("div","vt","Sound"),sw(muted?"🔇":"🔊","Sound effects","Chimes, cheers and applause",!muted,()=>{muted=!muted;if(muted&&window.speechSynthesis)speechSynthesis.cancel();saveVP();sync();lmSync();draw()}))),
+   h("section","vs"+(muted?" dim":""),null,s=>s.append(h("div","vt","Music"),
+    sw("🎵","Lounge music","Soft background music while players join",music,()=>{music=!music;saveVP();lmSync();draw()}),
+    h("div","vol"+(music?"":" dim"),null,v=>v.append(h("span","vi","🔈"),h("input","mvr",null,i=>{i.type="range";i.min=0;i.max=100;i.step=1;i.value=mvol;i.disabled=!music;i.setAttribute("aria-label","Music volume");i.oninput=()=>{mvol=+i.value;vol.textContent=mvol+"%";mvApply()};i.onchange=()=>saveVP()}),h("span","vi","🔊"),vol)))),
+   h("section","vs"+(muted?" dim":""),null,s=>{s.append(h("div","vt","Bingo number caller"),sw("🎙️","Read numbers aloud","The TV calls each ball out loud",talk,()=>{talk=!talk;if(!talk&&window.speechSynthesis)speechSynthesis.cancel();saveVP();draw()}));
+    s.append(h("div","vopt"+(talk?"":" dim"),null,o=>{o.append(h("div","vl","Voice type"),seg(["any","Female","Male"],VP.gen||"any",g=>{VP.gen=g;VP.name="";apply()}),h("div","vl","Accent"),chips(accs,VP.acc||"any",a=>{VP.acc=a;VP.name="";apply()},offA),h("div","vl","Voice"),
+     vs.length?h("select","vsel",null,s2=>{list.forEach(v=>{const op=h("option",0,v.name.replace(/^(Microsoft|Google)\s+/,"")+" · "+accOf(v)+(gOf(v)?" · "+gOf(v):""));op.value=v.name;if(VOICE&&v.name===VOICE.name)op.selected=true;s2.append(op)});s2.onchange=()=>{VP.name=s2.value;apply()}}):h("p","mut","No English voices found on this device."),
+     btn("▶ Test voice",()=>speak("Bee. 7. Welcome to bingo."),"btn alt small"))}))}),
+   h("p","mut vnote","Voices come from this device’s browser. Edge or Chrome have the most natural ones."))}
  b.onclick=()=>{if(panel)return close();panel=h("div","vpanel glass");draw();document.body.append(panel);document.addEventListener("click",outside,true)};
  document.body.append(b)}
 function bingoPick(){const n=S.pat.length;
