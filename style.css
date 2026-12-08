@@ -327,3 +327,8 @@ body{background:transparent}
 .cmp figcaption{margin-top:8px;font-size:.8em;color:var(--mu);font-weight:600}
 .ph .refpic{margin:10px 0}
 @media(max-width:900px){.cmp{grid-template-columns:1fr}}
+
+/* YouTube lounge player (host lobby): small and subtle, bottom-right, above the copyright strip */
+#ytm{position:fixed;right:14px;bottom:34px;width:200px;height:113px;z-index:4;border-radius:10px;overflow:hidden;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .8s,transform .8s;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#ytm.on{opacity:.55;transform:none}
+#ytm iframe{width:100%;height:100%;border:0;pointer-events:none}

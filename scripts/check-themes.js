@@ -13,6 +13,7 @@ const grab=(start,end)=>{const i=app.indexOf(start);if(i<0)throw new Error("Cann
 const evalIn=(expr)=>vm.runInContext(expr,ctx);
 const TH=evalIn("("+grab("const TH=","\nlet Q=").replace(/^const TH=/,"").replace(/;\s*$/,"")+")");
 const BKI=evalIn("("+grab("const BKI=","\nlet bkKey").replace(/^const BKI=/,"").replace(/;\s*$/,"")+")");
+const YTM=evalIn("("+grab("const YTM=","\nconst YTV").replace(/^const YTM=/,"").replace(/;\s*$/,"")+")");
 const LMT=evalIn("("+grab("const LMT=","\nconst LM=").replace(/^const LMT=/,"").replace(/;\s*$/,"")+")");
 let bad=0;const rows=[];
 const fail=(th,msg)=>{bad++;rows.push("  ✗ "+th+": "+msg)};
@@ -30,7 +31,7 @@ for(const k of Object.keys(TH)){
   // photos
   const im=BKI[k];if(!im||im.length<MIN.images)fail(k,"BKI needs "+MIN.images+"+ background photos (has "+(im?im.length:0)+")");else if(new Set(im).size!==im.length)fail(k,"duplicate photo ids");else ok(k,im.length+" background photos");
   // music
-  const m=LMT[k];if(!m)fail(k,"LMT lounge-music config missing");else{const need=["bpm","root","sc","ch","lead","p"];const miss=need.filter(f=>m[f]==null);if(miss.length)fail(k,"LMT missing "+miss.join(","));else ok(k,"lounge music ("+m.lead+", "+m.bpm+" bpm)")}
+  if(YTM[k]){if(/^[A-Za-z0-9_-]{11}$/.test(YTM[k]))ok(k,"lounge music: YouTube "+YTM[k]);else fail(k,"YTM id is not a valid 11-char YouTube id")}else{const m=LMT[k];if(!m)fail(k,"lounge music missing: add a YTM YouTube id or an LMT config");else{const need=["bpm","root","sc","ch","lead","p"];const miss=need.filter(f=>m[f]==null);if(miss.length)fail(k,"LMT missing "+miss.join(","));else ok(k,"lounge music ("+m.lead+", "+m.bpm+" bpm)")}}
   // css variables (general lives on :root)
   const sel=k==="general"?":root{":':root[data-th="'+k+'"]{';
   const blocks=[...css.matchAll(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^}]*)}","g"))].map(x=>x[1]).join(";");
