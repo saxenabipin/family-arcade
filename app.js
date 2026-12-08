@@ -124,7 +124,7 @@ function render(){theme(S.th);app.style.maxWidth=host&&S.g==="bingo"?"none":"";c
 const board=()=>h("div","board",null,b=>Object.values(S.pl).sort((a,b)=>b.s-a.s).forEach(p=>b.append(h("span","chip",null,c=>c.append(av(p.a),h("span",0,p.n),h("b",0,p.s))))));
 const gmeta=()=>S.g==="trivia"?(S.cat==="Bollywood"?{e:"🎬",n:"Bollywood Trivia",t:"🎬 Bollywood"}:{e:"🧠",n:"Family Trivia",t:T().e+" "+T().n}):S.g==="bingo"?{e:"🎱",n:"Bingo",t:T().e+" "+T().n}:{e:"🎨",n:"Draw & Guess",t:T().e+" "+T().n};
 const gbar=()=>{const m=gmeta();return h("div","gbar",null,b=>{b.append(h("span","gname",m.e+" "+m.n),h("span","gth",m.t));if(S.g==="trivia")b.append(h("span","gq","Question "+(S.q+1)+" / "+Q.length),h("span","pips",null,p=>Q.forEach((_,i)=>p.append(h("i",i<S.q?"d":i===S.q?"c":"")))))})};
-function tv(){const w=h("div","tv"+(S.g==="trivia"?" kbc":""));if(S.g!=="lobby")w.append(gbar());
+function tv(){const w=h("div","tv"+(S.g==="trivia"?" kbc"+(S.cat==="Bollywood"?" bw":""):""));if(S.g!=="lobby")w.append(gbar());
  if(S.g==="lobby"){w.append(lobby())}else if(S.g==="trivia"){const el=S.ph==="q"?Math.max(0,Date.now()-S.t0):0;
   w.append(h("div","kbbg"),h("div","kq hx",null,q=>q.append(h("span",0,S.qt))),
   h("div","opts kb",null,o=>S.op.forEach((t,i)=>o.append(h("div","opt hx"+(S.ph==="r"?(i===S.cr?" ok":" dim"):""),null,d=>d.append(h("b","ol","ABCD"[i]),h("span",0,t)))))),
