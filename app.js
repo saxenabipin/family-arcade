@@ -7,7 +7,11 @@ let Q=QG,W=WG,curTh="";
 const T=()=>TH[S.th]||TH.general;
 const fl=h("div","fl"),gar=h("div","gar"),bkp=h("div","bkp");bkp.append(h("i","bk-img"),h("i","bk-beam"),h("i","bk-fx"));document.body.prepend(bkp);document.body.append(h("footer","cpy","Copyright "+new Date().getFullYear()+" LexingtonFam. All rights reserved"));document.body.prepend(fl);document.body.append(gar);
 const AV=["🦊","🐼","🐯","🦁","🐸","🐵","🦄","🐙","🐧","🐨","🐰","🦉"],AC=["#ff8a3d","#6b7280","#f59e0b","#d97706","#22c55e","#a16207","#ec4899","#8b5cf6","#0ea5e9","#64748b","#f472b6","#b45309"];
-const av=(i,s)=>h("span","av",AV[i]||AV[0],e=>{e.style.setProperty("--c",AC[i]||AC[0]);if(s)e.style.setProperty("--s",s+"px")});
+const PH_OK=s=>typeof s==="string"&&s.length<=16000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
+const av=(i,s)=>PH_OK(i)?h("span","av ph",null,e=>{e.style.backgroundImage='url("'+i+'")';if(s)e.style.setProperty("--s",s+"px")}):h("span","av",AV[i]||AV[0],e=>{e.style.setProperty("--c",AC[i]||AC[0]);if(s)e.style.setProperty("--s",s+"px")});
+const avv=x=>PH_OK(x)?x:(x|0);
+/* optional headshot: centre-crop to a small square JPEG (~3 KB) so it travels fast over the realtime channel; kept only for this game */
+function shrinkPhoto(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const S0=88,c=document.createElement("canvas");c.width=c.height=S0;const x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S0,S0);URL.revokeObjectURL(u);const d=c.toDataURL("image/jpeg",.7);PH_OK(d)?ok(d):no()}catch(e){no(e)}};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 function theme(k){if(!TH[k])k="general";if(k===curTh)return;curTh=k;const t=TH[k];document.documentElement.dataset.th=k;Q=t.q;W=t.w;document.title=t.t;gar.textContent=(t.g+" ").repeat(14);
  fl.replaceChildren(...Array.from({length:14},(_,i)=>{const s=h("span",0,t.f);s.style.cssText="left:"+(i*7+Math.random()*5)+"%;font-size:"+(16+Math.random()*18)+"px;animation-duration:"+(9+Math.random()*9)+"s;animation-delay:-"+Math.random()*12+"s";return s}))}
 theme("general");
@@ -55,7 +59,7 @@ function fail(){app.replaceChildren(h("h2",0,"Can\u2019t connect"),h("p","mut","
 /* ---------- landing ---------- */
 const PRE=(new URLSearchParams(location.search).get("join")||"").toLowerCase().replace(/[^a-z]/g,"").slice(0,4);
 let myAv=Math.random()*12|0;
-if(SAVED){myAv=SAVED.a|0;myName=SAVED.n||""}
+if(SAVED){myAv=avv(SAVED.a);myName=SAVED.n||""}
 async function doJoin(code){
  if(!await conn(code))return fail();
  R.on("st",m=>{if(m.sameTab)return;const d=m.data;if(!d||d.v==null||!d.pl)return;if(!d.pl[myId])sendJ();if(d.v===S.v)return;S=d;render()});
@@ -155,13 +159,18 @@ function landing(){
  bkVid(true);
  const n=h("input","in");n.placeholder="Your nickname";n.maxLength=14;n.autocomplete="nickname";n.value=SAVED?SAVED.n:"";
  const c=h("input","in code-in");c.placeholder="ROOM CODE";c.maxLength=4;c.autocapitalize="characters";c.autocomplete="off";c.value=PRE.toUpperCase();
- const pk=h("div","avp small",null,g=>AV.forEach((_,i)=>g.append(h("button",i===myAv?"sel":"",null,b=>{b.type="button";b.setAttribute("aria-label","Avatar "+(i+1));b.append(av(i));b.onclick=()=>{myAv=i;[...g.children].forEach((x,j)=>x.className=j===i?"sel":"")}}))));
+ const pv=h("div","phrow");
+ const showPv=()=>{pv.replaceChildren();if(PH_OK(myAv)){pv.append(av(myAv,64),h("span","mut","Your photo"),btn("Remove",()=>{myAv=Math.random()*12|0;showPv();mark()},"btn alt small"))}};
+ const pk=h("div","avp small",null,g=>AV.forEach((_,i)=>g.append(h("button",i===myAv?"sel":"",null,b=>{b.type="button";b.setAttribute("aria-label","Avatar "+(i+1));b.append(av(i));b.onclick=()=>{myAv=i;showPv();mark()}}))));
+ const mark=()=>[...pk.children].forEach((x,j)=>x.className=j===myAv?"sel":"");
+ const fi=h("input",0,null,f=>{f.type="file";f.accept="image/*";f.hidden=true;f.onchange=async()=>{const fl=f.files&&f.files[0];f.value="";if(!fl)return;try{myAv=await shrinkPhoto(fl);showPv();mark()}catch(e){pv.replaceChildren(h("span","mut","Couldn\u2019t read that photo. Try another."))}}});
+ const phBtn=btn("\ud83d\udcf7 Use my photo (optional)",()=>fi.click(),"btn alt small");showPv();
  const go=async()=>{myName=n.value.trim()||"Guest";const code=c.value.toLowerCase().replace(/[^a-z]/g,"");if(code.length<4){c.focus();return}doJoin(code)};
  c.onkeydown=n.onkeydown=e=>{if(e.key==="Enter")go()};
  const hostCard=h("div","lc glass"+(mob?"":" pri"),null,x=>x.append(h("div","lic","📺"),h("h2",0,"Host on the TV"),h("p","mut","Open this on the big screen. A QR code and room code will appear for everyone to join."),btn("Start the party",startHost,"btn big")));
  const joinCard=h("div","lc glass"+(mob?" pri":""),null,x=>{x.append(h("div","lic","📱"),h("h2",0,"Join on your phone"));
-  if(SAVED&&PRE.length!==4)x.append(btn("↩ Rejoin "+SAVED.code.toUpperCase()+" as "+SAVED.n,()=>{myName=SAVED.n;myAv=SAVED.a|0;doJoin(SAVED.code)},"btn alt small"));
-  x.append(pk,n,c,btn("Join the game",go,"btn big alt"))});
+  if(SAVED&&PRE.length!==4)x.append(btn("↩ Rejoin "+SAVED.code.toUpperCase()+" as "+SAVED.n,()=>{myName=SAVED.n;myAv=avv(SAVED.a);doJoin(SAVED.code)},"btn alt small"));
+  x.append(pk,phBtn,fi,pv,n,c,btn("Join the game",go,"btn big alt"))});
  const steps=h("div","steps",null,x=>[["1","Host on the TV"],["2","Scan or enter the code"],["3","Play together"]].forEach(([k,t],i)=>{if(i)x.append(h("span","arr","→"));x.append(h("div","st",null,d=>d.append(h("b",0,k),h("span",0,t))))}));
  const dock=h("div","gdock",null,x=>{x.append(h("div","mut lbl","Included party games"));x.append(h("div","gl",null,l=>GAMES.forEach(([e,t])=>l.append(h("span","gchip",e+" "+t)))))});
  app.className="land";
@@ -176,7 +185,7 @@ async function startHost(){host=true;try{chime.c=chime.c||new(window.AudioContex
 const up=()=>{S.v++;R.emit("st",S).catch(()=>{});render()};
 const menu=()=>{S.g="lobby";up()};
 function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0,12);
- if(!S.pl[id]){S.pl[id]={n:String(d.n||"?").slice(0,14),s:0,a:(+d.a>=0&&+d.a<12)?+d.a|0:0};chime();up()}
+ if(!S.pl[id]){S.pl[id]={n:String(d.n||"?").slice(0,14),s:0,a:PH_OK(d.a)?d.a:((+d.a>=0&&+d.a<12)?+d.a|0:0)};chime();up()}
  if(d.k==="ans"&&S.g==="trivia"&&S.ph==="q"&&!A[id]&&d.q===S.q&&d.c>=0&&d.c<4){A[id]={c:d.c,t:Date.now()-S.t0};S.na=Object.keys(A).length;up()}
  else if(d.k==="bg"&&S.g==="bingo"&&S.ph==="play"&&!S.done)claim(id,d.card);
  else if(S.g==="draw"){
