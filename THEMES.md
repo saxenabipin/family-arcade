@@ -22,7 +22,7 @@ teach `scripts/check-themes.js` to check it, so future themes cannot skip it.
 | `app.js` `BKI` | Unsplash photo ids for the random backdrops (no identifiable faces) | 4 photos |
 | `app.js` `YTM` | Lounge music, real track: a YouTube video id per theme (small, subtle player bottom-right of the host lobby; YouTube terms forbid hiding it). A theme needs a `YTM` id **or** an `LMT` config | valid 11-char id |
 | `app.js` `LMT` | Fallback generated lounge music for themes without a `YTM` id: Lounge music: `bpm`, `root`, `sc` (scale), `ch` (chords), `lead`, `p`, optional `bass`, `perc`, `drone` | all required keys |
-| `style.css` | `:root[data-th="name"]{...}` with page colours (`--bg --bg2 --rd --gn --go --mu --hg --glow`), trivia colours (`--kr --k1 --k2 --ko --ks --kb`) and the fallback backdrop `--bk` | all variables |
+| `style.css` + `index.html` | A `--tf` artistic title font in `:root[data-th="name"]{...}` (and add the font to the Google Fonts link in `index.html`); page colours (`--bg --bg2 --rd --gn --go --mu --hg --glow`), trivia colours (`--kr --k1 --k2 --ko --ks --kb`) and the fallback backdrop `--bk` | all variables |
 | `README.md` | Mention the theme | |
 
 ## Things every theme gets automatically (do not break them)

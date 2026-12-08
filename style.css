@@ -341,3 +341,14 @@ body{background:transparent}
 @media(prefers-reduced-motion:reduce){#ytm{animation:none}}
 
 .mvr{width:100%;accent-color:var(--go);margin:2px 0 6px}
+
+/* artistic title font per theme (--tf); the small tagline under the title keeps the normal font */
+:root{--tf:"Pacifico",cursive}
+:root[data-th="christmas"]{--tf:"Mountains of Christmas",cursive}
+:root[data-th="newyear"]{--tf:"Playfair Display",Georgia,serif}
+:root[data-th="diwali"]{--tf:"Cinzel Decorative",Georgia,serif}
+:root[data-th="holi"]{--tf:"Chewy",cursive}
+h1.hero{font-family:var(--tf);font-weight:700;letter-spacing:.01em;line-height:1.15}
+:root[data-th="newyear"] h1.hero{font-style:italic;font-weight:800}
+:root[data-th="diwali"] h1.hero{font-weight:900}
+h1.hero small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal;font-weight:400;letter-spacing:normal}

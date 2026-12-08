@@ -35,7 +35,7 @@ for(const k of Object.keys(TH)){
   // css variables (general lives on :root)
   const sel=k==="general"?":root{":':root[data-th="'+k+'"]{';
   const blocks=[...css.matchAll(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^}]*)}","g"))].map(x=>x[1]).join(";");
-  const vars=["--bg","--bg2","--rd","--gn","--go","--mu","--hg","--glow","--kr","--k1","--k2","--ko","--ks","--kb","--bk"];
+  const vars=["--bg","--bg2","--rd","--gn","--go","--mu","--hg","--glow","--tf","--kr","--k1","--k2","--ko","--ks","--kb","--bk"];
   const mv=vars.filter(v=>!new RegExp(v+"\\s*:").test(blocks));
   if(mv.length)fail(k,"CSS variables missing: "+mv.join(" ")+" (add to "+sel+"})");else ok(k,"CSS colour + trivia + backdrop variables");
 }
