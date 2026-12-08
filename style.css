@@ -239,3 +239,6 @@ h1{font-size:clamp(1.8rem,6vw,3rem)}h2{font-size:clamp(1.5rem,4vw,2.6rem)}
 :root[data-th="diwali"]{--kr:linear-gradient(180deg,#ffe08a,#e08a10 55%,#ffc83d);--k1:#8f2a0e;--k2:#2e0b04;--ko:#ffb02e;--ks:rgba(255,140,40,.45);--kb:rgba(255,190,80,.14)}
 :root[data-th="holi"]{--kr:linear-gradient(90deg,#fde047,#ec4899 50%,#14b8a6);--k1:#a8309a;--k2:#35106f;--ko:#fde047;--ks:rgba(236,72,153,.45);--kb:rgba(253,224,71,.12)}
 .kbc.bw{--kr:linear-gradient(180deg,#ffe29a,#d4891a 50%,#ff6fa8);--k1:#9c1b5e;--k2:#34051f;--ko:#ffd36b;--ks:rgba(255,111,168,.45);--kb:rgba(255,200,120,.13)}
+/* centre the trivia stage vertically */
+.tv.kbc{min-height:calc(100vh - 2*max(16px,3vh) - 8px);display:flex;flex-direction:column;justify-content:center}
+.tv.kbc>.btn{align-self:center}
