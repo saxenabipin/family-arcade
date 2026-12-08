@@ -332,3 +332,10 @@ body{background:transparent}
 #ytm{position:fixed;right:14px;bottom:34px;width:200px;height:113px;z-index:4;border-radius:10px;overflow:hidden;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .8s,transform .8s;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #ytm.on{opacity:.55;transform:none}
 #ytm iframe{width:100%;height:100%;border:0;pointer-events:none}
+
+/* YouTube lounge player shrunk to a small round music icon (bottom-right) */
+#ytm{width:52px;height:52px;border-radius:50%;right:16px;bottom:40px;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 4px 14px rgba(0,0,0,.55);animation:ytpulse 2.4s ease-in-out infinite}
+#ytm.on{opacity:.8}
+#ytm::after{content:"\266B";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;background:rgba(10,10,25,.55);text-shadow:0 1px 4px #000;pointer-events:none}
+@keyframes ytpulse{50%{box-shadow:0 0 0 5px rgba(255,255,255,.18),0 4px 14px rgba(0,0,0,.55)}}
+@media(prefers-reduced-motion:reduce){#ytm{animation:none}}
