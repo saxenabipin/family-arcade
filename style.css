@@ -198,11 +198,11 @@ h1{font-size:clamp(1.8rem,6vw,3rem)}h2{font-size:clamp(1.5rem,4vw,2.6rem)}
 .lb h3{margin:0 0 8px;font-size:.8em;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
 .lb ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .lb li{display:flex;align-items:center;gap:8px;padding:5px 8px 5px 6px;border-radius:12px;background:var(--cd);border:1px solid transparent}
-.lb li>span{width:1.2em;text-align:center;color:var(--mu);font-weight:700}
+.lb li>span:not(.av){width:1.2em;text-align:center;color:var(--mu);font-weight:700}
 .lb li em{font-style:normal;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb li b{color:var(--go)}
 .lb li.lead{border-color:var(--go);background:color-mix(in srgb,var(--go) 14%,transparent)}
-.lb li.lead>span{color:var(--go)}
+.lb li.lead>span:not(.av){color:var(--go)}
 #app.inl{padding-left:calc(clamp(170px,13vw,250px) + 36px)}
 @media(max-width:900px){.lb{display:none}#app.inl{padding-left:calc(max(16px,4.5vw) + env(safe-area-inset-left,0px))}}
 
@@ -297,7 +297,7 @@ body{background:transparent}
 @keyframes zin{0%{opacity:0;transform:scale(.1) translateY(40px)}100%{opacity:1;transform:none}}
 .frest{display:flex;flex-direction:column;gap:6px;width:min(92%,420px);margin:6px 0}
 .fr{display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:12px;background:var(--cd);border:1px solid var(--ln);text-align:left}
-.fr span{width:1.4em;color:var(--mu);font-weight:700;text-align:center}.fr em{font-style:normal;font-weight:600;flex:1}.fr b{color:var(--go)}
+.fr span:not(.av){width:1.4em;color:var(--mu);font-weight:700;text-align:center}.fr em{font-style:normal;font-weight:600;flex:1}.fr b{color:var(--go)}
 @media(prefers-reduced-motion:reduce){.pod{animation:none;opacity:1}}
 
 /* question-count picker */
@@ -402,3 +402,6 @@ h1.hero small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;f
 /* lobby ambience canvas (sits above the photo, below the vignette) */
 .bk-cv{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.4s ease;display:block}
 .bk-cv.on{opacity:1}
+
+.lb li>.av,.fr>.av{flex:none;width:var(--s,34px);height:var(--s,34px);aspect-ratio:1}
+.av.ph{box-sizing:border-box}
