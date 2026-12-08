@@ -132,7 +132,7 @@ function lmStart(){if(LM.on)return;const c=ac();if(!c)return;if(!LM.bus||LM.bus.
  LM.on=true;LM.n=0;LM.t=now+.3;clearInterval(LM.iv);LM.iv=setInterval(lmTick,200);lmTick()}
 function lmStop(){if(!LM.on)return;LM.on=false;const c=chime.c;if(c&&LM.bus){const g=LM.bus.master.gain,now=c.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+1.4)}clearInterval(LM.iv)}
 /* real music: a YouTube video per theme (small visible player, YouTube terms). Themes without one use the generated engine above. */
-const YTM={diwali:"u6-BfijwgnU"};
+const YTM={diwali:"u6-BfijwgnU",christmas:"km-fJsiUJRU"};
 const ytVol=()=>Math.round(mvol*.4);let ytp=null,ytId="",ytWant=false,ytIv=0,ytLoad=0;
 function ytFade(to,done){clearInterval(ytIv);ytIv=setInterval(()=>{if(!ytp||!ytp.getVolume){clearInterval(ytIv);return}const v=ytp.getVolume(),d=to-v;if(Math.abs(d)<=2){ytp.setVolume(to);clearInterval(ytIv);done&&done()}else ytp.setVolume(v+(d>0?2:-2))},120)}
 function ytBox(){let b=document.getElementById("ytm");if(!b){b=document.createElement("div");b.id="ytm";b.innerHTML='<div id="ytm-p"></div>';document.body.append(b)}return b}
