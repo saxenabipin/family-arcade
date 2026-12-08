@@ -63,6 +63,20 @@ async function doJoin(code){
  const leave=()=>{LS.del();location.href=location.pathname};
  app.replaceChildren(h("p","mut","Connecting… waiting for the TV."),btn("Cancel",leave,"btn alt small"));
  setTimeout(()=>{if(S.v<0)app.insertBefore(h("p","mut","Still looking. Check the code, and make sure the TV page is open on its lobby screen."),app.lastChild)},8000)}
+/* ---------- random photo backdrops ---------- */
+const BKI={general:["1683593962028-4f869c7cd342","1777120032206-7094d3ef151f","1757381133477-306ae6ccc640","1771368188458-302d6396c33f","1575252663512-b25714ec27f9","1530103862676-de8c9debad1d"],
+christmas:["1767029497569-b1d1869c7574","1612979168796-bcae1575b8c5","1765470440512-dc6fae4d326e","1609124961674-e9830bc7f9f6","1574696529617-c9084c995747","1765470440345-ce787c0dc5fe","1765234829525-c68d65d87a23"],
+newyear:["1735675376752-2e0fb3de9f69","1560986752-2e31d9507413","1777799034756-b07fdb93a5cf","1783231754573-b5f6672c70ac","1498931299472-f7a63a5a1cfa","1503803508152-7790ae3cb125","1499233983070-99a5f004e720"],
+diwali:["1577083753695-e010191bacb5","1760630004439-18b3bbd826be","1763610642272-787bfeb8045c","1783255166190-bee5e9e1294d"],
+holi:["1551757891-24a8dabd2708","1603228254119-e6a4d095dc59","1468234847176-28606331216a","1496024840928-4c417adf211d"],
+bw:["1717915604557-94283edbcc1b","1759103570737-8485420df3a5","1489599849927-2ee91cede3ba","1760170437237-a3654545ab4c","1514306191717-452ec28c7814","1545129139-1beb780cf337","1766054910150-8f9bed0765e6"]};
+let bkKey="",bkGame="",bkLast=(()=>{try{return JSON.parse(localStorage.getItem("fa_bk")||"{}")||{}}catch(e){return{}}})();
+function bkRefresh(){const key=S.g==="trivia"&&S.cat==="Bollywood"?"bw":(BKI[curTh]?curTh:"general");if(key===bkKey&&S.g===bkGame)return;bkKey=key;bkGame=S.g;
+ const L=BKI[key];let i=Math.random()*L.length|0;if(L.length>1&&i===bkLast[key])i=(i+1+(Math.random()*(L.length-1)|0))%L.length;bkLast[key]=i;try{localStorage.setItem("fa_bk",JSON.stringify(bkLast))}catch(e){}
+ const url='url("https://images.unsplash.com/photo-'+L[i]+'?auto=format&fit=crop&w=1920&q=70")',el=bkp.firstChild;
+ if(!el.style.backgroundImage){el.style.backgroundImage=url;return}
+ el.classList.add("sw");setTimeout(()=>{el.style.backgroundImage=url;el.classList.remove("sw")},650)}
+
 const GAMES=[["🧠","Family Trivia"],["🎬","Bollywood Trivia"],["🎱","Bingo"],["🎨","Draw & Guess"]];
 function landing(){
  const mob=PRE.length===4||matchMedia("(pointer:coarse)").matches||innerWidth<760;
@@ -119,7 +133,7 @@ function guess(id,t){const nz=s=>s.toLowerCase().replace(/[^a-z]/g,"");S.gl=[...
  if(nz(t)&&nz(t)===nz(S.w)){S.pl[id].s+=100;if(S.pl[S.dr])S.pl[S.dr].s+=50;S.ph="r";S.by=S.pl[id].n}up()}
 
 /* ---------- views ---------- */
-function render(){theme(S.th);document.documentElement.dataset.bk=S.g==="trivia"&&S.cat==="Bollywood"?"bw":"";app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tsel.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
+function render(){theme(S.th);document.documentElement.dataset.bk=S.g==="trivia"&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tsel.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
  app.replaceChildren(host?tv():phone())}
 const board=()=>h("div","board",null,b=>Object.values(S.pl).sort((a,b)=>b.s-a.s).forEach(p=>b.append(h("span","chip",null,c=>c.append(av(p.a),h("span",0,p.n),h("b",0,p.s))))));
 const gmeta=()=>S.g==="trivia"?(S.cat==="Bollywood"?{e:"🎬",n:"Bollywood Trivia",t:"🎬 Bollywood"}:{e:"🧠",n:"Family Trivia",t:T().e+" "+T().n}):S.g==="bingo"?{e:"🎱",n:"Bingo",t:T().e+" "+T().n}:{e:"🎨",n:"Draw & Guess",t:T().e+" "+T().n};
@@ -258,3 +272,4 @@ PC.onpointerup=PC.onpointercancel=()=>{pen=false;flush()};
 function mv(e){const p=pt(e);paint(PC,PS,[p],first,col);pend.push(p);if(first){startF=true;first=false}}
 setInterval(flush,120);
 landing();
+bkRefresh();
