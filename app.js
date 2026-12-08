@@ -104,7 +104,7 @@ const PT=[{id:"c4",n:"Four Corners",m:[0,4,20,24],pts:150},{id:"e5",n:"Early 5",
 function bingo(){S.g="bingo";S.ph="pick";if(!S.pat||!S.pat.length)S.pat=["f1"];S.called=[];S.last=0;S.done=false;S.wn={};S.wi={};S.wc={};S.fh=[];S.msg="";S.bg=(S.bg||0)+1;up()}
 function togglePat(id){S.pat=PT.map(x=>x.id).filter(x=>x===id?!S.pat.includes(x):S.pat.includes(x));up()}
 function startBingo(){if(!S.pat.length)return;S.ph="play";S.called=[];S.last=0;S.done=false;S.wn={};S.wi={};S.wc={};S.fh=[];S.msg="";up()}
-function drawNum(){const left=[];for(let i=1;i<=75;i++)if(!S.called.includes(i))left.push(i);if(!left.length||S.done)return;S.last=left[Math.random()*left.length|0];S.called.push(S.last);S.msg="";up()}
+function drawNum(){const left=[];for(let i=1;i<=75;i++)if(!S.called.includes(i))left.push(i);if(!left.length||S.done)return;S.last=left[Math.random()*left.length|0];S.called.push(S.last);S.msg="";say(S.last);up()}
 function claim(id,c){const ok=Array.isArray(c)&&c.length===25&&new Set(c).size===25&&c.every((n,i)=>i===12?n===0:Number.isInteger(n)&&n>(i%5)*15&&n<=(i%5)*15+15);
  if(!ok||!S.pl[id])return;const cnt=S.called.length,cs=new Set(S.called),mk=i=>i===12||cs.has(c[i]),all=m=>m.every(mk),won=[],wonIds=[];
  const award=pid=>{const x=PT.find(q=>q.id===pid);wonIds.push(pid);(S.wi[pid]=S.wi[pid]||[]).push(id);S.wn[pid]=(S.wn[pid]||[]).concat(S.pl[id].n);S.wc[pid]=cnt;S.pl[id].s+=x.pts;won.push(x.n)};
@@ -163,7 +163,17 @@ let wpT;
 function winPop(pl,ids){document.querySelectorAll(".winpop").forEach(e=>e.remove());clearTimeout(wpT);
  const o=h("div","winpop",null,d=>d.append(h("div","wp-card",null,c=>{c.append(h("div","wp-av",null,a=>a.append(av(pl.a,150))),h("div","wp-name hero",pl.n),h("div","wp-sub","BINGO!"),h("div","wp-pats",null,w=>ids.forEach(id=>{const p=PT.find(x=>x.id===id);w.append(h("div","wp-p",null,q=>q.append(mini(p),h("b",0,p.n))))})))})));
  o.onclick=()=>o.remove();document.body.append(o);wpT=setTimeout(()=>o.remove(),4500)}
-function mkMute(){if(document.querySelector(".mute"))return;const b=h("button","mute","\ud83d\udd0a");b.setAttribute("aria-label","Mute sounds");b.onclick=()=>{muted=!muted;b.textContent=muted?"\ud83d\udd07":"\ud83d\udd0a"};document.body.append(b)}
+let talk=true,VOICE=null;
+function pickVoice(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;
+ const sc=v=>(/natural|neural|online/i.test(v.name)?6:0)+(/premium|enhanced|siri/i.test(v.name)?5:0)+(/google/i.test(v.name)?3:0)+(/samantha|ava|allison|zoe|aria|jenny|ana|libby|sonia|serena|karen|moira|daniel|guy|ryan/i.test(v.name)?2:0)+(/en[-_]US/i.test(v.lang)?1:0)-(/espeak|compact/i.test(v.name)?5:0);
+ return vs.reduce((a,b)=>sc(b)>sc(a)?b:a)}
+if(window.speechSynthesis){speechSynthesis.onvoiceschanged=()=>{VOICE=pickVoice()};VOICE=pickVoice()}
+const LW={B:"Bee",I:"Eye",N:"En",G:"Gee",O:"Oh"};
+function say(n){if(!talk||muted||!window.speechSynthesis)return;try{speechSynthesis.cancel();if(!VOICE)VOICE=pickVoice();
+ const L="BINGO"[(n-1)/15|0],txt=LW[L]+". "+n+"."+(n>9?" "+String(n).split("").join(", ")+".":"");
+ const u=new SpeechSynthesisUtterance(txt);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}u.rate=.88;u.pitch=1;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
+function mkMute(){if(document.querySelector(".mute"))return;const b=h("button","mute","\ud83d\udd0a");b.setAttribute("aria-label","Mute sounds");b.onclick=()=>{muted=!muted;if(muted&&window.speechSynthesis)speechSynthesis.cancel();b.textContent=muted?"\ud83d\udd07":"\ud83d\udd0a"};
+ const t=h("button","mute talk","\ud83d\udde3\ufe0f");t.setAttribute("aria-label","Toggle number caller voice");t.title="Number caller voice";t.onclick=()=>{talk=!talk;if(!talk&&window.speechSynthesis)speechSynthesis.cancel();t.style.opacity=talk?1:.4};document.body.append(b,t)}
 function bingoPick(){const n=S.pat.length;
  return h("div",0,null,w=>w.append(h("h2",0,"🎱 Choose the winning patterns"),h("p","mut","Tap to select. The game starts when you press Start."),
   h("div","pkg",null,g=>PT.forEach(p=>g.append(h("button","pk"+(S.pat.includes(p.id)?" sel":""),null,b=>{b.onclick=()=>togglePat(p.id);

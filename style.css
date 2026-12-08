@@ -178,3 +178,4 @@ h1{font-size:clamp(1.8rem,6vw,3rem)}h2{font-size:clamp(1.5rem,4vw,2.6rem)}
 @keyframes wpf{from{opacity:0}to{opacity:1}}
 .mute{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:5;font-size:1.2rem;padding:8px 12px;border-radius:14px;border:1px solid var(--ln);background:var(--cd2);color:var(--fg);cursor:pointer;backdrop-filter:blur(12px)}
 @media(prefers-reduced-motion:reduce){.wp-card,.winpop{animation:none}}
+.mute.talk{left:68px}
