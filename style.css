@@ -4,16 +4,16 @@
 :root[data-th="holi"]{--bg:#1b1033;--bg2:#5a2a94;--fg:#fff;--cd:#2a1850;--rd:#ec4899;--gn:#14b8a6;--go:#fde047;--mu:#c4b5fd;--ln:#4c2f86;--hg:linear-gradient(90deg,#ec4899,#fde047,#14b8a6)}
 :root[data-th="general"]{--bg:#eef1f9;--bg2:#fff;--fg:#1b2240;--cd:#fff;--rd:#4f46e5;--gn:#0d9488;--go:#c2760a;--mu:#667085;--ln:#d5dcee;--hg:linear-gradient(90deg,#4f46e5,#0d9488)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:radial-gradient(1000px 520px at 50% -8%,var(--bg2),transparent),var(--bg);color:var(--fg);font:18px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:radial-gradient(1000px 520px at 50% -8%,var(--bg2),transparent),var(--bg);color:var(--fg);font:18px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif}
 #app{max-width:1100px;margin:0 auto;padding:16px;text-align:center;position:relative;z-index:1}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:.4em 0}
+h1,h2,h3{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;margin:.4em 0}
 h1{font-size:clamp(1.8rem,6vw,3rem)}h2{font-size:clamp(1.5rem,4vw,2.6rem)}
 .mut{color:var(--mu)}.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0;align-items:center}
 .btn{font:inherit;font-weight:700;background:var(--rd);color:#fff;border:0;border-radius:14px;padding:12px 20px;cursor:pointer}
 .btn.alt{background:var(--gn)}.btn.big{font-size:1.2em;padding:16px 26px}.btn.small{padding:8px 14px;font-size:.85em}
 .btn:disabled{opacity:.5}
 .in{font:inherit;display:block;width:100%;max-width:340px;margin:10px auto;padding:12px;border-radius:12px;border:2px solid var(--ln);background:var(--cd);color:var(--fg);box-sizing:border-box;text-align:center}
-.code{font:800 clamp(3rem,14vw,8rem)/1 Georgia,serif;letter-spacing:.15em;color:var(--go);margin:10px 0}
+.code{font:800 clamp(3rem,14vw,8rem)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.15em;color:var(--go);margin:10px 0}
 .tv{font-size:clamp(18px,2.1vw,30px)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .opt{background:var(--cd);border:3px solid var(--ln);border-radius:14px;padding:14px;color:var(--fg);font:inherit;font-weight:600;text-align:left}
@@ -22,7 +22,7 @@ h1{font-size:clamp(1.8rem,6vw,3rem)}h2{font-size:clamp(1.5rem,4vw,2.6rem)}
 .board{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
 .chip{background:var(--cd);border:2px solid var(--ln);border-radius:99px;padding:4px 14px;font-weight:600}
 .win{font-size:1.4em;font-weight:800;color:var(--go);margin:10px 0}
-.num{font:800 clamp(3rem,12vw,8rem)/1 Georgia,serif;color:var(--go)}
+.num{font:800 clamp(3rem,12vw,8rem)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--go)}
 .grid75{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;font-size:.6em;margin:14px 0}
 .grid75 span{padding:4px 0;border-radius:6px;background:var(--cd);opacity:.5}.grid75 .on{background:var(--rd);color:#fff;opacity:1}
 .card5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:380px;margin:10px auto}
@@ -36,7 +36,7 @@ h1{font-size:clamp(1.8rem,6vw,3rem)}h2{font-size:clamp(1.5rem,4vw,2.6rem)}
 .ball small{display:block;font-size:.38em;letter-spacing:.1em}.ball.idle{font-size:clamp(28px,6vh,64px)}
 .rec{display:flex;gap:1vw}.rec .bn{width:clamp(48px,9vh,100px);font-size:clamp(18px,3.6vh,40px)}
 .bb{display:grid;grid-template-columns:.8fr repeat(15,1fr);gap:.55vw;max-width:min(100%,165vh);margin:1vh auto}
-.bl{font:800 clamp(20px,3.6vw,56px) Georgia,serif;color:var(--go);display:grid;place-items:center}
+.bl{font:800 clamp(20px,3.6vw,56px) "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--go);display:grid;place-items:center}
 .bn{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(14px,2.7vw,52px);line-height:1;background:var(--cd);border:.25vw solid var(--ln);color:var(--mu)}
 .bn.on{background:var(--rd);border-color:rgba(255,255,255,.55);color:#fff;box-shadow:0 0 1.2vw var(--rd)}
 .bn.cur{background:var(--go);color:#1c1c1c;border-color:#fff;transform:scale(1.12);animation:pulse 1s infinite alternate}
