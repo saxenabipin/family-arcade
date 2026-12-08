@@ -120,7 +120,8 @@ function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0
  else if(S.g==="draw"){
   if(id===S.dr&&d.k==="d"&&S.ph==="d"&&Array.isArray(d.p)&&d.p.length<200&&d.p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])))paint(TVC,TS,d.p,d.n,COL.includes(d.c)||d.c===ERASE?d.c:"#fff");
   else if(id===S.dr&&d.k==="c")wipe(TVC,TS);
-  else if(d.k==="gs"&&S.ph==="d"&&id!==S.dr)guess(id,String(d.t||"").slice(0,30))}}
+  else if(d.k==="gs"&&S.ph==="d"&&id!==S.dr)guess(id,String(d.t||"").slice(0,30))
+  else if(d.k==="done"&&S.ph==="d"&&id===S.dr){S.ph="r";S.by="";S.fd=1;up()}}}
 function trivia(i){S.g="trivia";S.q=i;S.ph="q";S.t0=Date.now();A={};S.na=0;S.qt=Q[i][0];S.op=Q[i][1];S.cr=-1;up()}
 function pickQ(k){S.pk=k;S.cat=k==="bw"?"Bollywood":"";S.nq=S.nq||20;S.g="qpick";up()}
 function startTrivia(){Q=sh(S.pk==="bw"?QB:TH[S.th].q).slice(0,S.nq);trivia(0)}
@@ -152,7 +153,15 @@ function claim(id,c){const ok=Array.isArray(c)&&c.length===25&&new Set(c).size==
  if(all(c.map((_,i)=>i))){let g=S.fh.find(x=>x.ids.includes(id));if(!g){g=S.fh.find(x=>x.c===cnt);if(!g){g={c:cnt,ids:[]};S.fh.push(g)}g.ids.push(id)}const pid="f"+(S.fh.indexOf(g)+1);if(pid.length===2&&+pid[1]<=3&&open(pid))award(pid)}
  if(won.length){applause();winPop(S.pl[id],wonIds);S.msg="🎉 "+S.pl[id].n+" won "+won.join(" + ")+"!";if(S.pat.every(q=>(S.wi[q]||[]).length)){S.done=true;S.msg+=" All patterns won. Game over!"}}
  else{buzz();S.msg=S.pl[id].n+" shouted BINGO but has no new pattern!"}up()}
-function drawRound(){const ids=Object.keys(S.pl);if(!ids.length)return;S.dr=ids[(ids.indexOf(S.dr)+1)%ids.length];S.w=W[Math.random()*W.length|0];S.g="draw";S.ph="d";S.gl=[];S.by="";S.rd=(S.rd||0)+1;wipe(TVC,TS);up()}
+const usedW={};
+function pickWord(){const k=curTh||"general";let u=usedW[k]=usedW[k]||[];let L=W.filter(x=>!u.includes(x));if(!L.length){u=usedW[k]=[];L=W}const w=L[Math.random()*L.length|0];u.push(w);return w}
+/* reference picture from Wikipedia (loaded live in the browser) */
+const IMGP={};
+function refUrl(word){if(IMGP[word])return IMGP[word];const q=(typeof WQ!=="undefined"&&WQ[word])||word;
+ return IMGP[word]=fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=700&generator=search&gsrnamespace=0&gsrlimit=4&gsrsearch="+encodeURIComponent(q)).then(r=>r.json()).then(j=>{const p=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index).find(x=>x.thumbnail&&x.thumbnail.source);return p?p.thumbnail.source:""}).catch(()=>"")}
+function prefetchRef(w){refUrl(w)}
+function refPic(word){return h("div","refpic",null,d=>{const msg=h("span","mut","Loading picture…");d.append(msg);refUrl(word).then(u=>{if(!u){msg.textContent="No picture found for “"+word+"”";return}const im=h("img");im.alt=word;im.onload=()=>msg.remove();im.onerror=()=>{im.remove();msg.textContent="No picture found for “"+word+"”"};im.src=u;d.append(im)})})}
+function drawRound(){const ids=Object.keys(S.pl);if(!ids.length)return;S.dr=ids[(ids.indexOf(S.dr)+1)%ids.length];S.w=pickWord();prefetchRef(S.w);S.g="draw";S.ph="d";S.gl=[];S.by="";S.fd=0;S.rd=(S.rd||0)+1;wipe(TVC,TS);up()}
 function guess(id,t){const nz=s=>s.toLowerCase().replace(/[^a-z]/g,"");S.gl=[...S.gl.slice(-4),{n:S.pl[id].n,t}];
  if(nz(t)&&nz(t)===nz(S.w)){S.pl[id].s+=100;if(S.pl[S.dr])S.pl[S.dr].s+=50;S.ph="r";S.by=S.pl[id].n}up()}
 
@@ -169,7 +178,7 @@ function tv(){if(S.g==="final")return h("div","tv",null,w=>w.append(finalView())
   S.ph==="q"?h("div","tmr",null,t=>t.append(h("i",0,null,i=>i.style.animationDelay="-"+el+"ms"))):h("div","tmr off"),
   h("div","mut",S.ph==="q"?S.na+" of "+N()+" answered":"Faster correct answers score more!"),
   h("div","row",null,r=>r.append(S.ph==="q"?btn("Reveal answer",reveal):btn(S.q+1<Q.length?"Next question":"Finish",()=>S.q+1<Q.length?trivia(S.q+1):finish()))))}
- else if(S.g==="bingo"){w.append(S.ph==="pick"?bingoPick():bingoPlay())} else{w.append(h("div","mut",(S.pl[S.dr]?S.pl[S.dr].n:"?")+" is drawing. Guess on your phone!"),TVC,
+ else if(S.g==="bingo"){w.append(S.ph==="pick"?bingoPick():bingoPlay())} else{w.append(h("div","mut",(S.pl[S.dr]?S.pl[S.dr].n:"?")+(S.ph==="r"?"\u2019s drawing vs the real thing":" is drawing. Guess on your phone!")),S.ph==="r"?h("div","cmp",null,c=>c.append(h("figure",0,null,f=>f.append(TVC,h("figcaption",0,"Drawing by "+(S.pl[S.dr]?S.pl[S.dr].n:"?")))),h("figure",0,null,f=>f.append(refPic(S.w),h("figcaption",0,"The real thing: "+S.w))))):TVC,
   h("div","gs",null,g=>(S.gl||[]).forEach(x=>g.append(h("div",0,x.n+": "+x.t)))));
   if(S.ph==="r")w.append(h("div","win","The word was \u201c"+S.w+"\u201d"+(S.by?" \u00b7 "+S.by+" got it! \ud83c\udf89":"")));
   w.append(h("div","row",null,r=>r.append(S.ph==="d"?btn("Reveal / skip",()=>{S.ph="r";up()}):btn("Next drawer",drawRound))))}
@@ -283,9 +292,9 @@ function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true
    if(S.msg)w.append(h("p","mut",S.msg))}} else{if(S.dr===myId){if(rdSeen!==S.rd){wipe(PC,PS);rdSeen=S.rd;pend=[]}
    w.append(h("h3",0,S.ph==="d"?"Draw: "+S.w:"Round over: \u201c"+S.w+"\u201d"));
    if(S.ph==="d")w.append(drawTools());
-   w.append(PC)}
+   w.append(PC);if(S.ph==="d")w.append(btn("✅ Done drawing",()=>{flush();R.emit("a",{k:"done",id:myId}).catch(()=>{})},"btn big"));else w.append(h("div","refpic",null,d=>d.append(refPic(S.w))))}
   else if(S.ph==="d")w.append(h("h3",0,(S.pl[S.dr]?S.pl[S.dr].n:"Someone")+" is drawing"),h("p","mut","Watch the TV and type your guess."),GI,btn("Guess",sendG,"btn big"));
-  else w.append(h("h3",0,"The word was \u201c"+S.w+"\u201d"),h("p","mut",S.by?S.by+" got it! \ud83c\udf89":"Time\u2019s up!"))}
+  else w.append(h("h3",0,"The word was \u201c"+S.w+"\u201d"),h("p","mut",S.by?S.by+" got it! \ud83c\udf89":S.fd?(S.pl[S.dr]?S.pl[S.dr].n:"The drawer")+" finished drawing":"Time\u2019s up!"),refPic(S.w))}
  return w}
 
 /* phone drawing */

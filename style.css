@@ -316,3 +316,13 @@ body{background:transparent}
 .sw.on{border-color:#fff;box-shadow:0 0 0 3px var(--go)}
 .dt{font:inherit;font-weight:700;padding:8px 16px;border-radius:14px;border:2px solid var(--ln);background:var(--cd2);color:var(--fg);cursor:pointer}
 .dt.on{border-color:#fff;box-shadow:0 0 0 3px var(--go)}
+/* drawing vs real picture */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,32px);width:min(100%,1300px);margin:10px auto}
+.cmp figure{margin:0}
+.cmp .cv,.refpic img{width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:20px;border:1px solid var(--ln);display:block;background:#101a33}
+.refpic{min-height:2em;display:grid;place-items:center}
+.cmp .refpic{aspect-ratio:8/5;background:var(--cd);border-radius:20px;overflow:hidden}
+.cmp .refpic img{height:100%}
+.cmp figcaption{margin-top:8px;font-size:.8em;color:var(--mu);font-weight:600}
+.ph .refpic{margin:10px 0}
+@media(max-width:900px){.cmp{grid-template-columns:1fr}}
