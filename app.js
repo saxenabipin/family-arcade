@@ -2,11 +2,13 @@ const app=document.getElementById("app");
 const h=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(f)f(e);return e};
 const btn=(x,f,c="btn")=>h("button",c,x,e=>e.onclick=f);
 const sh=b=>b.map(q=>{const o=q[1].map((t,i)=>[t,i===q[2]]).sort(()=>Math.random()-.5);return[q[0],o.map(x=>x[0]),o.findIndex(x=>x[1])]}).sort(()=>Math.random()-.5);
-const TH={christmas:{n:"Christmas",e:"\ud83c\udf84",f:"\u2744\ufe0f",t:"Family Christmas Arcade",q:QC,w:WC},newyear:{n:"New Year",e:"\ud83c\udf86",f:"\u2728",t:"New Year Party Arcade",q:QN,w:WN},diwali:{n:"Diwali",e:"\ud83e\ude94",f:"\ud83e\ude94",t:"Diwali Family Arcade",q:QD,w:WD},holi:{n:"Holi",e:"\ud83c\udfa8",f:"\ud83c\udf38",t:"Holi Party Arcade",q:QH,w:WH},general:{n:"General",e:"\ud83c\udf89",f:"\u2b50",t:"Family Game Night",q:QG,w:WG}};
+const TH={christmas:{n:"Christmas",e:"\ud83c\udf84",f:"\u2744\ufe0f",t:"Family Christmas Arcade",g:"🎄🎁⛄🔔🦌⭐",q:QC,w:WC},newyear:{n:"New Year",e:"\ud83c\udf86",f:"\u2728",t:"New Year Party Arcade",g:"🥂🎆🎊🎇🍾✨",q:QN,w:WN},diwali:{n:"Diwali",e:"\ud83e\ude94",f:"\ud83e\ude94",t:"Diwali Family Arcade",g:"🪔🎇🪷🍬🪔✨",q:QD,w:WD},holi:{n:"Holi",e:"\ud83c\udfa8",f:"\ud83c\udf38",t:"Holi Party Arcade",g:"🎨🌸💦🌈🎉🌺",q:QH,w:WH},general:{n:"General",e:"\ud83c\udf89",f:"\u2b50",t:"Family Game Night",g:"🎉🎈🎲🎯🃏🎵",q:QG,w:WG}};
 let Q=QG,W=WG,curTh="";
 const T=()=>TH[S.th]||TH.general;
-const fl=h("div","fl");document.body.prepend(fl);
-function theme(k){if(!TH[k])k="general";if(k===curTh)return;curTh=k;const t=TH[k];document.documentElement.dataset.th=k;Q=t.q;W=t.w;document.title=t.t;
+const fl=h("div","fl"),gar=h("div","gar");document.body.prepend(fl);document.body.append(gar);
+const AV=["🦊","🐼","🐯","🦁","🐸","🐵","🦄","🐙","🐧","🐨","🐰","🦉"],AC=["#ff8a3d","#6b7280","#f59e0b","#d97706","#22c55e","#a16207","#ec4899","#8b5cf6","#0ea5e9","#64748b","#f472b6","#b45309"];
+const av=(i,s)=>h("span","av",AV[i]||AV[0],e=>{e.style.setProperty("--c",AC[i]||AC[0]);if(s)e.style.setProperty("--s",s+"px")});
+function theme(k){if(!TH[k])k="general";if(k===curTh)return;curTh=k;const t=TH[k];document.documentElement.dataset.th=k;Q=t.q;W=t.w;document.title=t.t;gar.textContent=(t.g+" ").repeat(14);
  fl.replaceChildren(...Array.from({length:14},(_,i)=>{const s=h("span",0,t.f);s.style.cssText="left:"+(i*7+Math.random()*5)+"%;font-size:"+(16+Math.random()*18)+"px;animation-duration:"+(9+Math.random()*9)+"s;animation-delay:-"+Math.random()*12+"s";return s}))}
 theme("general");
 const tsel=h("select","tsel");tsel.setAttribute("aria-label","Theme");
@@ -39,23 +41,26 @@ async function conn(code){
 function fail(){app.replaceChildren(h("h2",0,"Can\u2019t connect"),h("p","mut","Couldn\u2019t reach the game server."),h("p","mut",WHY||""))}
 
 /* ---------- landing ---------- */
-function landing(){app.replaceChildren(h("h1","hero","\ud83c\udf89 Family Celebration Arcade"),h("p","mut","Trivia, Bingo and Draw & Guess. One screen on the TV, everyone plays on their phone."),
+const PRE=(new URLSearchParams(location.search).get("join")||"").toLowerCase().replace(/[^a-z]/g,"").slice(0,4);
+let myAv=Math.random()*12|0;
+function landing(){if(PRE.length===4)return joinUI();app.replaceChildren(h("h1","hero","\ud83c\udf89 Family Celebration Arcade"),h("p","mut","Trivia, Bingo and Draw & Guess. One screen on the TV, everyone plays on their phone."),
  h("div","row",null,r=>r.append(btn("\ud83d\udcfa Host on the TV",startHost,"btn big"),btn("\ud83d\udcf1 Join with a code",joinUI,"btn big alt"))))}
-function joinUI(){const n=h("input","in");n.placeholder="Your name";n.maxLength=14;const c=h("input","in");c.placeholder="TV code";c.maxLength=4;c.autocapitalize="characters";
- app.replaceChildren(h("h2",0,"Join the game"),n,c,btn("Join",async()=>{myName=n.value.trim()||"Guest";const code=c.value.toLowerCase().replace(/[^a-z]/g,"");if(code.length<4)return;
+function joinUI(){const n=h("input","in");n.placeholder="Your name";n.maxLength=14;const c=h("input","in");c.placeholder="TV code";c.maxLength=4;c.autocapitalize="characters";c.value=PRE.toUpperCase();
+ const pk=h("div","avp",null,g=>AV.forEach((_,i)=>g.append(h("button",i===myAv?"sel":"",null,b=>{b.append(av(i));b.onclick=()=>{myAv=i;[...g.children].forEach((x,j)=>x.className=j===i?"sel":"")}}))));
+ app.replaceChildren(h("h2",0,"Join the game"),h("p","mut","Pick your look"),pk,n,c,btn("Join",async()=>{myName=n.value.trim()||"Guest";const code=c.value.toLowerCase().replace(/[^a-z]/g,"");if(code.length<4)return;
   if(!await conn(code))return fail();
   R.on("st",m=>{if(m.sameTab)return;const d=m.data;if(!d||d.v==null||!d.pl)return;if(!d.pl[myId])sendJ();if(d.v===S.v)return;S=d;render()});
   sendJ();app.replaceChildren(h("p","mut","Connecting\u2026 waiting for the TV."));
-  setTimeout(()=>{if(S.v<0)app.append(h("p","mut","Still looking. Check the code, and make sure the TV page is open on its lobby screen."))},8000)},"btn big")),n.focus()}
-const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName}).catch(()=>{});
+  setTimeout(()=>{if(S.v<0)app.append(h("p","mut","Still looking. Check the code, and make sure the TV page is open on its lobby screen."))},8000)},"btn big")),(PRE.length===4?n:n).focus()}
+const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
 
 /* ---------- host logic ---------- */
-async function startHost(){host=true;S={g:"lobby",v:0,th:"general",pl:{},code:Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz"[Math.random()*23|0]).join("")};
+async function startHost(){host=true;S={g:"lobby",v:0,th:"general",sel:"trivia",pl:{},code:Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz"[Math.random()*23|0]).join("")};
  if(!await conn(S.code))return fail();R.on("a",onA);setInterval(()=>R.emit("st",S).catch(()=>{}),2000);render()}
 const up=()=>{S.v++;R.emit("st",S).catch(()=>{});render()};
 const menu=()=>{S.g="lobby";up()};
 function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0,12);
- if(!S.pl[id]){S.pl[id]={n:String(d.n||"?").slice(0,14),s:0};up()}
+ if(!S.pl[id]){S.pl[id]={n:String(d.n||"?").slice(0,14),s:0,a:(+d.a>=0&&+d.a<12)?+d.a|0:0};up()}
  if(d.k==="ans"&&S.g==="trivia"&&S.ph==="q"&&!A[id]&&d.q===S.q&&d.c>=0&&d.c<4){A[id]={c:d.c,t:Date.now()-S.t0};S.na=Object.keys(A).length;up()}
  else if(d.k==="bg"&&S.g==="bingo"&&!S.win)claim(id,d.card);
  else if(S.g==="draw"){
@@ -73,14 +78,11 @@ function guess(id,t){const nz=s=>s.toLowerCase().replace(/[^a-z]/g,"");S.gl=[...
  if(nz(t)&&nz(t)===nz(S.w)){S.pl[id].s+=100;if(S.pl[S.dr])S.pl[S.dr].s+=50;S.ph="r";S.by=S.pl[id].n}up()}
 
 /* ---------- views ---------- */
-function render(){theme(S.th);app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";tsel.style.display=showSel?"":"none";tsel.value=S.th||"general";app.style.paddingTop=showSel?"56px":"";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.win,S.msg,S.cr,m&&m.s].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
+function render(){theme(S.th);app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";app.className=showSel?"lob":"";tsel.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.win,S.msg,S.cr,m&&m.s].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
  app.replaceChildren(host?tv():phone())}
-const board=()=>h("div","board",null,b=>Object.values(S.pl).sort((a,b)=>b.s-a.s).forEach(p=>b.append(h("span","chip",p.n+" \u00b7 "+p.s))));
+const board=()=>h("div","board",null,b=>Object.values(S.pl).sort((a,b)=>b.s-a.s).forEach(p=>b.append(h("span","chip",null,c=>c.append(av(p.a),h("span",0,p.n),h("b",0,p.s))))));
 function tv(){const w=h("div","tv");
- if(S.g==="lobby"){w.append(h("h1","hero",T().e+" "+T().t),h("div","mut","Open this page on your phone, tap \u201cJoin with a code\u201d and enter"),h("div","code",S.code.toUpperCase()),
-  h("div","row",null,r=>[["\ud83e\udde0 Family Trivia",()=>{Q=sh(TH[S.th].q).slice(0,20);S.cat="";trivia(0)}],["\ud83c\udfac Bollywood Trivia",()=>{Q=sh(QB).slice(0,20);S.cat="Bollywood";trivia(0)}],["\ud83c\udfb1 Bingo",bingo],["\ud83c\udfa8 Draw & Guess",drawRound]].forEach(([l,f])=>r.append(btn(l,f,"btn big")))),
-  h("div","mut",N()?"Players:":"Waiting for players\u2026"))}
- else if(S.g==="trivia"){w.append(h("div","mut",(S.cat?S.cat+" \u00b7 ":"")+"Question "+(S.q+1)+" of "+Q.length),h("h2",0,S.qt),
+ if(S.g==="lobby"){w.append(lobby())}else if(S.g==="trivia"){w.append(h("div","mut",(S.cat?S.cat+" \u00b7 ":"")+"Question "+(S.q+1)+" of "+Q.length),h("h2",0,S.qt),
   h("div","opts",null,o=>S.op.forEach((t,i)=>o.append(h("div","opt"+(S.ph==="r"?(i===S.cr?" ok":" dim"):""),"ABCD"[i]+"   "+t)))),
   h("div","mut",S.ph==="q"?S.na+" of "+N()+" answered":"Faster correct answers score more!"),
   h("div","row",null,r=>r.append(S.ph==="q"?btn("Reveal answer",reveal):btn(S.q+1<Q.length?"Next question":"Finish",()=>S.q+1<Q.length?trivia(S.q+1):menu()))))}
@@ -92,15 +94,39 @@ function tv(){const w=h("div","tv");
   h("div","gs",null,g=>(S.gl||[]).forEach(x=>g.append(h("div",0,x.n+": "+x.t)))));
   if(S.ph==="r")w.append(h("div","win","The word was \u201c"+S.w+"\u201d"+(S.by?" \u00b7 "+S.by+" got it! \ud83c\udf89":"")));
   w.append(h("div","row",null,r=>r.append(S.ph==="d"?btn("Reveal / skip",()=>{S.ph="r";up()}):btn("Next drawer",drawRound))))}
- w.append(board());if(S.g!=="lobby")w.append(btn("\u2302 Back to menu",menu,"btn alt small"));return w}
+ if(S.g!=="lobby")w.append(board(),btn("\u2302 Back to menu",menu,"btn alt small"));return w}
+
+const seen={};
+const GM=()=>[
+ {id:"trivia",n:"Family Trivia",tg:T().n+" questions for every age. Faster answers score more.",d:"~15 min",p:"2+ players",c:"var(--go)",ic:'<path d="M10 12h44a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30l-12 10V44h-8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path d="M26 26a6 6 0 1 1 8 5.6c-1.4.7-2 1.6-2 3.4"/><path d="M32 39v.5"/>',go:()=>{Q=sh(TH[S.th].q).slice(0,20);S.cat="";trivia(0)}},
+ {id:"bw",n:"Bollywood Trivia",tg:"Movies, stars, songs and gossip.",d:"~15 min",p:"2+ players",c:"#ff6fa8",ic:'<rect x="8" y="28" width="48" height="26" rx="4"/><path d="M8 28l5-14 38-8 4 10z"/><path d="M20 24l6-12M34 21l6-12M46 18l5-11"/>',go:()=>{Q=sh(QB).slice(0,20);S.cat="Bollywood";trivia(0)}},
+ {id:"bingo",n:"Bingo",tg:"Big balls, bigger cheers. First line shouts BINGO.",d:"~20 min",p:"1+ players",c:"var(--gn)",ic:'<circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="11"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor" stroke="none">B</text>',go:bingo},
+ {id:"draw",n:"Draw & Guess",tg:"Sketch the word on your phone, family guesses on the TV.",d:"~15 min",p:"2+ players",c:"#9b8cff",ic:'<path d="M12 52l4-14L44 10l10 10-28 28z"/><path d="M38 16l10 10M12 52l8-2"/>',go:drawRound}];
+function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel="trivia";const g0=gm.find(g=>g.id===S.sel);
+ const url=location.origin+location.pathname+"?join="+S.code.toUpperCase();
+ let qr="";try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){console.error(e)}
+ const ids=Object.keys(S.pl);
+ const left=h("div","col",null,c=>{
+  c.append(h("div","brand",null,b=>b.append(h("div","em",T().e),h("h1","hero",null,x=>{x.append(T().t,h("small",0,"Scan to join. Everyone plays on their phone."))}))),
+   h("div","join glass",null,j=>{j.append(h("div","qr",null,q=>q.innerHTML=qr),h("div","jt",null,t=>{t.append(h("div","lbl","Room code"),h("div","code",null,k=>[...S.code.toUpperCase()].forEach(ch=>k.append(h("span",0,ch)))),h("div","url",url.replace(/^https?:\/\//,"")))}))}),
+   h("div","dock glass",null,d=>{d.append(h("h3",0,null,t=>t.append(h("span",0,"Players"),h("b",0,n))),h("div","pl",null,pl=>{
+    if(!n)pl.append(h("div","empty",null,e=>e.append("Waiting for players",h("span","dots"))));
+    ids.forEach(id=>{const p=S.pl[id],nw=!seen[id];seen[id]=1;pl.append(h("div","pc"+(nw?" new":""),null,x=>x.append(av(p.a),h("div","nm",p.n),h("span","rdy","Ready \u2713"))))})}))}))});
+ const right=h("div","col",null,c=>{
+  c.append(h("div","bento",null,b=>gm.forEach(g=>b.append(h("button","gt"+(g.id===S.sel?" sel":""),null,t=>{t.style.setProperty("--tc",g.c);t.onclick=()=>{S.sel=g.id;up()};
+   t.append(h("span","ic",null,i=>i.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'+g.ic+"</svg>"),h("div","gn",g.n),h("div","tg",g.tg),h("div","bd",null,d=>d.append(h("i",0,g.p),h("i",0,g.d))),h("span","ck","\u2713"))})))),
+   h("div","prev glass",null,p=>p.append(h("div","pt",null,t=>t.append(h("h2",0,g0.n),h("p",0,n>=2?n+" players are ready.":n===1?"One player so far. Games are better with 2 or more.":"Waiting for the first player to scan the code."))),
+    btn(n>=2?"\u25b6  Start game":n===1?"Start anyway":"Waiting for players\u2026",g0.go,"btn cta",e=>0))))});
+ const b=right.querySelector(".cta");if(b)b.disabled=!n;
+ return h("div","stage",null,s=>s.append(left,right))}
 
 function mk(){const c=Array(25).fill(0);for(let k=0;k<5;k++)Array.from({length:15},(_,i)=>k*15+i+1).sort(()=>Math.random()-.5).slice(0,5).forEach((n,r)=>c[r*5+k]=n);c[12]=0;return c}
 const GI=h("input","in");GI.placeholder="Type your guess";GI.maxLength=30;
 const sendG=()=>{const t=GI.value.trim();if(t){R.emit("a",{k:"gs",id:myId,n:myName,t}).catch(()=>{});GI.value=""}};
 GI.onkeydown=e=>{if(e.key==="Enter")sendG()};
 function phone(){const w=h("div","ph"),me=S.pl[myId];
- w.append(h("div","mut",T().e+" "+myName+" \u00b7 "+(me?me.s:0)+" pts"));
- if(S.g==="lobby")w.append(h("h2","hero",T().e+" You\u2019re in!"),h("p","mut","Watch the TV. The host will pick a game."));
+ w.append(h("div","pmini",null,e=>e.append(av(myAv),h("span",0,myName),h("b",0,(me?me.s:0)+" pts"))));
+ if(S.g==="lobby")w.append(h("div","me",null,e=>e.append(av(myAv))),h("h2","hero",T().e+" You\u2019re in!"),h("p","mut","Watch the TV. The host will pick a game."));
  else if(S.g==="trivia"){w.append(h("h3",0,S.qt));
   S.op.forEach((t,i)=>{const b=btn("ABCD"[i]+"   "+t,()=>{mine={q:S.q,c:i};R.emit("a",{k:"ans",id:myId,n:myName,q:S.q,c:i}).catch(()=>{});lastSig="";render()},"opt"+(mine.q===S.q&&mine.c===i?" sel":"")+(S.ph==="r"?(i===S.cr?" ok":" dim"):""));b.disabled=mine.q===S.q||S.ph==="r";w.append(b)});
   if(mine.q===S.q&&S.ph==="q")w.append(h("p","mut","Locked in \u2713 Waiting for the reveal\u2026"));

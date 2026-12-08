@@ -22,3 +22,8 @@ Realtime settings: leave "Allow public access" on.
 
 ## Ideas
 Secret Santa "guess the gifter" round, family-specific question packs, sound effects, auto-draw bingo.
+
+## Lobby, QR join and avatars
+- The TV lobby shows a QR code (links to `?join=CODE`) next to the 4-letter room code, a live player dock with avatars, and bento game cards with a Start button.
+- `vendor/qrcode.js` is [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT), vendored so the TV does not need another CDN.
+- Each theme re-tints the dark stage (`:root[data-th=...]` variables in `style.css`) and has its own falling emoji and bottom garland (`TH` in `app.js`).
