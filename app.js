@@ -17,7 +17,11 @@ tsel.style.display="none";tsel.onchange=()=>{S.th=tsel.value;up()};document.body
 const COL=["#ffffff","#ff5a5f","#4ade80","#facc15","#60a5fa"];
 const L=[];for(let i=0;i<5;i++)L.push([0,1,2,3,4].map(c=>i*5+c),[0,1,2,3,4].map(r=>r*5+i));L.push([0,6,12,18,24],[4,8,12,16,20]);
 let WHY="",R,S={g:"lobby",v:-1,pl:{}},host=false,A={},mine={},myName="",lastSig,card=null,cardBg=-1,rdSeen=-1;
-const myId=Math.random().toString(36).slice(2,9);
+const LS={get(){try{return JSON.parse(localStorage.getItem("fa_player")||"null")}catch(e){return null}},set(o){try{localStorage.setItem("fa_player",JSON.stringify(o))}catch(e){}},del(){try{localStorage.removeItem("fa_player")}catch(e){}}};
+const SAVED=(()=>{const v=LS.get();return v&&v.id&&v.code&&Date.now()-v.t<432e5?v:null})();
+const myId=SAVED?SAVED.id:Math.random().toString(36).slice(2,9);
+let joined=false;
+function chime(){try{const c=chime.c||(chime.c=new(window.AudioContext||window.webkitAudioContext)());if(c.resume)c.resume();[660,880,1175].forEach((f,i)=>{const t=c.currentTime+i*.11,o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.35)})}catch(e){}}
 const N=()=>Object.keys(S.pl).length;
 const TVC=h("canvas","cv"),PC=h("canvas","cv"),TS={},PS={};
 TVC.width=PC.width=800;TVC.height=PC.height=500;
@@ -43,24 +47,42 @@ function fail(){app.replaceChildren(h("h2",0,"Can\u2019t connect"),h("p","mut","
 /* ---------- landing ---------- */
 const PRE=(new URLSearchParams(location.search).get("join")||"").toLowerCase().replace(/[^a-z]/g,"").slice(0,4);
 let myAv=Math.random()*12|0;
-function landing(){if(PRE.length===4)return joinUI();app.replaceChildren(h("h1","hero","\ud83c\udf89 Family Celebration Arcade"),h("p","mut","Trivia, Bingo and Draw & Guess. One screen on the TV, everyone plays on their phone."),
- h("div","row",null,r=>r.append(btn("\ud83d\udcfa Host on the TV",startHost,"btn big"),btn("\ud83d\udcf1 Join with a code",joinUI,"btn big alt"))))}
-function joinUI(){const n=h("input","in");n.placeholder="Your name";n.maxLength=14;const c=h("input","in");c.placeholder="TV code";c.maxLength=4;c.autocapitalize="characters";c.value=PRE.toUpperCase();
- const pk=h("div","avp",null,g=>AV.forEach((_,i)=>g.append(h("button",i===myAv?"sel":"",null,b=>{b.append(av(i));b.onclick=()=>{myAv=i;[...g.children].forEach((x,j)=>x.className=j===i?"sel":"")}}))));
- app.replaceChildren(h("h2",0,"Join the game"),h("p","mut","Pick your look"),pk,n,c,btn("Join",async()=>{myName=n.value.trim()||"Guest";const code=c.value.toLowerCase().replace(/[^a-z]/g,"");if(code.length<4)return;
-  if(!await conn(code))return fail();
-  R.on("st",m=>{if(m.sameTab)return;const d=m.data;if(!d||d.v==null||!d.pl)return;if(!d.pl[myId])sendJ();if(d.v===S.v)return;S=d;render()});
-  sendJ();app.replaceChildren(h("p","mut","Connecting\u2026 waiting for the TV."));
-  setTimeout(()=>{if(S.v<0)app.append(h("p","mut","Still looking. Check the code, and make sure the TV page is open on its lobby screen."))},8000)},"btn big")),(PRE.length===4?n:n).focus()}
+if(SAVED){myAv=SAVED.a|0;myName=SAVED.n||""}
+async function doJoin(code){
+ if(!await conn(code))return fail();
+ R.on("st",m=>{if(m.sameTab)return;const d=m.data;if(!d||d.v==null||!d.pl)return;if(!d.pl[myId])sendJ();if(d.v===S.v)return;S=d;render()});
+ sendJ();LS.set({code,id:myId,n:myName,a:myAv,t:Date.now()});
+ const leave=()=>{LS.del();location.href=location.pathname};
+ app.replaceChildren(h("p","mut","Connecting… waiting for the TV."),btn("Cancel",leave,"btn alt small"));
+ setTimeout(()=>{if(S.v<0)app.insertBefore(h("p","mut","Still looking. Check the code, and make sure the TV page is open on its lobby screen."),app.lastChild)},8000)}
+const GAMES=[["🧠","Family Trivia"],["🎬","Bollywood Trivia"],["🎱","Bingo"],["🎨","Draw & Guess"]];
+function landing(){
+ const mob=PRE.length===4||matchMedia("(pointer:coarse)").matches||innerWidth<760;
+ if(SAVED&&PRE.length!==4){const nv=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];if(nv&&(nv.type==="reload"||nv.type==="back_forward"))return doJoin(SAVED.code)}
+ const n=h("input","in");n.placeholder="Your nickname";n.maxLength=14;n.autocomplete="nickname";n.value=SAVED?SAVED.n:"";
+ const c=h("input","in code-in");c.placeholder="ROOM CODE";c.maxLength=4;c.autocapitalize="characters";c.autocomplete="off";c.value=PRE.toUpperCase();
+ const pk=h("div","avp small",null,g=>AV.forEach((_,i)=>g.append(h("button",i===myAv?"sel":"",null,b=>{b.type="button";b.setAttribute("aria-label","Avatar "+(i+1));b.append(av(i));b.onclick=()=>{myAv=i;[...g.children].forEach((x,j)=>x.className=j===i?"sel":"")}}))));
+ const go=async()=>{myName=n.value.trim()||"Guest";const code=c.value.toLowerCase().replace(/[^a-z]/g,"");if(code.length<4){c.focus();return}doJoin(code)};
+ c.onkeydown=n.onkeydown=e=>{if(e.key==="Enter")go()};
+ const hostCard=h("div","lc glass"+(mob?"":" pri"),null,x=>x.append(h("div","lic","📺"),h("h2",0,"Host on the TV"),h("p","mut","Open this on the big screen. A QR code and room code will appear for everyone to join."),btn("Start the party",startHost,"btn big")));
+ const joinCard=h("div","lc glass"+(mob?" pri":""),null,x=>{x.append(h("div","lic","📱"),h("h2",0,"Join on your phone"));
+  if(SAVED&&PRE.length!==4)x.append(btn("↩ Rejoin "+SAVED.code.toUpperCase()+" as "+SAVED.n,()=>{myName=SAVED.n;myAv=SAVED.a|0;doJoin(SAVED.code)},"btn alt small"));
+  x.append(pk,n,c,btn("Join the game",go,"btn big alt"))});
+ const steps=h("div","steps",null,x=>[["1","Host on the TV"],["2","Scan or enter the code"],["3","Play together"]].forEach(([k,t],i)=>{if(i)x.append(h("span","arr","→"));x.append(h("div","st",null,d=>d.append(h("b",0,k),h("span",0,t))))}));
+ const dock=h("div","gdock",null,x=>{x.append(h("div","mut lbl","Included party games"));x.append(h("div","gl",null,l=>GAMES.forEach(([e,t])=>l.append(h("span","gchip",e+" "+t)))))});
+ app.className="land";
+ app.replaceChildren(h("h1","hero","🎉 Family Celebration Arcade"),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
+  h("div","lcs",null,x=>mob?x.append(joinCard,hostCard):x.append(hostCard,joinCard)),steps,dock);
+ if(PRE.length===4)n.focus()}
 const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
 
 /* ---------- host logic ---------- */
-async function startHost(){host=true;S={g:"lobby",v:0,th:"general",sel:"trivia",pl:{},code:Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz"[Math.random()*23|0]).join("")};
+async function startHost(){host=true;try{chime.c=chime.c||new(window.AudioContext||window.webkitAudioContext)();chime.c.resume()}catch(e){}S={g:"lobby",v:0,th:"general",sel:"trivia",pl:{},code:Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz"[Math.random()*23|0]).join("")};
  if(!await conn(S.code))return fail();R.on("a",onA);setInterval(()=>R.emit("st",S).catch(()=>{}),2000);render()}
 const up=()=>{S.v++;R.emit("st",S).catch(()=>{});render()};
 const menu=()=>{S.g="lobby";up()};
 function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0,12);
- if(!S.pl[id]){S.pl[id]={n:String(d.n||"?").slice(0,14),s:0,a:(+d.a>=0&&+d.a<12)?+d.a|0:0};up()}
+ if(!S.pl[id]){S.pl[id]={n:String(d.n||"?").slice(0,14),s:0,a:(+d.a>=0&&+d.a<12)?+d.a|0:0};chime();up()}
  if(d.k==="ans"&&S.g==="trivia"&&S.ph==="q"&&!A[id]&&d.q===S.q&&d.c>=0&&d.c<4){A[id]={c:d.c,t:Date.now()-S.t0};S.na=Object.keys(A).length;up()}
  else if(d.k==="bg"&&S.g==="bingo"&&S.ph==="play"&&!S.done)claim(id,d.card);
  else if(S.g==="draw"){
@@ -123,8 +145,8 @@ function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel="trivia"
   c.append(h("div","bento",null,b=>gm.forEach(g=>b.append(h("button","gt"+(g.id===S.sel?" sel":""),null,t=>{t.style.setProperty("--tc",g.c);t.onclick=()=>{S.sel=g.id;up()};
    t.append(h("span","ic",null,i=>i.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'+g.ic+"</svg>"),h("div","gn",g.n),h("div","tg",g.tg),h("div","bd",null,d=>d.append(h("i",0,g.p),h("i",0,g.d))),h("span","ck","\u2713"))})))),
    h("div","prev glass",null,p=>p.append(h("div","pt",null,t=>t.append(h("h2",0,g0.n),h("p",0,n>=2?n+" players are ready.":n===1?"One player so far. Games are better with 2 or more.":"Waiting for the first player to scan the code."))),
-    btn(n>=2?"\u25b6  Start game":n===1?"Start anyway":"Waiting for players\u2026",g0.go,"btn cta",e=>0))))});
- const b=right.querySelector(".cta");if(b)b.disabled=!n;
+    btn(n>=2?"\u25b6  Start game":"Waiting for at least 2 players",g0.go,"btn cta"),n===1?btn("Start anyway",g0.go,"btn alt small"):"")))});
+ const b=right.querySelector(".cta");if(b)b.disabled=n<2;
  return h("div","stage",null,s=>s.append(left,right))}
 
 const pwall=()=>h("div","pwall",null,w=>(S.pat||[]).forEach(id=>{const p=PT.find(x=>x.id===id),won=S.wn&&S.wn[id];w.append(h("div","pw"+(won?" won":""),null,d=>d.append(h("b",0,p.n),h("span",won?"wn":"mut",won?"🏆 "+won.join(", "):"Open"))))}));
@@ -141,7 +163,7 @@ function mk(){const c=Array(25).fill(0);for(let k=0;k<5;k++)Array.from({length:1
 const GI=h("input","in");GI.placeholder="Type your guess";GI.maxLength=30;
 const sendG=()=>{const t=GI.value.trim();if(t){R.emit("a",{k:"gs",id:myId,n:myName,t}).catch(()=>{});GI.value=""}};
 GI.onkeydown=e=>{if(e.key==="Enter")sendG()};
-function phone(){const w=h("div","ph"),me=S.pl[myId];
+function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true;try{navigator.vibrate&&navigator.vibrate([70,40,70])}catch(e){}}
  w.append(h("div","pmini",null,e=>e.append(av(myAv),h("span",0,myName),h("b",0,(me?me.s:0)+" pts"))));
  if(S.g==="lobby")w.append(h("div","me",null,e=>e.append(av(myAv))),h("h2","hero",T().e+" You\u2019re in!"),h("p","mut","Watch the TV. The host will pick a game."));
  else if(S.g==="trivia"){w.append(h("h3",0,S.qt));
