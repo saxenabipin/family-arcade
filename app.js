@@ -14,7 +14,7 @@ theme("general");
 const tsel=h("select","tsel");tsel.setAttribute("aria-label","Theme");
 ["general","christmas","newyear","diwali","holi"].forEach(k=>{const o=h("option",0,TH[k].e+" "+TH[k].n);o.value=k;tsel.append(o)});
 tsel.style.display="none";tsel.onchange=()=>{S.th=tsel.value;up()};document.body.append(tsel);
-const COL=["#ffffff","#ff5a5f","#4ade80","#facc15","#60a5fa"];
+const COL=["#ffffff","#ff5a5f","#4ade80","#facc15","#60a5fa"],ERASE="#12233d";
 const L=[];for(let i=0;i<5;i++)L.push([0,1,2,3,4].map(c=>i*5+c),[0,1,2,3,4].map(r=>r*5+i));L.push([0,6,12,18,24],[4,8,12,16,20]);
 let WHY="",R,S={g:"lobby",v:-1,pl:{}},host=false,A={},mine={},myName="",lastSig,card=null,cardBg=-1,rdSeen=-1;
 const LS={get(){try{return JSON.parse(localStorage.getItem("fa_player")||"null")}catch(e){return null}},set(o){try{localStorage.setItem("fa_player",JSON.stringify(o))}catch(e){}},del(){try{localStorage.removeItem("fa_player")}catch(e){}}};
@@ -35,7 +35,7 @@ const TVC=h("canvas","cv"),PC=h("canvas","cv"),TS={},PS={};
 TVC.width=PC.width=800;TVC.height=PC.height=500;
 function wipe(cv,st){const g=cv.getContext("2d");g.fillStyle="#12233d";g.fillRect(0,0,cv.width,cv.height);st.lp=null}
 wipe(TVC,TS);wipe(PC,PS);
-function paint(cv,st,pts,n,c){const g=cv.getContext("2d");g.lineWidth=cv.width/80;g.lineCap=g.lineJoin="round";g.strokeStyle=c||"#fff";
+function paint(cv,st,pts,n,c){const g=cv.getContext("2d");g.lineWidth=cv.width/80*(c===ERASE?5:1);g.lineCap=g.lineJoin="round";g.strokeStyle=c||"#fff";
  pts.forEach(([x,y],i)=>{x*=cv.width;y*=cv.height;g.beginPath();if(st.lp&&!(n&&i===0))g.moveTo(st.lp[0],st.lp[1]);else g.moveTo(x-.1,y);g.lineTo(x,y);g.stroke();st.lp=[x,y]})}
 
 async function conn(code){
@@ -75,7 +75,7 @@ function bkRefresh(){const key=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S
  const L=BKI[key];let i=Math.random()*L.length|0;if(L.length>1&&i===bkLast[key])i=(i+1+(Math.random()*(L.length-1)|0))%L.length;bkLast[key]=i;try{localStorage.setItem("fa_bk",JSON.stringify(bkLast))}catch(e){}
  const url='url("https://images.unsplash.com/photo-'+L[i]+'?auto=format&fit=crop&w=1920&q=70")',el=bkp.firstChild;
  if(!el.style.backgroundImage){el.style.backgroundImage=url;return}
- el.classList.add("sw");setTimeout(()=>{el.style.backgroundImage=url;el.classList.remove("sw")},650)}
+ el.classList.add("swp");setTimeout(()=>{el.style.backgroundImage=url;el.classList.remove("swp")},650)}
 
 /* ---------- random looping video on the opening screen ---------- */
 const BKV=["https://assets.mixkit.co/active_storage/video_items/99823/1717007007/99823-video-360.mp4","https://assets.mixkit.co/videos/45355/45355-360.mp4","https://assets.mixkit.co/videos/44664/44664-360.mp4","https://assets.mixkit.co/active_storage/video_items/99828/1717025246/99828-video-360.mp4","https://assets.mixkit.co/videos/4408/4408-360.mp4","https://assets.mixkit.co/active_storage/video_items/99974/1718652137/99974-video-360.mp4","https://assets.mixkit.co/active_storage/video_items/99994/1718655757/99994-video-360.mp4","https://assets.mixkit.co/active_storage/video_items/99995/1718655802/99995-video-360.mp4","https://assets.mixkit.co/active_storage/video_items/99975/1718652324/99975-video-360.mp4","https://assets.mixkit.co/active_storage/video_items/100001/1718656240/100001-video-360.mp4"];
@@ -118,7 +118,7 @@ function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0
  if(d.k==="ans"&&S.g==="trivia"&&S.ph==="q"&&!A[id]&&d.q===S.q&&d.c>=0&&d.c<4){A[id]={c:d.c,t:Date.now()-S.t0};S.na=Object.keys(A).length;up()}
  else if(d.k==="bg"&&S.g==="bingo"&&S.ph==="play"&&!S.done)claim(id,d.card);
  else if(S.g==="draw"){
-  if(id===S.dr&&d.k==="d"&&S.ph==="d"&&Array.isArray(d.p)&&d.p.length<200&&d.p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])))paint(TVC,TS,d.p,d.n,COL.includes(d.c)?d.c:"#fff");
+  if(id===S.dr&&d.k==="d"&&S.ph==="d"&&Array.isArray(d.p)&&d.p.length<200&&d.p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])))paint(TVC,TS,d.p,d.n,COL.includes(d.c)||d.c===ERASE?d.c:"#fff");
   else if(id===S.dr&&d.k==="c")wipe(TVC,TS);
   else if(d.k==="gs"&&S.ph==="d"&&id!==S.dr)guess(id,String(d.t||"").slice(0,30))}}
 function trivia(i){S.g="trivia";S.q=i;S.ph="q";S.t0=Date.now();A={};S.na=0;S.qt=Q[i][0];S.op=Q[i][1];S.cr=-1;up()}
@@ -281,14 +281,18 @@ function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true
    h("div","card5",null,g=>{[..."BINGO"].forEach(l=>g.append(h("b",0,l)));card.forEach((n,i)=>g.append(h("div","cell"+(i===12||S.called.includes(n)?" on":""),i===12?"★":n)))}),
    S.done?h("div","win","🎉 Game over!"):btn("BINGO!",()=>R.emit("a",{k:"bg",id:myId,n:myName,card}).catch(()=>{}),"btn big"),pwall());
    if(S.msg)w.append(h("p","mut",S.msg))}} else{if(S.dr===myId){if(rdSeen!==S.rd){wipe(PC,PS);rdSeen=S.rd;pend=[]}
-   w.append(h("h3",0,S.ph==="d"?"Draw: "+S.w:"Round over: \u201c"+S.w+"\u201d"),PC);
-   if(S.ph==="d")w.append(h("div","row",null,r=>{COL.forEach(c=>r.append(h("button","sw",null,e=>{e.style.background=c;e.onclick=()=>col=c})));
-    r.append(btn("Clear",()=>{wipe(PC,PS);R.emit("a",{k:"c",id:myId}).catch(()=>{})},"btn alt small"))}))}
+   w.append(h("h3",0,S.ph==="d"?"Draw: "+S.w:"Round over: \u201c"+S.w+"\u201d"));
+   if(S.ph==="d")w.append(drawTools());
+   w.append(PC)}
   else if(S.ph==="d")w.append(h("h3",0,(S.pl[S.dr]?S.pl[S.dr].n:"Someone")+" is drawing"),h("p","mut","Watch the TV and type your guess."),GI,btn("Guess",sendG,"btn big"));
   else w.append(h("h3",0,"The word was \u201c"+S.w+"\u201d"),h("p","mut",S.by?S.by+" got it! \ud83c\udf89":"Time\u2019s up!"))}
  return w}
 
 /* phone drawing */
+function drawTools(){return h("div","dtools",null,t=>{const sw=[],er=h("button","dt"+(col===ERASE?" on":""),"🧽 Eraser"),mark=()=>{sw.forEach((b,i)=>b.classList.toggle("on",col===COL[i]));er.classList.toggle("on",col===ERASE)};
+ COL.forEach((c,i)=>{const b=h("button","sw"+(col===c?" on":""),null,e=>{e.style.background=c;e.setAttribute("aria-label","Colour "+(i+1));e.onclick=()=>{flush();col=c;mark()}});sw.push(b)});
+ er.onclick=()=>{flush();col=ERASE;mark()};
+ t.append(h("div","row",null,r=>sw.forEach(b=>r.append(b))),h("div","row",null,r=>r.append(er,btn("🗑 Clear all",()=>{pend=[];wipe(PC,PS);R.emit("a",{k:"c",id:myId}).catch(()=>{})},"btn alt small dt"))))})}
 let pend=[],first=false,startF=false,col=COL[0],pen=false;
 const canDraw=()=>!host&&S.g==="draw"&&S.dr===myId&&S.ph==="d";
 function pt(e){const r=PC.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1e3)/1e3,Math.round((e.clientY-r.top)/r.height*1e3)/1e3]}
