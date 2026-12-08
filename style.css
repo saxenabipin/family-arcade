@@ -459,3 +459,7 @@ h1.hero small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;f
 .adm-ck{display:flex;gap:8px;align-items:center;justify-content:center;font-size:.9rem}
 .adm-gate .adm-bar{justify-content:center}
 .adm-ban{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;margin-bottom:10px;border-radius:12px;background:rgba(255,200,60,.14);border:1px solid rgba(255,200,60,.4);font-size:.9rem}
+.ans-strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.ans-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:99px;background:var(--cd);border:1px solid var(--ln);opacity:.55;transition:.25s}
+.ans-chip .av{--s:28px}.ans-chip i{font-style:normal;font-weight:800}
+.ans-chip.ok{opacity:1;border-color:#3ddc84;background:rgba(61,220,132,.16)}.ans-chip.ok i{color:#3ddc84}
