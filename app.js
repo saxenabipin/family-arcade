@@ -5,7 +5,7 @@ const sh=b=>b.map(q=>{const o=q[1].map((t,i)=>[t,i===q[2]]).sort(()=>Math.random
 const TH={christmas:{n:"Christmas",e:"\ud83c\udf84",f:"\u2744\ufe0f",t:"Family Christmas Arcade",g:"🎄🎁⛄🔔🦌⭐",q:QC,w:WC},newyear:{n:"New Year",e:"\ud83c\udf86",f:"\u2728",t:"New Year Party Arcade",g:"🥂🎆🎊🎇🍾✨",q:QN,w:WN},diwali:{n:"Diwali",e:"\ud83e\ude94",f:"\ud83e\ude94",t:"Diwali Family Arcade",g:"🪔🎇🪷🍬🪔✨",q:QD,w:WD},holi:{n:"Holi",e:"\ud83c\udfa8",f:"\ud83c\udf38",t:"Holi Party Arcade",g:"🎨🌸💦🌈🎉🌺",q:QH,w:WH},general:{n:"General",e:"\ud83c\udf89",f:"\u2b50",t:"Family Game Night",g:"🎉🎈🎲🎯🃏🎵",q:QG,w:WG}};
 let Q=QG,W=WG,curTh="";
 const T=()=>TH[S.th]||TH.general;
-const fl=h("div","fl"),gar=h("div","gar"),bkp=h("div","bkp");bkp.append(h("i","bk-img"),h("i","bk-beam"),h("i","bk-fx"));document.body.prepend(bkp);document.body.append(h("footer","cpy","© "+new Date().getFullYear()+" Bipin Saxena. All rights reserved."));document.body.prepend(fl);document.body.append(gar);
+const fl=h("div","fl"),gar=h("div","gar"),bkp=h("div","bkp");bkp.append(h("i","bk-img"),h("i","bk-beam"),h("i","bk-fx"));document.body.prepend(bkp);document.body.append(h("footer","cpy","Copyright "+new Date().getFullYear()+" LexingtonFam. All rights reserved"));document.body.prepend(fl);document.body.append(gar);
 const AV=["🦊","🐼","🐯","🦁","🐸","🐵","🦄","🐙","🐧","🐨","🐰","🦉"],AC=["#ff8a3d","#6b7280","#f59e0b","#d97706","#22c55e","#a16207","#ec4899","#8b5cf6","#0ea5e9","#64748b","#f472b6","#b45309"];
 const av=(i,s)=>h("span","av",AV[i]||AV[0],e=>{e.style.setProperty("--c",AC[i]||AC[0]);if(s)e.style.setProperty("--s",s+"px")});
 function theme(k){if(!TH[k])k="general";if(k===curTh)return;curTh=k;const t=TH[k];document.documentElement.dataset.th=k;Q=t.q;W=t.w;document.title=t.t;gar.textContent=(t.g+" ").repeat(14);
