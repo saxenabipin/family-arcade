@@ -395,3 +395,6 @@ h1.hero small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;f
 .phd.on{border-color:#fff;box-shadow:0 0 0 2px var(--go)}
 .pho{font:inherit;font-size:.8em;padding:3px 10px;border-radius:99px;border:1px solid var(--ln);background:var(--cd);color:var(--fg);cursor:pointer}
 .pho.on{background:var(--go);color:#1a1405;border-color:var(--go);font-weight:700}
+
+/* Host card: a much bigger, square Start button */
+.lc .btn.sq{width:clamp(170px,17vw,300px);height:clamp(170px,17vw,300px);aspect-ratio:1;padding:12px;border-radius:22px;font-size:clamp(1.3rem,2vw,2.4rem);line-height:1.15;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;margin:.6em auto 0;white-space:normal}
