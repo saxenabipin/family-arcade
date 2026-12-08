@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+/* Family Arcade theme completeness check.
+   Run:  node scripts/check-themes.js
+   Fails (exit 1) when any theme is missing something every other theme has.
+   See THEMES.md for the full "add a theme" checklist. */
+const fs=require("fs"),vm=require("vm"),path=require("path");
+const root=path.join(__dirname,"..");
+const rd=f=>fs.readFileSync(path.join(root,f),"utf8");
+const app=rd("app.js"),css=rd("style.css"),qsrc=rd("questions.js"),html=rd("index.html");
+const MIN={questions:100,words:50,images:4};
+const ctx=vm.createContext({});vm.runInContext(qsrc,ctx);
+const grab=(start,end)=>{const i=app.indexOf(start);if(i<0)throw new Error("Cannot find "+start);const j=app.indexOf(end,i);return app.slice(i,j)};
+const evalIn=(expr)=>vm.runInContext(expr,ctx);
+const TH=evalIn("("+grab("const TH=","\nlet Q=").replace(/^const TH=/,"").replace(/;\s*$/,"")+")");
+const BKI=evalIn("("+grab("const BKI=","\nlet bkKey").replace(/^const BKI=/,"").replace(/;\s*$/,"")+")");
+const LMT=evalIn("("+grab("const LMT=","\nconst LM=").replace(/^const LMT=/,"").replace(/;\s*$/,"")+")");
+let bad=0;const rows=[];
+const fail=(th,msg)=>{bad++;rows.push("  ✗ "+th+": "+msg)};
+const ok=(th,msg)=>rows.push("  ✓ "+th+": "+msg);
+for(const k of Object.keys(TH)){
+  const t=TH[k];
+  for(const f of ["n","e","f","t","g","q","w"])if(t[f]==null||t[f]==="")fail(k,"TH."+f+" missing");
+  // questions
+  const q=t.q||[],keys=new Set();let badQ=0;
+  q.forEach(x=>{const okq=Array.isArray(x)&&typeof x[0]==="string"&&Array.isArray(x[1])&&x[1].length===4&&new Set(x[1]).size===4&&Number.isInteger(x[2])&&x[2]>=0&&x[2]<4;if(!okq)badQ++;keys.add((x[0]||"").toLowerCase())});
+  if(q.length<MIN.questions)fail(k,"only "+q.length+" trivia questions (need "+MIN.questions+")");else if(badQ)fail(k,badQ+" malformed questions (need 4 distinct options and an answer index 0-3)");else if(keys.size!==q.length)fail(k,"duplicate questions");else ok(k,q.length+" trivia questions");
+  // draw words
+  const w=t.w||[],wl=new Set(w.map(x=>x.toLowerCase()));
+  if(w.length<MIN.words)fail(k,"only "+w.length+" draw words (need "+MIN.words+")");else if(wl.size!==w.length)fail(k,"duplicate draw words");else ok(k,w.length+" draw words");
+  // photos
+  const im=BKI[k];if(!im||im.length<MIN.images)fail(k,"BKI needs "+MIN.images+"+ background photos (has "+(im?im.length:0)+")");else if(new Set(im).size!==im.length)fail(k,"duplicate photo ids");else ok(k,im.length+" background photos");
+  // music
+  const m=LMT[k];if(!m)fail(k,"LMT lounge-music config missing");else{const need=["bpm","root","sc","ch","lead","p"];const miss=need.filter(f=>m[f]==null);if(miss.length)fail(k,"LMT missing "+miss.join(","));else ok(k,"lounge music ("+m.lead+", "+m.bpm+" bpm)")}
+  // css variables (general lives on :root)
+  const sel=k==="general"?":root{":':root[data-th="'+k+'"]{';
+  const blocks=[...css.matchAll(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^}]*)}","g"))].map(x=>x[1]).join(";");
+  const vars=["--bg","--bg2","--rd","--gn","--go","--mu","--hg","--glow","--kr","--k1","--k2","--ko","--ks","--kb","--bk"];
+  const mv=vars.filter(v=>!new RegExp(v+"\\s*:").test(blocks));
+  if(mv.length)fail(k,"CSS variables missing: "+mv.join(" ")+" (add to "+sel+"})");else ok(k,"CSS colour + trivia + backdrop variables");
+}
+// each theme needs its own question bank and word list (no sharing)
+const ks=Object.keys(TH);
+for(const a of ks)for(const b of ks)if(a<b){if(TH[a].q===TH[b].q)fail(a,"shares its trivia bank with "+b+" (give it its own)");if(TH[a].w===TH[b].w)fail(a,"shares its draw words with "+b+" (give it its own)")}
+// shared wiring
+if(!/Object\.keys\(TH\)\.forEach/.test(app))fail("(app)","theme dropdown must be built from Object.keys(TH)");
+if(!/<script src="questions\.js/.test(html))fail("(app)","questions.js not loaded by index.html");
+console.log("Themes checked: "+Object.keys(TH).join(", "));console.log(rows.join("\n"));
+console.log(bad?"\nFAILED: "+bad+" problem(s). Fix them before pushing (see THEMES.md).":"\nAll themes complete.");
+process.exit(bad?1:0);

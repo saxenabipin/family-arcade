@@ -12,7 +12,7 @@ function theme(k){if(!TH[k])k="general";if(k===curTh)return;curTh=k;const t=TH[k
  fl.replaceChildren(...Array.from({length:14},(_,i)=>{const s=h("span",0,t.f);s.style.cssText="left:"+(i*7+Math.random()*5)+"%;font-size:"+(16+Math.random()*18)+"px;animation-duration:"+(9+Math.random()*9)+"s;animation-delay:-"+Math.random()*12+"s";return s}))}
 theme("general");
 const tsel=h("select","tsel");tsel.setAttribute("aria-label","Theme");
-["general","christmas","newyear","diwali","holi"].forEach(k=>{const o=h("option",0,TH[k].e+" "+TH[k].n);o.value=k;tsel.append(o)});
+Object.keys(TH).forEach(k=>{const o=h("option",0,TH[k].e+" "+TH[k].n);o.value=k;tsel.append(o)});
 const tbox=h("label","tbox");tbox.append(h("span",0,"Select Theme:"),tsel);tbox.style.display="none";tsel.onchange=()=>{S.th=tsel.value;up()};document.body.append(tbox);
 const COL=["#ffffff","#ff5a5f","#4ade80","#facc15","#60a5fa"],ERASE="#12233d";
 const L=[];for(let i=0;i<5;i++)L.push([0,1,2,3,4].map(c=>i*5+c),[0,1,2,3,4].map(r=>r*5+i));L.push([0,6,12,18,24],[4,8,12,16,20]);

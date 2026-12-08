@@ -1,0 +1,40 @@
+# Adding or changing a theme
+
+Every theme must get **everything** the other themes have. Use this checklist,
+then run the check script. If it prints `All themes complete.` you are done.
+
+```
+node scripts/check-themes.js
+```
+
+The script fails (exit code 1) when a theme is missing something. Run it before
+every push. Whenever a *new kind* of per-theme feature is added to the app
+(for example, a new sound or a new backdrop type), add it to this checklist and
+teach `scripts/check-themes.js` to check it, so future themes cannot skip it.
+
+## Checklist for a new theme
+
+| Where | What to add | Minimum |
+|---|---|---|
+| `app.js` `TH` | Entry with `n` (name), `e` (icon), `f` (falling icon), `t` (title), `g` (garland), `q` (trivia bank), `w` (draw words). The theme dropdown is built from `Object.keys(TH)`, so no other list needs editing. | all fields |
+| `questions.js` | Its own trivia bank, format `["Question?",["Right","W1","W2","W3"],0]` | 100 questions, 4 distinct options, no duplicates. A game still draws only as many as the host picks. |
+| `questions.js` | Its own Draw & Guess word list. Add Wikipedia search overrides to `WQ` for ambiguous words so the reference picture is right. | 50 words, no duplicates |
+| `app.js` `BKI` | Unsplash photo ids for the random backdrops (no identifiable faces) | 4 photos |
+| `app.js` `LMT` | Lounge music: `bpm`, `root`, `sc` (scale), `ch` (chords), `lead`, `p`, optional `bass`, `perc`, `drone` | all required keys |
+| `style.css` | `:root[data-th="name"]{...}` with page colours (`--bg --bg2 --rd --gn --go --mu --hg --glow`), trivia colours (`--kr --k1 --k2 --ko --ks --kb`) and the fallback backdrop `--bk` | all variables |
+| `README.md` | Mention the theme | |
+
+## Things every theme gets automatically (do not break them)
+
+* Random photo backdrop on every load and every new game, never twice in a row.
+* Soft lounge music in the host lobby, chosen by theme, with a switch in the speaker panel.
+* Trivia screen colours (hexagon rim, fill, letters, spotlight) follow the theme.
+* Host-picked number of questions, scores panel, final podium with applause.
+* Draw & Guess words with no repeats and a real reference photo.
+* Game and theme label on every in-game screen.
+
+## Workflow
+
+1. Make the change.
+2. `node scripts/check-themes.js` must pass.
+3. Commit, push to `main`, confirm the Vercel deployment is READY.

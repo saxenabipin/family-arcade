@@ -27,3 +27,7 @@ Secret Santa "guess the gifter" round, family-specific question packs, sound eff
 - The TV lobby shows a QR code (links to `?join=CODE`) next to the 4-letter room code, a live player dock with avatars, and bento game cards with a Start button.
 - `vendor/qrcode.js` is [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT), vendored so the TV does not need another CDN.
 - Each theme re-tints the dark stage (`:root[data-th=...]` variables in `style.css`) and has its own falling emoji and bottom garland (`TH` in `app.js`).
+
+
+## Themes
+See [THEMES.md](THEMES.md) for the checklist to add a theme. Run `node scripts/check-themes.js` to verify every theme has questions, draw words, photos, music and colours.
