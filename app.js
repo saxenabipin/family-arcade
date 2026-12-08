@@ -77,10 +77,20 @@ function bkRefresh(){const key=S.g==="trivia"&&S.cat==="Bollywood"?"bw":(BKI[cur
  if(!el.style.backgroundImage){el.style.backgroundImage=url;return}
  el.classList.add("sw");setTimeout(()=>{el.style.backgroundImage=url;el.classList.remove("sw")},650)}
 
+/* ---------- random looping video on the opening screen ---------- */
+const BKV=["https://assets.mixkit.co/active_storage/video_items/99823/1717007007/99823-video-360.mp4","https://assets.mixkit.co/videos/45355/45355-360.mp4","https://assets.mixkit.co/videos/44664/44664-360.mp4","https://assets.mixkit.co/active_storage/video_items/99828/1717025246/99828-video-360.mp4","https://assets.mixkit.co/videos/4408/4408-360.mp4","https://assets.mixkit.co/active_storage/video_items/99974/1718652137/99974-video-360.mp4","https://assets.mixkit.co/active_storage/video_items/99994/1718655757/99994-video-360.mp4","https://assets.mixkit.co/active_storage/video_items/99995/1718655802/99995-video-360.mp4","https://assets.mixkit.co/active_storage/video_items/99975/1718652324/99975-video-360.mp4","https://assets.mixkit.co/active_storage/video_items/100001/1718656240/100001-video-360.mp4"];
+function bkVid(on){const o=bkp.querySelector(".bk-vid");if(!on){if(o)o.remove();return}
+ if(o||matchMedia("(prefers-reduced-motion:reduce)").matches||(navigator.connection&&navigator.connection.saveData))return;
+ let i=Math.random()*BKV.length|0;try{if(i===+localStorage.getItem("fa_bv"))i=(i+1+(Math.random()*(BKV.length-1)|0))%BKV.length;localStorage.setItem("fa_bv",i)}catch(e){}
+ const v=h("video","bk-vid");v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.preload="auto";
+ [720,360].forEach(q=>{const s=document.createElement("source");s.src=BKV[i].replace("-360.mp4","-"+q+".mp4");s.type="video/mp4";v.append(s)});
+ v.addEventListener("playing",()=>v.classList.add("on"));bkp.insertBefore(v,bkp.children[1]);const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+
 const GAMES=[["🧠","Family Trivia"],["🎬","Bollywood Trivia"],["🎱","Bingo"],["🎨","Draw & Guess"]];
 function landing(){
  const mob=PRE.length===4||matchMedia("(pointer:coarse)").matches||innerWidth<760;
  if(SAVED&&PRE.length!==4){const nv=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];if(nv&&(nv.type==="reload"||nv.type==="back_forward"))return doJoin(SAVED.code)}
+ bkVid(true);
  const n=h("input","in");n.placeholder="Your nickname";n.maxLength=14;n.autocomplete="nickname";n.value=SAVED?SAVED.n:"";
  const c=h("input","in code-in");c.placeholder="ROOM CODE";c.maxLength=4;c.autocapitalize="characters";c.autocomplete="off";c.value=PRE.toUpperCase();
  const pk=h("div","avp small",null,g=>AV.forEach((_,i)=>g.append(h("button",i===myAv?"sel":"",null,b=>{b.type="button";b.setAttribute("aria-label","Avatar "+(i+1));b.append(av(i));b.onclick=()=>{myAv=i;[...g.children].forEach((x,j)=>x.className=j===i?"sel":"")}}))));
@@ -133,7 +143,7 @@ function guess(id,t){const nz=s=>s.toLowerCase().replace(/[^a-z]/g,"");S.gl=[...
  if(nz(t)&&nz(t)===nz(S.w)){S.pl[id].s+=100;if(S.pl[S.dr])S.pl[S.dr].s+=50;S.ph="r";S.by=S.pl[id].n}up()}
 
 /* ---------- views ---------- */
-function render(){theme(S.th);document.documentElement.dataset.bk=S.g==="trivia"&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tsel.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
+function render(){bkVid(false);theme(S.th);document.documentElement.dataset.bk=S.g==="trivia"&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tsel.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
  app.replaceChildren(host?tv():phone())}
 const board=()=>h("div","board",null,b=>Object.values(S.pl).sort((a,b)=>b.s-a.s).forEach(p=>b.append(h("span","chip",null,c=>c.append(av(p.a),h("span",0,p.n),h("b",0,p.s))))));
 const gmeta=()=>S.g==="trivia"?(S.cat==="Bollywood"?{e:"🎬",n:"Bollywood Trivia",t:"🎬 Bollywood"}:{e:"🧠",n:"Family Trivia",t:T().e+" "+T().n}):S.g==="bingo"?{e:"🎱",n:"Bingo",t:T().e+" "+T().n}:{e:"🎨",n:"Draw & Guess",t:T().e+" "+T().n};
