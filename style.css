@@ -387,3 +387,11 @@ h1.hero small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;f
 /* optional headshot avatars */
 .av.ph{background-size:cover;background-position:center;font-size:0;border:2px solid rgba(255,255,255,.55)}
 .phrow{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}
+
+.phrow{flex-wrap:wrap;text-align:left}
+.phc{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.phs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:220px}
+.phd{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.35);padding:0;cursor:pointer}
+.phd.on{border-color:#fff;box-shadow:0 0 0 2px var(--go)}
+.pho{font:inherit;font-size:.8em;padding:3px 10px;border-radius:99px;border:1px solid var(--ln);background:var(--cd);color:var(--fg);cursor:pointer}
+.pho.on{background:var(--go);color:#1a1405;border-color:var(--go);font-weight:700}

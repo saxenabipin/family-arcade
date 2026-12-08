@@ -10,8 +10,16 @@ const AV=["🦊","🐼","🐯","🦁","🐸","🐵","🦄","🐙","🐧","🐨",
 const PH_OK=s=>typeof s==="string"&&s.length<=16000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
 const av=(i,s)=>PH_OK(i)?h("span","av ph",null,e=>{e.style.backgroundImage='url("'+i+'")';if(s)e.style.setProperty("--s",s+"px")}):h("span","av",AV[i]||AV[0],e=>{e.style.setProperty("--c",AC[i]||AC[0]);if(s)e.style.setProperty("--s",s+"px")});
 const avv=x=>PH_OK(x)?x:(x|0);
-/* optional headshot: centre-crop to a small square JPEG (~3 KB) so it travels fast over the realtime channel; kept only for this game */
-function shrinkPhoto(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const S0=88,c=document.createElement("canvas");c.width=c.height=S0;const x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S0,S0);URL.revokeObjectURL(u);const d=c.toDataURL("image/jpeg",.7);PH_OK(d)?ok(d):no()}catch(e){no(e)}};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+/* optional headshot: centre-crop to a small square JPEG (~3 KB) so it travels fast over the realtime channel; kept only for this game.
+   The background is removed on the phone itself (MediaPipe selfie segmentation, self-hosted in vendor/selfie) and replaced by a colour. */
+const BGC=["#7c6cff","#22c7b8","#f5b942","#ef4d6b","#34b27b","#f0640f","#ec4899","#3b82f6"];
+const cv=n=>{const c=document.createElement("canvas");c.width=c.height=n;return c};
+function loadSq(file,n){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const c=cv(n),m=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);URL.revokeObjectURL(u);ok(c)}catch(e){no(e)}};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+let segP=null;
+function segLoad(){return segP||(segP=new Promise((ok,no)=>{const s=document.createElement("script");s.src="vendor/selfie/selfie_segmentation.js";s.onload=()=>{try{const g=new window.SelfieSegmentation({locateFile:f=>"vendor/selfie/"+f});g.setOptions({modelSelection:0});g.initialize().then(()=>ok(g),no)}catch(e){no(e)}};s.onerror=no;document.head.append(s)}).catch(e=>{segP=null;throw e}))}
+async function cutOut(sq){const g=await segLoad();const mask=await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error("timeout")),20000);g.onResults(r=>{clearTimeout(t);const m=cv(256);m.getContext("2d").drawImage(r.segmentationMask,0,0,256,256);ok(m)});g.send({image:sq}).catch(no)});
+ const c=cv(256),x=c.getContext("2d");x.drawImage(mask,0,0);x.globalCompositeOperation="source-in";x.drawImage(sq,0,0,256,256);return c}
+function photoUrl(src,col){const c=cv(88),x=c.getContext("2d");if(col){x.fillStyle=col;x.fillRect(0,0,88,88)}x.drawImage(src,0,0,88,88);const d=c.toDataURL("image/jpeg",.72);if(!PH_OK(d))throw new Error("size");return d}
 function theme(k){if(!TH[k])k="general";if(k===curTh)return;curTh=k;const t=TH[k];document.documentElement.dataset.th=k;Q=t.q;W=t.w;document.title=t.t;gar.textContent=(t.g+" ").repeat(14);
  fl.replaceChildren(...Array.from({length:14},(_,i)=>{const s=h("span",0,t.f);s.style.cssText="left:"+(i*7+Math.random()*5)+"%;font-size:"+(16+Math.random()*18)+"px;animation-duration:"+(9+Math.random()*9)+"s;animation-delay:-"+Math.random()*12+"s";return s}))}
 theme("general");
@@ -159,11 +167,18 @@ function landing(){
  bkVid(true);
  const n=h("input","in");n.placeholder="Your nickname";n.maxLength=14;n.autocomplete="nickname";n.value=SAVED?SAVED.n:"";
  const c=h("input","in code-in");c.placeholder="ROOM CODE";c.maxLength=4;c.autocapitalize="characters";c.autocomplete="off";c.value=PRE.toUpperCase();
- const pv=h("div","phrow");
- const showPv=()=>{pv.replaceChildren();if(PH_OK(myAv)){pv.append(av(myAv,64),h("span","mut","Your photo"),btn("Remove",()=>{myAv=Math.random()*12|0;showPv();mark()},"btn alt small"))}};
- const pk=h("div","avp small",null,g=>AV.forEach((_,i)=>g.append(h("button",i===myAv?"sel":"",null,b=>{b.type="button";b.setAttribute("aria-label","Avatar "+(i+1));b.append(av(i));b.onclick=()=>{myAv=i;showPv();mark()}}))));
+ const pv=h("div","phrow");let phO="",phCut=null,phC=0,phBusy=false,phMsg="";
  const mark=()=>[...pk.children].forEach((x,j)=>x.className=j===myAv?"sel":"");
- const fi=h("input",0,null,f=>{f.type="file";f.accept="image/*";f.hidden=true;f.onchange=async()=>{const fl=f.files&&f.files[0];f.value="";if(!fl)return;try{myAv=await shrinkPhoto(fl);showPv();mark()}catch(e){pv.replaceChildren(h("span","mut","Couldn\u2019t read that photo. Try another."))}}});
+ const useBg=()=>{try{myAv=phC<0||!phCut?phO:photoUrl(phCut,BGC[phC])}catch(e){myAv=phO}showPv();mark()};
+ const showPv=()=>{pv.replaceChildren();if(phBusy){pv.append(h("span","mut","\u2728 Removing the background\u2026"));return}
+  if(phMsg)pv.append(h("span","mut",phMsg));if(!PH_OK(myAv))return;
+  pv.append(av(myAv,64),h("div","phc",null,d=>{d.append(h("span","mut","Your photo"));if(phCut)d.append(h("div","phs",null,s=>{s.append(h("button","pho"+(phC<0?" on":""),"Original",b=>{b.onclick=()=>{phC=-1;useBg()}}));BGC.forEach((col,k)=>s.append(h("button","phd"+(phC===k?" on":""),null,b=>{b.style.background=col;b.setAttribute("aria-label","Background colour "+(k+1));b.onclick=()=>{phC=k;useBg()}})))}));d.append(btn("Remove photo",()=>{myAv=Math.random()*12|0;phO="";phCut=null;phMsg="";showPv();mark()},"btn alt small"))}))};
+ const pk=h("div","avp small",null,g=>AV.forEach((_,i)=>g.append(h("button",i===myAv?"sel":"",null,b=>{b.type="button";b.setAttribute("aria-label","Avatar "+(i+1));b.append(av(i));b.onclick=()=>{myAv=i;phO="";phCut=null;phMsg="";showPv();mark()}}))));
+ const fi=h("input",0,null,f=>{f.type="file";f.accept="image/*";f.hidden=true;f.onchange=async()=>{const fl=f.files&&f.files[0];f.value="";if(!fl)return;phMsg="";phCut=null;phBusy=true;showPv();
+  try{const sq=await loadSq(fl,256);phO=photoUrl(sq);myAv=phO;mark();
+   try{phCut=await cutOut(sq);phC=Math.random()*BGC.length|0;useBg()}catch(e){phMsg="Couldn\u2019t remove the background on this device, using your photo as is.";phBusy=false;showPv()}}
+  catch(e){phMsg="Couldn\u2019t read that photo. Try another.";phBusy=false;showPv()}
+  phBusy=false;showPv()}});
  const phBtn=btn("\ud83d\udcf7 Use my photo (optional)",()=>fi.click(),"btn alt small");showPv();
  const go=async()=>{myName=n.value.trim()||"Guest";const code=c.value.toLowerCase().replace(/[^a-z]/g,"");if(code.length<4){c.focus();return}doJoin(code)};
  c.onkeydown=n.onkeydown=e=>{if(e.key==="Enter")go()};
