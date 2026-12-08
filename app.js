@@ -71,7 +71,7 @@ diwali:["1577083753695-e010191bacb5","1760630004439-18b3bbd826be","1763610642272
 holi:["1551757891-24a8dabd2708","1603228254119-e6a4d095dc59","1468234847176-28606331216a","1496024840928-4c417adf211d"],
 bw:["1717915604557-94283edbcc1b","1759103570737-8485420df3a5","1489599849927-2ee91cede3ba","1760170437237-a3654545ab4c","1514306191717-452ec28c7814","1545129139-1beb780cf337","1766054910150-8f9bed0765e6"]};
 let bkKey="",bkGame="",bkLast=(()=>{try{return JSON.parse(localStorage.getItem("fa_bk")||"{}")||{}}catch(e){return{}}})();
-function bkRefresh(){const key=S.g==="trivia"&&S.cat==="Bollywood"?"bw":(BKI[curTh]?curTh:"general");if(key===bkKey&&S.g===bkGame)return;bkKey=key;bkGame=S.g;
+function bkRefresh(){const key=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":(BKI[curTh]?curTh:"general");if(key===bkKey&&S.g===bkGame)return;bkKey=key;bkGame=S.g;
  const L=BKI[key];let i=Math.random()*L.length|0;if(L.length>1&&i===bkLast[key])i=(i+1+(Math.random()*(L.length-1)|0))%L.length;bkLast[key]=i;try{localStorage.setItem("fa_bk",JSON.stringify(bkLast))}catch(e){}
  const url='url("https://images.unsplash.com/photo-'+L[i]+'?auto=format&fit=crop&w=1920&q=70")',el=bkp.firstChild;
  if(!el.style.backgroundImage){el.style.backgroundImage=url;return}
@@ -122,6 +122,13 @@ function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0
   else if(id===S.dr&&d.k==="c")wipe(TVC,TS);
   else if(d.k==="gs"&&S.ph==="d"&&id!==S.dr)guess(id,String(d.t||"").slice(0,30))}}
 function trivia(i){S.g="trivia";S.q=i;S.ph="q";S.t0=Date.now();A={};S.na=0;S.qt=Q[i][0];S.op=Q[i][1];S.cr=-1;up()}
+function pickQ(k){S.pk=k;S.cat=k==="bw"?"Bollywood":"";S.nq=S.nq||20;S.g="qpick";up()}
+function startTrivia(){Q=sh(S.pk==="bw"?QB:TH[S.th].q).slice(0,S.nq);trivia(0)}
+const NQ=[5,10,15,20,25,30,40,50];
+function qpickView(){const bank=(S.pk==="bw"?QB:TH[S.th].q).length,o=NQ.filter(n=>n<=bank);if(!o.includes(S.nq))S.nq=o[o.length-1];
+ return h("div","qp",null,q=>q.append(h("div","qp-t hero","How many questions?"),h("div","mut","Pick the length of the game. About 45 seconds per question."),
+  h("div","opts kb qn-g",null,g=>o.forEach(n=>g.append(h("button","opt hx qn"+(n===S.nq?" sel":""),null,b=>{b.append(h("b","ol",n),h("span",0,"~"+Math.max(1,Math.round(n*.75))+" min"));b.onclick=()=>{S.nq=n;up()}})))),
+  h("div","row",null,r=>r.append(btn("▶  Start with "+S.nq+" questions",startTrivia,"btn big cta")))))}
 function finish(){S.fin=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:p.s})).sort((x,y)=>y.s-x.s);S.fgame=gmeta().n;S.g="final";applause();up()}
 const rankd=ps=>{let rk=0,pv=null;return ps.map((p,i)=>{if(p.s!==pv){rk=i+1;pv=p.s}return{...p,r:rk}})};
 function finalView(){const R=rankd(S.fin||[]),top=R.slice(0,3),order=[1,0,2].filter(i=>top[i]),dl=[.9,.5,.15];
@@ -150,13 +157,13 @@ function guess(id,t){const nz=s=>s.toLowerCase().replace(/[^a-z]/g,"");S.gl=[...
  if(nz(t)&&nz(t)===nz(S.w)){S.pl[id].s+=100;if(S.pl[S.dr])S.pl[S.dr].s+=50;S.ph="r";S.by=S.pl[id].n}up()}
 
 /* ---------- views ---------- */
-function render(){bkVid(false);theme(S.th);document.documentElement.dataset.bk=S.g==="trivia"&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tsel.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
+function render(){bkVid(false);theme(S.th);document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tsel.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
  app.replaceChildren(host?tv():phone())}
 const board=()=>h("div","board",null,b=>Object.values(S.pl).sort((a,b)=>b.s-a.s).forEach(p=>b.append(h("span","chip",null,c=>c.append(av(p.a),h("span",0,p.n),h("b",0,p.s))))));
-const gmeta=()=>S.g==="trivia"?(S.cat==="Bollywood"?{e:"🎬",n:"Bollywood Trivia",t:"🎬 Bollywood"}:{e:"🧠",n:"Family Trivia",t:T().e+" "+T().n}):S.g==="bingo"?{e:"🎱",n:"Bingo",t:T().e+" "+T().n}:{e:"🎨",n:"Draw & Guess",t:T().e+" "+T().n};
+const gmeta=()=>S.g==="trivia"||S.g==="qpick"?(S.cat==="Bollywood"?{e:"🎬",n:"Bollywood Trivia",t:"🎬 Bollywood"}:{e:"🧠",n:"Family Trivia",t:T().e+" "+T().n}):S.g==="bingo"?{e:"🎱",n:"Bingo",t:T().e+" "+T().n}:{e:"🎨",n:"Draw & Guess",t:T().e+" "+T().n};
 const gbar=()=>{const m=gmeta();return h("div","gbar",null,b=>{b.append(h("span","gname",m.e+" "+m.n),h("span","gth",m.t));if(S.g==="trivia")b.append(h("span","gq","Question "+(S.q+1)+" / "+Q.length),h("span","pips",null,p=>Q.forEach((_,i)=>p.append(h("i",i<S.q?"d":i===S.q?"c":"")))))})};
-function tv(){if(S.g==="final")return h("div","tv",null,w=>w.append(finalView()));const w=h("div","tv"+(S.g==="trivia"?" kbc"+(S.cat==="Bollywood"?" bw":""):""));if(S.g!=="lobby")w.append(gbar());
- if(S.g==="lobby"){w.append(lobby())}else if(S.g==="trivia"){const el=S.ph==="q"?Math.max(0,Date.now()-S.t0):0;
+function tv(){if(S.g==="final")return h("div","tv",null,w=>w.append(finalView()));const w=h("div","tv"+(S.g==="trivia"||S.g==="qpick"?" kbc"+(S.cat==="Bollywood"?" bw":""):""));if(S.g!=="lobby")w.append(gbar());
+ if(S.g==="lobby"){w.append(lobby())}else if(S.g==="qpick"){w.append(h("div","kbbg"),qpickView())}else if(S.g==="trivia"){const el=S.ph==="q"?Math.max(0,Date.now()-S.t0):0;
   w.append(h("div","kbbg"),h("div","kq hx",null,q=>q.append(h("span",0,S.qt))),
   h("div","opts kb",null,o=>S.op.forEach((t,i)=>o.append(h("div","opt hx"+(S.ph==="r"?(i===S.cr?" ok":" dim"):""),null,d=>d.append(h("b","ol","ABCD"[i]),h("span",0,t)))))),
   S.ph==="q"?h("div","tmr",null,t=>t.append(h("i",0,null,i=>i.style.animationDelay="-"+el+"ms"))):h("div","tmr off"),
@@ -175,8 +182,8 @@ function lbUpdate(on){if(!on){if(lbEl){lbEl.remove();lbEl=null}return}
  lbEl.replaceChildren(h("h3",0,"Scores"),h("ol",0,null,l=>ps.forEach((p,i)=>l.append(h("li",p.s===top?"lead":"",null,r=>r.append(h("span",0,i+1),av(p.a,34),h("em",0,p.n),h("b",0,p.s)))))))}
 const seen={};
 const GM=()=>[
- {id:"trivia",n:"Family Trivia",tg:T().n+" questions for every age. Faster answers score more.",d:"~15 min",p:"2+ players",c:"var(--go)",ic:'<path d="M10 12h44a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30l-12 10V44h-8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path d="M26 26a6 6 0 1 1 8 5.6c-1.4.7-2 1.6-2 3.4"/><path d="M32 39v.5"/>',go:()=>{Q=sh(TH[S.th].q).slice(0,20);S.cat="";trivia(0)}},
- {id:"bw",n:"Bollywood Trivia",tg:"Movies, stars, songs and gossip.",d:"~15 min",p:"2+ players",c:"#ff6fa8",ic:'<rect x="8" y="28" width="48" height="26" rx="4"/><path d="M8 28l5-14 38-8 4 10z"/><path d="M20 24l6-12M34 21l6-12M46 18l5-11"/>',go:()=>{Q=sh(QB).slice(0,20);S.cat="Bollywood";trivia(0)}},
+ {id:"trivia",n:"Family Trivia",tg:T().n+" questions for every age. Faster answers score more.",d:"~15 min",p:"2+ players",c:"var(--go)",ic:'<path d="M10 12h44a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30l-12 10V44h-8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path d="M26 26a6 6 0 1 1 8 5.6c-1.4.7-2 1.6-2 3.4"/><path d="M32 39v.5"/>',go:()=>pickQ("trivia")},
+ {id:"bw",n:"Bollywood Trivia",tg:"Movies, stars, songs and gossip.",d:"~15 min",p:"2+ players",c:"#ff6fa8",ic:'<rect x="8" y="28" width="48" height="26" rx="4"/><path d="M8 28l5-14 38-8 4 10z"/><path d="M20 24l6-12M34 21l6-12M46 18l5-11"/>',go:()=>pickQ("bw")},
  {id:"bingo",n:"Bingo",tg:"Big balls, bigger cheers. First line shouts BINGO.",d:"~20 min",p:"1+ players",c:"var(--gn)",ic:'<circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="11"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor" stroke="none">B</text>',go:bingo},
  {id:"draw",n:"Draw & Guess",tg:"Sketch the word on your phone, family guesses on the TV.",d:"~15 min",p:"2+ players",c:"#9b8cff",ic:'<path d="M12 52l4-14L44 10l10 10-28 28z"/><path d="M38 16l10 10M12 52l8-2"/>',go:drawRound}];
 function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel="trivia";const g0=gm.find(g=>g.id===S.sel);
@@ -264,7 +271,8 @@ function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true
   S.op.forEach((t,i)=>{const b=btn("ABCD"[i]+"   "+t,()=>{mine={q:S.q,c:i};R.emit("a",{k:"ans",id:myId,n:myName,q:S.q,c:i}).catch(()=>{});lastSig="";render()},"opt"+(mine.q===S.q&&mine.c===i?" sel":"")+(S.ph==="r"?(i===S.cr?" ok":" dim"):""));b.disabled=mine.q===S.q||S.ph==="r";w.append(b)});
   if(mine.q===S.q&&S.ph==="q")w.append(h("p","mut","Locked in \u2713 Waiting for the reveal\u2026"));
   if(S.ph==="r")w.append(h("p","win",mine.q!==S.q?"\u23f1 No answer this time":mine.c===S.cr?"\u2705 Correct!":"\u274c Not this time"))}
- else if(S.g==="final"){const R=rankd(S.fin||[]),mi=R.find(x=>x.id===myId);
+ else if(S.g==="qpick")w.append(h("h3",0,"The host is choosing how many questions…"),h("p","mut","Get ready!"))
+  else if(S.g==="final"){const R=rankd(S.fin||[]),mi=R.find(x=>x.id===myId);
   w.append(h("h2","hero","🏆 Game over!"),h("p","win",mi?"You finished #"+mi.r+" of "+R.length+" with "+mi.s+" pts":"Thanks for playing!"),h("div","frest",null,l=>R.slice(0,3).forEach(x=>l.append(h("div","fr",null,r=>r.append(h("span",0,x.r),av(x.a,30),h("em",0,x.n),h("b",0,x.s)))))),h("p","mut","Watch the TV for the final standings."))}
  else if(S.g==="bingo"){
   if(S.ph!=="play")w.append(h("h3",0,"The host is choosing the winning patterns"),h("p","mut","Get ready, your card is coming!"));
