@@ -120,7 +120,8 @@ h1{font-size:clamp(1.8rem,6vw,3rem)}h2{font-size:clamp(1.5rem,4vw,2.6rem)}
 @keyframes fall{to{transform:translateY(115vh) rotate(300deg)}}
 .gar{position:fixed;left:0;right:0;bottom:0;z-index:0;pointer-events:none;text-align:center;white-space:nowrap;overflow:hidden;font-size:clamp(28px,4vw,64px);line-height:1.1;letter-spacing:.6em;opacity:.22;padding-bottom:6px;filter:saturate(1.2);-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%)}
 @media(prefers-reduced-motion:reduce){.fl{display:none}.hero,.win,.num,.pc.new,.cta,.rdy,.empty .dots::after{animation:none}}
-.tsel{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:5;font:inherit;font-size:.95rem;font-weight:600;padding:9px 14px;border-radius:14px;border:1px solid var(--ln);background:var(--cd2);color:var(--fg);cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.tbox{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:5;display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.05rem;color:var(--fg);text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.tsel{font:inherit;font-size:1.15rem;font-weight:700;padding:13px 20px;min-width:210px;border-radius:16px;border:1px solid var(--ln);background:var(--cd2);color:var(--fg);cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .tsel option{background:#14172b;color:#fff}
 
 /* bingo patterns */
