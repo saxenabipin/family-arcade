@@ -187,11 +187,13 @@ function ytFade(to,done){clearInterval(ytIv);ytIv=setInterval(()=>{if(!ytp||!ytp
 function ytBox(){let b=document.getElementById("ytm");if(!b){b=document.createElement("div");b.id="ytm";b.innerHTML='<div id="ytm-p"></div>';document.body.append(b)}return b}
 function ytOn(id){ytWant=true;const b=ytBox();b.classList.add("on");
  if(ytp&&ytId===id&&ytp.playVideo){try{ytp.playVideo();ytFade(ytVol())}catch(e){}return}
- if(ytp&&ytp.loadVideoById&&ytId!==id){ytId=id;try{ytp.setVolume(0);ytp.loadVideoById({videoId:id});ytFade(ytVol())}catch(e){}return}
+ if(ytp&&ytp.loadPlaylist&&ytId!==id){ytId=id;try{ytp.setVolume(0);ytp.loadPlaylist([id]);ytp.setLoop(true);ytFade(ytVol())}catch(e){}return}
  if(ytLoad)return;ytLoad=1;ytId=id;
- const mk=()=>{ytp=new YT_.Player("ytm-p",{width:200,height:113,videoId:id,playerVars:{autoplay:1,loop:1,playlist:id,controls:0,rel:0,playsinline:1,modestbranding:1},events:{onReady:e=>{e.target.setVolume(0);if(ytWant){e.target.playVideo();ytFade(ytVol())}},onStateChange:e=>{if(e.data===0&&ytWant)e.target.playVideo()},onError:()=>{ytBox().classList.remove("on");ytBad=1;lmSync()}}})};
+ const mk=()=>{ytp=new YT_.Player("ytm-p",{width:200,height:113,videoId:id,playerVars:{autoplay:1,loop:1,playlist:id,controls:0,rel:0,playsinline:1,modestbranding:1},events:{onReady:e=>{e.target.setVolume(0);try{e.target.setLoop(true)}catch(x){}ytWatch();if(ytWant){e.target.playVideo();ytFade(ytVol())}},onStateChange:e=>{if(e.data===0&&ytWant){try{e.target.seekTo(0,true)}catch(x){}e.target.playVideo()}},onError:()=>{ytBox().classList.remove("on");ytBad=1;lmSync()}}})};
  if(window.YT&&window.YT.Player){YT_=window.YT;mk()}else{window.onYouTubeIframeAPIReady=()=>{YT_=window.YT;mk()};const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{ytBad=1;ytLoad=0;lmSync()};document.head.append(s)}}
 let YT_=null,ytBad=0;
+function ytWatch(){if(ytWd)return;ytWd=setInterval(()=>{if(!ytWant||!ytp||!ytp.getPlayerState)return;try{const s=ytp.getPlayerState();if(s===0){ytp.seekTo(0,true);ytp.playVideo()}else if(s===5||s===-1||s===2){ytp.playVideo()}}catch(e){}},4000)}
+let ytWd=0;
 function ytOff(){ytWant=false;const b=document.getElementById("ytm");if(!ytp||!ytp.pauseVideo){if(b)b.classList.remove("on");return}ytFade(0,()=>{if(!ytWant){try{ytp.pauseVideo()}catch(e){}if(b)b.classList.remove("on")}})}
 function mvApply(){const c=chime.c;if(LM.on&&c&&LM.bus){const g=LM.bus.master.gain;g.cancelScheduledValues(c.currentTime);g.setValueAtTime(lmVol(),c.currentTime)}if(ytWant&&ytp&&ytp.setVolume){clearInterval(ytIv);try{ytp.setVolume(ytVol())}catch(e){}}}
 function lmSync(){const want=host&&S.g==="lobby"&&music&&!muted,id=YTM[curTh];
