@@ -467,3 +467,7 @@ h1.hero small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;f
 button.cell{font:inherit;font-weight:700;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .08s,background .15s}
 button.cell:active:not(:disabled){transform:scale(.92)}button.cell:disabled{opacity:1;cursor:default}
 p.bad{color:#ff8a8f;font-weight:700}
+.pc{position:relative}
+.pc-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--ln);background:rgba(0,0,0,.45);color:#fff;font-size:.8rem;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s,background .15s}
+.pc:hover .pc-x,.pc-x:focus-visible{opacity:1}.pc-x:hover{background:#d33}
+@media (hover:none){.pc-x{opacity:.8}}

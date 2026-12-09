@@ -70,9 +70,10 @@ let myAv=Math.random()*12|0;
 if(SAVED){myAv=avv(SAVED.a);myName=SAVED.n||""}
 async function doJoin(code){
  if(!await conn(code))return fail();
- R.on("st",m=>{if(m.sameTab)return;const d=m.data;if(!d||d.v==null||!d.pl)return;if(!d.pl[myId])sendJ();if(d.v===S.v)return;S=d;render()});
+ R.on("st",m=>{if(m.sameTab)return;const d=m.data;if(!d||d.v==null||!d.pl)return;if((d.kk||[]).includes(myId)){removed();return}if(!d.pl[myId])sendJ();if(d.v===S.v)return;S=d;render()});
  sendJ();LS.set({code,id:myId,n:myName,a:myAv,t:Date.now()});
  const leave=()=>{LS.del();location.href=location.pathname};
+ const removed=()=>{LS.del();S={g:"lobby",v:99999,pl:{}};app.className="";app.replaceChildren(h("h2","hero","\ud83d\udc4b You\u2019ve been removed"),h("p","mut","The host removed you from this game."),btn("Back to the start",leave,"btn"))};
  app.replaceChildren(h("p","mut","Connecting… waiting for the TV."),btn("Cancel",leave,"btn alt small"));
  setTimeout(()=>{if(S.v<0)app.insertBefore(h("p","mut","Still looking. Check the code, and make sure the TV page is open on its lobby screen."),app.lastChild)},8000)}
 /* ---------- lobby ambience: a subtle themed canvas animation behind the game menu (host lobby only) ---------- */
@@ -239,7 +240,13 @@ async function startHost(){host=true;try{chime.c=chime.c||new(window.AudioContex
  if(!await conn(S.code))return fail();R.on("a",onA);setInterval(()=>R.emit("st",S).catch(()=>{}),2000);render()}
 const up=()=>{S.v++;R.emit("st",S).catch(()=>{});render()};
 const menu=()=>{S.g="lobby";up()};
-function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0,12);
+function removePlayer(id){const p=S.pl[id];if(!p||!confirm("Remove "+p.n+" from the game?"))return;
+ const wasDrawer=S.g==="draw"&&S.ph==="d"&&S.dr===id;delete S.pl[id];S.kk=(S.kk||[]).concat(id);
+ if(A[id]){delete A[id];S.na=Object.keys(A).length;S.an=Object.keys(A)}
+ if(S.g==="draw"&&S.dr===id&&!wasDrawer)S.dr="";
+ if(wasDrawer&&Object.keys(S.pl).length){drawRound();return}
+ up()}
+function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0,12);if((S.kk||[]).includes(id))return;
  if(!S.pl[id]){S.pl[id]={n:String(d.n||"?").slice(0,14),s:0,a:PH_OK(d.a)?d.a:((+d.a>=0&&+d.a<12)?+d.a|0:0)};chime();up()}
  if(d.k==="ans"&&S.g==="trivia"&&S.ph==="q"&&!A[id]&&d.q===S.q&&d.c>=0&&d.c<4){A[id]={c:d.c,t:Date.now()-S.t0};S.na=Object.keys(A).length;S.an=Object.keys(A);up()}
  else if(d.k==="bg"&&S.g==="bingo"&&S.ph==="play"&&!S.done)claim(id,d.card,d.mk);
@@ -336,7 +343,7 @@ function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel=gm[0].id
    h("div","join glass",null,j=>{j.append(h("div","qr",null,q=>q.innerHTML=qr),h("div","jt",null,t=>{t.append(h("div","lbl","Room code"),h("div","code",null,k=>[...S.code.toUpperCase()].forEach(ch=>k.append(h("span",0,ch)))),h("div","url",url.replace(/^https?:\/\//,"")))}))}),
    h("div","dock glass",null,d=>{d.append(h("h3",0,null,t=>t.append(h("span",0,"Players"),h("b",0,n))),h("div","pl",null,pl=>{
     if(!n)pl.append(h("div","empty",null,e=>e.append("Waiting for players",h("span","dots"))));
-    ids.forEach(id=>{const p=S.pl[id],nw=!seen[id];seen[id]=1;pl.append(h("div","pc"+(nw?" new":""),null,x=>x.append(av(p.a),h("div","nm",p.n),h("span","rdy","Ready \u2713"))))})}))}))});
+    ids.forEach(id=>{const p=S.pl[id],nw=!seen[id];seen[id]=1;pl.append(h("div","pc"+(nw?" new":""),null,x=>x.append(av(p.a),h("div","nm",p.n),h("span","rdy","Ready \u2713"),h("button","pc-x","\u2715",b=>{b.type="button";b.title="Remove "+p.n;b.setAttribute("aria-label","Remove "+p.n);b.onclick=()=>removePlayer(id)}))))})}))}))});
  const right=h("div","col",null,c=>{
   c.append(h("div","bento",null,b=>gm.forEach(g=>b.append(h("button","gt"+(g.id===S.sel?" sel":""),null,t=>{t.style.setProperty("--tc",g.c);t.onclick=()=>{S.sel=g.id;up()};
    t.append(h("span","ic",null,i=>i.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'+g.ic+"</svg>"),h("div","gn",g.n),h("div","tg",g.tg),h("div","bd",null,d=>d.append(h("i",0,g.p),h("i",0,g.d))),h("span","ck","\u2713"))})))),
