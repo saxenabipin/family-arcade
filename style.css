@@ -471,3 +471,5 @@ p.bad{color:#ff8a8f;font-weight:700}
 .pc-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--ln);background:rgba(0,0,0,.45);color:#fff;font-size:.8rem;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s,background .15s}
 .pc:hover .pc-x,.pc-x:focus-visible{opacity:1}.pc-x:hover{background:#d33}
 @media (hover:none){.pc-x{opacity:.8}}
+.dk-rs{margin-left:auto;font-size:.8rem;padding:6px 12px}.lb-rs{margin-top:10px;width:100%}
+.dock h3 span{margin-right:auto}.dock h3 b{margin-left:10px}.dock h3 .dk-rs{margin-left:12px;text-transform:none;letter-spacing:0}
