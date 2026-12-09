@@ -28,7 +28,7 @@ Object.keys(TH).forEach(k=>{const o=h("option",0,TH[k].e+" "+TH[k].n);o.value=k;
 const tbox=h("label","tbox");tbox.append(h("span",0,"Select Theme:"),tsel);tbox.style.display="none";tsel.onchange=()=>{S.th=tsel.value;up()};document.body.append(tbox);
 const COL=["#ffffff","#ff5a5f","#4ade80","#facc15","#60a5fa"],ERASE="#12233d";
 const L=[];for(let i=0;i<5;i++)L.push([0,1,2,3,4].map(c=>i*5+c),[0,1,2,3,4].map(r=>r*5+i));L.push([0,6,12,18,24],[4,8,12,16,20]);
-let WHY="",R,S={g:"lobby",v:-1,pl:{}},host=false,A={},mine={},myName="",lastSig,card=null,cardBg=-1,rdSeen=-1;
+let bmarks=new Set(),bnote="",WHY="",R,S={g:"lobby",v:-1,pl:{}},host=false,A={},mine={},myName="",lastSig,card=null,cardBg=-1,rdSeen=-1;
 const LS={get(){try{return JSON.parse(localStorage.getItem("fa_player")||"null")}catch(e){return null}},set(o){try{localStorage.setItem("fa_player",JSON.stringify(o))}catch(e){}},del(){try{localStorage.removeItem("fa_player")}catch(e){}}};
 const SAVED=(()=>{const v=LS.get();return v&&v.id&&v.code&&Date.now()-v.t<432e5?v:null})();
 const myId=SAVED?SAVED.id:Math.random().toString(36).slice(2,9);
@@ -242,7 +242,7 @@ const menu=()=>{S.g="lobby";up()};
 function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0,12);
  if(!S.pl[id]){S.pl[id]={n:String(d.n||"?").slice(0,14),s:0,a:PH_OK(d.a)?d.a:((+d.a>=0&&+d.a<12)?+d.a|0:0)};chime();up()}
  if(d.k==="ans"&&S.g==="trivia"&&S.ph==="q"&&!A[id]&&d.q===S.q&&d.c>=0&&d.c<4){A[id]={c:d.c,t:Date.now()-S.t0};S.na=Object.keys(A).length;S.an=Object.keys(A);up()}
- else if(d.k==="bg"&&S.g==="bingo"&&S.ph==="play"&&!S.done)claim(id,d.card);
+ else if(d.k==="bg"&&S.g==="bingo"&&S.ph==="play"&&!S.done)claim(id,d.card,d.mk);
  else if(S.g==="draw"){
   if(id===S.dr&&d.k==="d"&&S.ph==="d"&&Array.isArray(d.p)&&d.p.length<200&&d.p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])))paint(TVC,TS,d.p,d.n,COL.includes(d.c)||d.c===ERASE?d.c:"#fff");
   else if(id===S.dr&&d.k==="c")wipe(TVC,TS);
@@ -272,15 +272,15 @@ function bingo(){S.g="bingo";S.ph="pick";if(!S.pat||!S.pat.length)S.pat=["f1"];S
 function togglePat(id){S.pat=PT.map(x=>x.id).filter(x=>x===id?!S.pat.includes(x):S.pat.includes(x));up()}
 function startBingo(){if(!S.pat.length)return;S.ph="play";S.called=[];S.last=0;S.done=false;S.wn={};S.wi={};S.wc={};S.fh=[];S.msg="";up()}
 function drawNum(){const left=[];for(let i=1;i<=75;i++)if(!S.called.includes(i))left.push(i);if(!left.length||S.done)return;S.last=left[Math.random()*left.length|0];S.called.push(S.last);S.msg="";say(S.last);up()}
-function claim(id,c){const ok=Array.isArray(c)&&c.length===25&&new Set(c).size===25&&c.every((n,i)=>i===12?n===0:Number.isInteger(n)&&n>(i%5)*15&&n<=(i%5)*15+15);
- if(!ok||!S.pl[id])return;const cnt=S.called.length,cs=new Set(S.called),mk=i=>i===12||cs.has(c[i]),all=m=>m.every(mk),won=[],wonIds=[];
+function claim(id,c,m){const ms=new Set(Array.isArray(m)?m.filter(i=>Number.isInteger(i)&&i>=0&&i<25):[]);const ok=Array.isArray(c)&&c.length===25&&new Set(c).size===25&&c.every((n,i)=>i===12?n===0:Number.isInteger(n)&&n>(i%5)*15&&n<=(i%5)*15+15);
+ if(!ok||!S.pl[id])return;const cnt=S.called.length,cs=new Set(S.called),mk=i=>i===12||(ms.has(i)&&cs.has(c[i])),all=m=>m.every(mk),won=[],wonIds=[];
  const award=pid=>{const x=PT.find(q=>q.id===pid);wonIds.push(pid);(S.wi[pid]=S.wi[pid]||[]).push(id);S.wn[pid]=(S.wn[pid]||[]).concat(S.pl[id].n);S.wc[pid]=cnt;S.pl[id].s+=x.pts;won.push(x.n)};
  const open=pid=>S.pat.includes(pid)&&!(S.wi[pid]||[]).includes(id)&&(!(S.wi[pid]||[]).length||S.wc[pid]===cnt);
- if(open("e5")&&c.filter((n,i)=>i!==12&&cs.has(n)).length>=5)award("e5");
+ if(open("e5")&&c.filter((n,i)=>i!==12&&ms.has(i)&&cs.has(n)).length>=5)award("e5");
  PT.filter(x=>x.m&&x.id!=="e5").forEach(x=>{if(open(x.id)&&all(x.m))award(x.id)});
  if(all(c.map((_,i)=>i))){let g=S.fh.find(x=>x.ids.includes(id));if(!g){g=S.fh.find(x=>x.c===cnt);if(!g){g={c:cnt,ids:[]};S.fh.push(g)}g.ids.push(id)}const pid="f"+(S.fh.indexOf(g)+1);if(pid.length===2&&+pid[1]<=3&&open(pid))award(pid)}
  if(won.length){applause();winPop(S.pl[id],wonIds);S.msg="🎉 "+S.pl[id].n+" won "+won.join(" + ")+"!";if(S.pat.every(q=>(S.wi[q]||[]).length)){S.done=true;S.msg+=" All patterns won. Game over!"}}
- else{buzz();S.msg=S.pl[id].n+" shouted BINGO but has no new pattern!"}up()}
+ else{buzz();S.msg=S.pl[id].n+" shouted BINGO but has no new pattern (or hasn\u2019t marked every called number)!"}up()}
 const usedW={};
 function pickWord(){const k=curTh||"general";let u=usedW[k]=usedW[k]||[];let L=W.filter(x=>!u.includes(x));if(!L.length){u=usedW[k]=[];L=W}const w=L[Math.random()*L.length|0];u.push(w);return w}
 /* reference picture from Wikipedia (loaded live in the browser) */
@@ -422,10 +422,10 @@ function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true
   w.append(h("h2","hero","🏆 Game over!"),h("p","win",mi?"You finished #"+mi.r+" of "+R.length+" with "+mi.s+" pts":"Thanks for playing!"),h("div","frest",null,l=>R.slice(0,3).forEach(x=>l.append(h("div","fr",null,r=>r.append(h("span",0,x.r),av(x.a,30),h("em",0,x.n),h("b",0,x.s)))))),h("p","mut","Watch the TV for the final standings."))}
  else if(S.g==="bingo"){
   if(S.ph!=="play")w.append(h("h3",0,"The host is choosing the winning patterns"),h("p","mut","Get ready, your card is coming!"));
-  else{if(!card||cardBg!==S.bg){card=mk();cardBg=S.bg}
+  else{if(!card||cardBg!==S.bg){card=mk();cardBg=S.bg;bmarks=new Set()}
    w.append(h("div","mut",S.last?"Last called: "+"BINGO"[(S.last-1)/15|0]+" "+S.last:"Waiting for the first number"),
-   h("div","card5",null,g=>{[..."BINGO"].forEach(l=>g.append(h("b",0,l)));card.forEach((n,i)=>g.append(h("div","cell"+(i===12||S.called.includes(n)?" on":""),i===12?"★":n)))}),
-   S.done?h("div","win","🎉 Game over!"):btn("BINGO!",()=>R.emit("a",{k:"bg",id:myId,n:myName,card}).catch(()=>{}),"btn big"),pwall());
+   h("div","card5",null,g=>{[..."BINGO"].forEach(l=>g.append(h("b",0,l)));card.forEach((n,i)=>g.append(h("button","cell"+(i===12||bmarks.has(i)?" on":""),i===12?"★":n,c=>{c.type="button";c.disabled=i===12||S.done;c.setAttribute("aria-pressed",i===12||bmarks.has(i)?"true":"false");c.onclick=()=>{if(bmarks.has(i))bmarks.delete(i);else if(S.called.includes(n))bmarks.add(i);else{bnote="Number "+n+" hasn\u2019t been called yet";lastSig="";render();return}bnote="";lastSig="";render()}})))}),
+   bnote?h("p","bad",bnote):h("p","mut","Tap a number on your card when it is called."),S.done?h("div","win","🎉 Game over!"):btn("BINGO!",()=>R.emit("a",{k:"bg",id:myId,n:myName,card,mk:[...bmarks]}).catch(()=>{}),"btn big"),pwall());
    if(S.msg)w.append(h("p","mut",S.msg))}} else{if(S.dr===myId){if(rdSeen!==S.rd){wipe(PC,PS);rdSeen=S.rd;pend=[]}
    w.append(h("h3",0,S.ph==="d"?"Draw: "+S.w:"Round over: \u201c"+S.w+"\u201d"));
    if(S.ph==="d")w.append(drawTools());

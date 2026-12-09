@@ -464,3 +464,6 @@ h1.hero small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;f
 .ans-chip .av{--s:28px}.ans-chip i{font-style:normal;font-weight:800}
 .ans-chip.ok{opacity:1;border-color:#3ddc84;background:rgba(61,220,132,.16)}.ans-chip.ok i{color:#3ddc84}
 .adm-warn{color:#ffb347;font-weight:700}.adm-ok{color:#3ddc84;font-weight:700}
+button.cell{font:inherit;font-weight:700;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .08s,background .15s}
+button.cell:active:not(:disabled){transform:scale(.92)}button.cell:disabled{opacity:1;cursor:default}
+p.bad{color:#ff8a8f;font-weight:700}
