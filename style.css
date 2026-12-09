@@ -473,3 +473,4 @@ p.bad{color:#ff8a8f;font-weight:700}
 @media (hover:none){.pc-x{opacity:.8}}
 .dk-rs{margin-left:auto;font-size:.8rem;padding:6px 12px}.lb-rs{margin-top:10px;width:100%}
 .dock h3 span{margin-right:auto}.dock h3 b{margin-left:10px}.dock h3 .dk-rs{margin-left:12px;text-transform:none;letter-spacing:0}
+.pc .psc{font-weight:700;font-size:.85em;color:var(--mu)}.pc .psc.has{color:var(--go)}
