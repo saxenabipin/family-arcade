@@ -46,3 +46,5 @@ teach `scripts/check-themes.js` to check it, so future themes cannot skip it.
 `admin.js` is the content manager behind the Settings link on the first page. It is built from the theme list, so a new theme appears in it automatically as long as it has its `TH` entry, a `BKI` photo list, and (optionally) a `YTM` YouTube id. Admin edits are stored in the browser (`fa_admin`) and applied on top of the built-in content by `applyAdmin()` in `app.js`. If you add a new kind of per-theme content, add a tab for it in `admin.js` and apply it in `applyAdmin()`.
 
 The admin password has a one-time recovery key (`rk`, stored hashed like the password). It is shown once at first setup, resets a forgotten password without losing content, and is rotated after each use. Backup export never includes `pw` or `rk`; import and Reset keep the current ones.
+
+**Custom Trivia** is not a theme: it is one extra question bank (`qa.cu` in `fa_admin`, name in `cn`) written by the admin. It joins the game menu only once it has 20 or more questions (`CUMIN` in `app.js`) and can be turned on or off in Settings > Games like any other game. Theme checks do not apply to it.

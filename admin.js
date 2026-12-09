@@ -8,7 +8,7 @@ const E=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=n
 const add=(p,...k)=>{k.flat().forEach(n=>n&&p.append(n));return p};
 const ST={tab:"g",bank:"general",pic:"general",wth:"general"};
 const THK=()=>Object.keys(TH).map(k=>[k,TH[k].n]);
-const BANKS=()=>THK().concat([["bw","Bollywood"]]);
+const BANKS=()=>THK().concat([["bw","Bollywood"],["cu","\u2728 "+CUN+" (yours)"]]);
 const A=()=>ADM.get();
 const arr=(o,f,k)=>{o[f]=o[f]||{};o[f][k]=o[f][k]||[];return o[f][k]};
 const bu=e=>/^(https?:|data:)/.test(e)?e:"https://images.unsplash.com/photo-"+e+"?auto=format&fit=crop&w=420&q=60";
@@ -90,6 +90,7 @@ function tabG(c){const hd=hiddenGames(),on=GAMES.filter(g=>!hd.includes(g[2]));
   E("div","adm-list",null,l=>GAMES.forEach(([e,t,id])=>{const vis=!hd.includes(id);l.append(E("div","adm-row",null,r=>add(r,E("div","adm-q",null,d=>add(d,E("b",0,e+" "+t),E("small","mut",vis?"Shown on the menu":"Hidden"))),
    E("button","swt"+(vis?" on":""),null,x=>{x.type="button";x.setAttribute("role","switch");x.setAttribute("aria-checked",vis?"true":"false");x.setAttribute("aria-label",t);x.append(E("i"));
     x.onclick=()=>{const oo=A(),cur=hiddenGames();if(vis){if(on.length<=1)return note("At least one game must stay on.",1);oo.gh=[...cur,id]}else oo.gh=cur.filter(z=>z!==id);if(put(oo)){note("");show()}}}))))})),
+  CU.length<CUMIN?E("p","mut","\u2728 Custom Trivia isn\u2019t on the menu yet: "+CU.length+" of "+CUMIN+" questions written (Questions tab > pick \u201cyours\u201d)."):null,
   E("p","mut",on.length+" of "+GAMES.length+" games shown.")))}
 
 /* ---------- questions ---------- */
@@ -108,7 +109,10 @@ function tabQ(c){const bank=ST.bank,o=A(),base=BASE.q[bank],del=(o.qd&&o.qd[bank
    b("Delete",()=>{const oo=A();if(cus)arr(oo,"qa",bank).splice(i,1);else arr(oo,"qd",bank).push(it[0]);if(put(oo))show()},"btn alt small danger"))))});
  const draw=()=>{list.replaceChildren();let n=0;const m=s=>!q||s[0].toLowerCase().includes(q)||s[1].some(x=>x.toLowerCase().includes(q));
   base.forEach(it=>{if(del.includes(it[0]))return;if(m(it)){n++;list.append(row(it,false,0))}});cus.forEach((it,i)=>{if(m(it)){n++;list.append(row(it,true,i))}});count.textContent=n+" question"+(n===1?"":"s")+" shown • "+(base.length-base.filter(x=>del.includes(x[0])).length+cus.length)+" in this bank"};
- add(c,sec("Trivia questions",E("div","adm-bar",null,x=>add(x,sel(BANKS(),bank,v=>{ST.bank=v;show()}),E("input","in",null,i=>{i.type="search";i.placeholder="Search questions";i.oninput=()=>{q=i.value.toLowerCase();draw()}}),del.length?b("Restore "+del.length+" deleted",()=>{const oo=A();oo.qd[bank]=[];if(put(oo))show()}):null)),count,list),sec(null,fb,E("div","adm-bar",null,x=>add(x,saveBtn,b("Clear form",()=>{edit=null;F.q.value="";F.o.forEach(i=>i.value="");saveBtn.textContent="Add question"})))));draw()}
+ const cuHead=bank==="cu"?sec("Custom Trivia (your own game)",E("p","mut","Write at least "+CUMIN+" questions of your own. Once you have "+CUMIN+", the game appears on the host\u2019s menu and you can turn it on or off in the Games tab."),
+  E("p",CU.length>=CUMIN?"adm-ok":"adm-warn",CU.length>=CUMIN?"\u2713 "+CU.length+" questions. The game is ready.":CU.length+" of "+CUMIN+" questions. Add "+(CUMIN-CU.length)+" more to unlock the game."),
+  E("div","adm-bar",null,x=>{const ni=inp("Game name",A().cn||"");ni.maxLength=24;add(x,ni,b("Save name",()=>{const nn=ni.value.trim();if(!nn)return note("Give the game a name.",1);const oo=A();oo.cn=nn.slice(0,24);if(put(oo)){note("Name saved.");show()}}))})):null;
+ add(c,cuHead,sec("Trivia questions",E("div","adm-bar",null,x=>add(x,sel(BANKS(),bank,v=>{ST.bank=v;show()}),E("input","in",null,i=>{i.type="search";i.placeholder="Search questions";i.oninput=()=>{q=i.value.toLowerCase();draw()}}),del.length?b("Restore "+del.length+" deleted",()=>{const oo=A();oo.qd[bank]=[];if(put(oo))show()}):null)),count,list),sec(null,fb,E("div","adm-bar",null,x=>add(x,saveBtn,b("Clear form",()=>{edit=null;F.q.value="";F.o.forEach(i=>i.value="");saveBtn.textContent="Add question"})))));draw()}
 
 /* ---------- draw words ---------- */
 function tabW(c){const k=ST.wth,o=A(),base=BASE.w[k],del=(o.wd&&o.wd[k])||[],cus=(o.wa&&o.wa[k])||[];
