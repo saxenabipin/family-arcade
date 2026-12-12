@@ -339,7 +339,7 @@ function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel=gm[0].id
  const url=location.origin+location.pathname+"?join="+S.code.toUpperCase();
  let qr="";try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){console.error(e)}
  const ids=Object.keys(S.pl);
- const brand=h("div","brand",null,b=>b.append(logo("l-brand"),h("div","em",T().e),h("h1","hero",null,x=>{x.append(T().t,h("small",0,"Scan to join. Everyone plays on their phone."))})));
+ const brand=h("div","brand",null,b=>b.append(logo("l-brand"),h("h1","hero",null,x=>{x.append(T().t,h("small",0,"Scan to join. Everyone plays on their phone."))})));
  const left=h("div","col",null,c=>{
   c.append(
    h("div","join glass",null,j=>{j.append(h("div","qr",null,q=>q.innerHTML=qr),h("div","jt",null,t=>{t.append(h("div","lbl","Room code"),h("div","code",null,k=>[...S.code.toUpperCase()].forEach(ch=>k.append(h("span",0,ch)))),h("div","url",url.replace(/^https?:\/\//,"")))}))}),
