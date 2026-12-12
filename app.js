@@ -1,4 +1,5 @@
 const app=document.getElementById("app");
+const logo=c=>h("img","logo "+(c||""),null,i=>{i.src="logo.webp";i.alt="Family Arcade";i.draggable=false});
 const h=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(f)f(e);return e};
 const btn=(x,f,c="btn")=>h("button",c,x,e=>e.onclick=f);
 const sh=b=>b.map(q=>{const o=q[1].map((t,i)=>[t,i===q[2]]).sort(()=>Math.random()-.5);return[q[0],o.map(x=>x[0]),o.findIndex(x=>x[1])]}).sort(()=>Math.random()-.5);
@@ -230,7 +231,7 @@ function landing(){
  const steps=h("div","steps",null,x=>[["1","Host on the TV"],["2","Scan or enter the code"],["3","Play together"]].forEach(([k,t],i)=>{if(i)x.append(h("span","arr","→"));x.append(h("div","st",null,d=>d.append(h("b",0,k),h("span",0,t))))}));
  const dock=h("div","gdock",null,x=>{x.append(h("div","mut lbl","Included party games"));x.append(h("div","gl",null,l=>GAMES.filter(g=>!hiddenGames().includes(g[2])).forEach(([e,t])=>l.append(h("span","gchip",e+" "+t)))))});
  app.className="land";
- app.replaceChildren(h("button","setlnk","\u2699 Settings",b=>{b.type="button";b.setAttribute("aria-label","Admin settings");b.onclick=openAdmin}),h("h1","hero","🎉 Family Celebration Arcade"),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
+ app.replaceChildren(h("button","setlnk","\u2699 Settings",b=>{b.type="button";b.setAttribute("aria-label","Admin settings");b.onclick=openAdmin}),h("div","brandrow",null,r=>r.append(logo("l-land"),h("h1","hero","🎉 Family Celebration Arcade"))),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
   h("div","lcs",null,x=>mob?x.append(joinCard,hostCard):x.append(hostCard,joinCard)),steps,dock);
  if(PRE.length===4)n.focus()}
 const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
@@ -269,7 +270,7 @@ function qpickView(){const bank=qbank().length,o=NQ.filter(n=>n<=bank);if(!o.inc
 function finish(){S.fin=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:p.s})).sort((x,y)=>y.s-x.s);S.fgame=gmeta().n;S.g="final";applause();up()}
 const rankd=ps=>{let rk=0,pv=null;return ps.map((p,i)=>{if(p.s!==pv){rk=i+1;pv=p.s}return{...p,r:rk}})};
 function finalView(){const R=rankd(S.fin||[]),top=R.slice(0,3),order=[1,0,2].filter(i=>top[i]),dl=[.9,.5,.15];
- return h("div","final",null,f=>f.append(h("div","fin-t hero","🏆 Final Standings"),h("div","mut",S.fgame||""),
+ return h("div","final",null,f=>f.append(logo("l-fin"),h("div","fin-t hero","🏆 Final Standings"),h("div","mut",S.fgame||""),
   h("div","podium",null,p=>order.forEach(i=>{const x=top[i];p.append(h("div","pod pos"+(i+1),null,d=>{d.style.animationDelay=dl[i]+"s";d.append(h("div","crown",i===0?"👑":""),av(x.a,i===0?120:96),h("div","pn",x.n),h("div","ps",x.s+" pts"),h("div","step",x.r))}))})),
   R.length>3?h("div","frest",null,l=>R.slice(3).forEach(x=>l.append(h("div","fr",null,r=>r.append(h("span",0,x.r),av(x.a,30),h("em",0,x.n),h("b",0,x.s)))))):"",
   btn("⌂  Back to main page",menu,"btn big cta")))}
@@ -306,7 +307,7 @@ function render(){bkVid(false);theme(S.th);lmSync();fxSync();document.documentEl
  app.replaceChildren(host?tv():phone())}
 const board=()=>h("div","board",null,b=>Object.values(S.pl).sort((a,b)=>b.s-a.s).forEach(p=>b.append(h("span","chip",null,c=>c.append(av(p.a),h("span",0,p.n),h("b",0,p.s))))));
 const gmeta=()=>S.g==="trivia"||S.g==="qpick"?(S.pk==="cu"?{e:"✨",n:S.cn||"Custom Trivia",t:"✨ Our questions"}:S.cat==="Bollywood"?{e:"🎬",n:"Bollywood Trivia",t:"🎬 Bollywood"}:{e:"🧠",n:"Family Trivia",t:T().e+" "+T().n}):S.g==="bingo"?{e:"🎱",n:"Bingo",t:T().e+" "+T().n}:{e:"🎨",n:"Draw & Guess",t:T().e+" "+T().n};
-const gbar=()=>{const m=gmeta();return h("div","gbar",null,b=>{b.append(h("span","gname",m.e+" "+m.n),h("span","gth",m.t));if(S.g==="trivia")b.append(h("span","gq","Question "+(S.q+1)+" / "+Q.length),h("span","pips",null,p=>Q.forEach((_,i)=>p.append(h("i",i<S.q?"d":i===S.q?"c":"")))))})};
+const gbar=()=>{const m=gmeta();return h("div","gbar",null,b=>{b.append(logo("l-bar"),h("span","gname",m.e+" "+m.n),h("span","gth",m.t));if(S.g==="trivia")b.append(h("span","gq","Question "+(S.q+1)+" / "+Q.length),h("span","pips",null,p=>Q.forEach((_,i)=>p.append(h("i",i<S.q?"d":i===S.q?"c":"")))))})};
 function ansStrip(){const an=S.an||[];return h("div","ans-strip",null,d=>Object.keys(S.pl).forEach(id=>{const p=S.pl[id],ok=an.includes(id);d.append(h("span","ans-chip"+(ok?" ok":""),null,c=>c.append(av(p.a,28),h("b",0,p.n),h("i",0,ok?"\u2713":"\u2026"))))}))}
 function tv(){if(S.g==="final")return h("div","tv",null,w=>w.append(finalView()));const w=h("div","tv"+(S.g==="trivia"||S.g==="qpick"?" kbc"+(S.cat==="Bollywood"?" bw":""):""));if(S.g!=="lobby")w.append(gbar());
  if(S.g==="lobby"){w.append(lobby())}else if(S.g==="qpick"){w.append(h("div","kbbg"),qpickView())}else if(S.g==="trivia"){const el=S.ph==="q"?Math.max(0,Date.now()-S.t0):0;
@@ -338,7 +339,7 @@ function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel=gm[0].id
  const url=location.origin+location.pathname+"?join="+S.code.toUpperCase();
  let qr="";try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){console.error(e)}
  const ids=Object.keys(S.pl);
- const brand=h("div","brand",null,b=>b.append(h("div","em",T().e),h("h1","hero",null,x=>{x.append(T().t,h("small",0,"Scan to join. Everyone plays on their phone."))})));
+ const brand=h("div","brand",null,b=>b.append(logo("l-brand"),h("div","em",T().e),h("h1","hero",null,x=>{x.append(T().t,h("small",0,"Scan to join. Everyone plays on their phone."))})));
  const left=h("div","col",null,c=>{
   c.append(
    h("div","join glass",null,j=>{j.append(h("div","qr",null,q=>q.innerHTML=qr),h("div","jt",null,t=>{t.append(h("div","lbl","Room code"),h("div","code",null,k=>[...S.code.toUpperCase()].forEach(ch=>k.append(h("span",0,ch)))),h("div","url",url.replace(/^https?:\/\//,"")))}))}),
@@ -418,6 +419,7 @@ const GI=h("input","in");GI.placeholder="Type your guess";GI.maxLength=30;
 const sendG=()=>{const t=GI.value.trim();if(t){R.emit("a",{k:"gs",id:myId,n:myName,t}).catch(()=>{});GI.value=""}};
 GI.onkeydown=e=>{if(e.key==="Enter")sendG()};
 function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true;try{navigator.vibrate&&navigator.vibrate([70,40,70])}catch(e){}}
+ w.append(logo("l-ph"));
  w.append(h("div","pmini",null,e=>e.append(av(myAv),h("span",0,myName),h("b",0,(me?me.s:0)+" pts"))));
  if(S.g!=="lobby"&&S.g!=="final"){const m=gmeta();w.append(h("div","gtag",m.e+" "+m.n+" · "+m.t))}
  if(S.g==="lobby")w.append(h("div","me",null,e=>e.append(av(myAv))),h("h2","hero",T().e+" You\u2019re in!"),h("p","mut","Watch the TV. The host will pick a game."));

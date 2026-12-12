@@ -474,3 +474,11 @@ p.bad{color:#ff8a8f;font-weight:700}
 .dk-rs{margin-left:auto;font-size:.8rem;padding:6px 12px}.lb-rs{margin-top:10px;width:100%}
 .dock h3 span{margin-right:auto}.dock h3 b{margin-left:10px}.dock h3 .dk-rs{margin-left:12px;text-transform:none;letter-spacing:0}
 .pc .psc{font-weight:700;font-size:.85em;color:var(--mu)}.pc .psc.has{color:var(--go)}
+/* app logo */
+img.logo{display:block;object-fit:contain;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
+img.l-land{height:clamp(64px,8vw,120px);width:auto;flex:none}
+.brandrow{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.6vw,28px);flex-wrap:wrap}.brandrow h1{margin:0}
+img.l-brand{height:clamp(64px,7.2vw,128px);width:auto;flex:none}
+img.l-bar{height:clamp(34px,3.4vw,58px);width:auto}
+img.l-fin{height:clamp(72px,9vh,110px);width:auto;margin:0 auto 4px}
+img.l-ph{height:44px;width:auto;margin:0 auto 6px}
