@@ -26,6 +26,9 @@ teach `scripts/check-themes.js` to check it, so future themes cannot skip it.
 | `style.css` + `index.html` | A `--tf` artistic title font in `:root[data-th="name"]{...}` (and add the font to the Google Fonts link in `index.html`); page colours (`--bg --bg2 --rd --gn --go --mu --hg --glow`), trivia colours (`--kr --k1 --k2 --ko --ks --kb`) and the fallback backdrop `--bk` | all variables |
 | `README.md` | Mention the theme | |
 
+## Family Face-Off boards (per theme)
+Every theme needs its own list in `faceoff.js` (`FF.<themeKey>`): at least 10 boards, each `B("Question","Answer/alias:points|...")` with 4 to 8 answers, points in descending order, totalling 85 to 100. They are survey-style estimates, not real polling. `node scripts/check-themes.js` enforces this.
+
 ## Things every theme gets automatically (do not break them)
 
 * Random photo backdrop on every load and every new game, never twice in a row.

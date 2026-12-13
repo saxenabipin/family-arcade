@@ -490,3 +490,34 @@ img.l-ph{height:44px;width:auto;margin:0 auto 6px}
 canvas.cwheel{width:min(150px,42vw);height:min(150px,42vw);border-radius:50%;touch-action:none;cursor:crosshair;box-shadow:0 4px 18px rgba(0,0,0,.4)}
 .crow{display:flex;align-items:center;gap:8px;width:100%}.crow .cval{flex:1;min-width:90px;accent-color:var(--go)}.clab{font-size:.7rem;color:var(--mu);font-weight:700}
 .cprev{width:30px;height:30px;border-radius:50%;border:3px solid #fff;flex:none}
+/* Family Face-Off */
+.ffsetup{max-width:1100px;margin:0 auto;text-align:center}.ffsetup .mut{max-width:760px;margin:6px auto}
+.ffgroups{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:14px 0}
+.ffg{flex:1 1 230px;max-width:340px;padding:14px;border-radius:18px;background:var(--cd);border:2px solid var(--fc,#888);text-align:left}
+.ffg.none{border-style:dashed;--fc:#9aa3b2}.ffg b{display:block;margin-bottom:8px}
+.ffname{font-weight:800;text-align:center;margin-bottom:10px;border-color:var(--fc)!important}
+.ffmem{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}
+.ffchip{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:99px;border:2px solid var(--fc,#888);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.ffchip .av{--s:28px}.ffchip:hover{background:rgba(255,255,255,.14)}
+.ffplay{max-width:1100px;margin:0 auto;text-align:center}
+.ffq{font-size:clamp(1.3rem,2.6vw,2.4rem);font-weight:800;margin:6px 0 12px;padding:14px 20px;border-radius:16px;background:linear-gradient(180deg,#1b3d8f,#0e214f);border:2px solid #fff3;color:#fff}
+.ffscore{display:flex;gap:12px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin-bottom:10px}
+.ffs-i{display:flex;gap:14px;align-items:center;justify-content:space-between;min-width:190px;padding:8px 18px;border-radius:14px;border:2px solid var(--fc);background:var(--cd);opacity:.7}
+.ffs-i.act{opacity:1;box-shadow:0 0 0 3px var(--fc),0 0 26px var(--fc)}.ffs-i.win{opacity:1;background:var(--fc);color:#111}
+.ffs-i span{font-size:1.6rem;font-weight:900}.ffbank{align-self:center;font-weight:800;padding:8px 16px;border-radius:99px;background:#facc15;color:#2b1d00}
+.ffx{display:flex;gap:10px;justify-content:center;margin:6px 0}.ffx i{font-style:normal;font-weight:900;width:46px;height:46px;border-radius:10px;display:grid;place-items:center;border:2px solid #fff3;color:transparent}
+.ffx i.on{color:#fff;background:#d33;border-color:#f88}
+.ffboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.ffrow{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:54px;border-radius:12px;background:linear-gradient(180deg,#1d46a8,#0d2563);border:2px solid #fff4;color:#fff;font-size:clamp(1rem,1.7vw,1.6rem);font-weight:800;text-align:left}
+.ffrow b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0d2563;flex:none}
+.ffrow .ft{flex:1;text-transform:uppercase}.ffrow .ft.hid{height:.7em;border-radius:6px;background:rgba(255,255,255,.15)}
+.ffrow em{font-style:normal;background:#facc15;color:#2b1d00;border-radius:8px;padding:2px 12px;min-width:44px;text-align:center}.ffrow em.hid{background:transparent;color:transparent}
+.ffrow.hit{background:linear-gradient(180deg,#2e9e5b,#136c38);animation:ffpop .45s}
+.ffrow.miss{opacity:.55}@keyframes ffpop{0%{transform:scale(.9) rotateX(70deg)}100%{transform:none}}
+.ffmsg{min-height:84px}.ffturn{display:inline-flex;gap:12px;align-items:center;font-size:clamp(1.1rem,1.8vw,1.7rem);font-weight:800;padding:8px 20px;border-radius:99px;background:var(--cd);border:2px solid var(--go)}
+.ffturn.steal{border-color:#ff7a45;background:rgba(255,122,69,.18)}.ffnote{margin-top:8px;font-size:1.15rem;font-weight:700}
+.ffin{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:8px 0}.ffin-i{padding:6px 16px;border-radius:99px;border:2px solid var(--fc);font-weight:800}.ffin-i.win{background:var(--fc);color:#111}
+.ffph{font-size:.9rem;opacity:.8}
+@media (max-width:760px){.ffboard{grid-template-columns:1fr}}
+.ffbtns{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}.ffsetup .ffg{padding:10px}.ffsetup .ffbtns .mut{flex-basis:100%;margin:0}
+.ffsetup .ffbtns .mut{margin:0 auto 4px;max-width:none;flex-basis:100%;text-align:center}

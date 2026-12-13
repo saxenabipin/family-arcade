@@ -9,6 +9,8 @@ const rd=f=>fs.readFileSync(path.join(root,f),"utf8");
 const app=rd("app.js"),css=rd("style.css"),qsrc=rd("questions.js"),html=rd("index.html");
 const MIN={questions:100,words:50,images:4};
 const ctx=vm.createContext({});vm.runInContext(qsrc,ctx);
+const ffsrc=rd("faceoff.js"),fctx=vm.createContext({});vm.runInContext(ffsrc+"\n;this.FF=FF;",fctx);const FFB=fctx.FF||{};
+MIN.boards=10;
 const grab=(start,end)=>{const i=app.indexOf(start);if(i<0)throw new Error("Cannot find "+start);const j=app.indexOf(end,i);return app.slice(i,j)};
 const evalIn=(expr)=>vm.runInContext(expr,ctx);
 const TH=evalIn("("+grab("const TH=","\nlet Q=").replace(/^const TH=/,"").replace(/;\s*$/,"")+")");
@@ -33,6 +35,9 @@ for(const k of Object.keys(TH)){
   const im=BKI[k];if(!im||im.length<MIN.images)fail(k,"BKI needs "+MIN.images+"+ background photos (has "+(im?im.length:0)+")");else if(new Set(im).size!==im.length)fail(k,"duplicate photo ids");else ok(k,im.length+" background photos");
   // music
   if(YTM[k]){if(/^[A-Za-z0-9_-]{11}$/.test(YTM[k]))ok(k,"lounge music: YouTube "+YTM[k]);else fail(k,"YTM id is not a valid 11-char YouTube id")}else{const m=LMT[k];if(!m)fail(k,"lounge music missing: add a YTM YouTube id or an LMT config");else{const need=["bpm","root","sc","ch","lead","p"];const miss=need.filter(f=>m[f]==null);if(miss.length)fail(k,"LMT missing "+miss.join(","));else ok(k,"lounge music ("+m.lead+", "+m.bpm+" bpm)")}}
+  // Family Face-Off boards
+  const fb=FFB[k]||[];let fbad=0;fb.forEach(b=>{const a=b.a||[];const sum=a.reduce((n,x)=>n+x.p,0);const desc=a.every((x,i)=>!i||a[i-1].p>=x.p);if(!b.q||a.length<4||a.length>8||!desc||sum<85||sum>100||a.some(x=>!x.t||!(x.p>0)))fbad++});
+  if(fb.length<MIN.boards)fail(k,"only "+fb.length+" Family Face-Off boards (need "+MIN.boards+" in faceoff.js FF)");else if(fbad)fail(k,fbad+" malformed Face-Off boards (4-8 answers, descending points, total 85-100)");else ok(k,fb.length+" Face-Off boards");
   // lobby ambience animation
   if(FXD[k]&&typeof FXD[k].init==="function"&&typeof FXD[k].draw==="function")ok(k,"lobby ambience animation");else fail(k,"FXD lobby animation missing (add init and draw in app.js FXD)");
   // css variables (general lives on :root)
@@ -48,6 +53,7 @@ for(const a of ks)for(const b of ks)if(a<b){if(TH[a].q===TH[b].q)fail(a,"shares 
 // shared wiring
 if(!/Object\.keys\(TH\)\.forEach/.test(app))fail("(app)","theme dropdown must be built from Object.keys(TH)");
 if(!/<script src="questions\.js/.test(html))fail("(app)","questions.js not loaded by index.html");
+if(!/<script src="faceoff\.js/.test(html))fail("(app)","faceoff.js not loaded by index.html");
 console.log("Themes checked: "+Object.keys(TH).join(", "));console.log(rows.join("\n"));
 console.log(bad?"\nFAILED: "+bad+" problem(s). Fix them before pushing (see THEMES.md).":"\nAll themes complete.");
 process.exit(bad?1:0);
