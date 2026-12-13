@@ -67,3 +67,231 @@ B("Name a character in the story of Holi","Holika:30|Prahlad/Prahlada:28|Hiranya
 B("Name something that gets ruined at Holi","Clothes:36|Phone:24|Hair:14|Shoes:12|Camera:8|Glasses:4")
 ]
 };
+
+/* ---------- Meaning matching (free, offline) ----------
+   A guess matches an answer when it MEANS the same: synonym groups, plural/-ing stems,
+   filler words ignored, extra per-answer phrases in PAL. Used by ffMatch() in app.js. */
+const FSTOP=new Set("the a an of and in on to with my your our some any their his her its it is are was were be been am i you we they he she me us them do did does done doing for at as by from this that these those just really very so too also about around up out have has had having get gets got getting take takes took taking put puts putting make makes made making go goes going went want wants wanted like would could should can will maybe probably usually always people someone something thing things one lots lot kind sort type".split(" "));
+const fStem=w=>{w=w.toLowerCase().replace(/[^a-z0-9]/g,"");if(w.length>4){if(/ies$/.test(w))return w.slice(0,-3)+"y";if(/(sses|ches|shes|xes)$/.test(w))return w.slice(0,-2);if(/ing$/.test(w)&&w.length>5)return w.slice(0,-3);if(/ed$/.test(w)&&w.length>5)return w.slice(0,-2);}if(w.length>3&&/s$/.test(w)&&!/(ss|us|is)$/.test(w))return w.slice(0,-1);return w};
+const fTok=s=>s.toLowerCase().replace(/&/g," and ").replace(/['’]/g,"").split(/[^a-z0-9]+/).filter(Boolean);
+const FSYN=`phone,mobile,cell,cellphone,smartphone,iphone,android
+charger,charging,cable,adapter,adaptor
+tv,television,telly,tele
+kid,child,children,toddler,baby
+medicine,medication,meds,pill,tablet,drug
+bathroom,toilet,restroom,washroom,loo,potty,pee,wc
+scared,afraid,frightened,fear,terrified,spooked,monster,nightmare
+tired,sleepy,exhausted,drowsy
+thirsty,hungry,thirst,hunger,snack,drink
+story,book,tale,bedtime story
+game,gaming,videogame,console,minecraft,roblox
+video,youtube,reel,tiktok,netflix,movie
+social,instagram,insta,facebook,fb,twitter,snapchat,socialmedia,media
+text,message,msg,sms,whatsapp,dm,call
+email,mail,inbox,gmail
+selfie,photo,picture,pic,photograph
+remote,controller,clicker
+key,keychain
+glass,spectacle,spec,eyeglass,eyewear
+wallet,purse,billfold
+underwear,underpants,undies,knickers,boxer,brief
+egg,omelette,omelet,scrambled,boiled
+cereal,cornflake,muesli,granola
+toast,bread,sandwich,butter
+pancake,hotcake,crepe,waffle
+oatmeal,oat,porridge,oats
+fruit,banana,apple,mango
+eat,eaten,ate,food,meal,hungry
+sweater,jacket,coat,jumper,cardigan,sweatshirt,hoodie,warm,cold
+married,marry,marriage,wedding,wed,spouse,husband,wife,bride,groom
+doctor,dr,physician,doc,surgeon
+youtuber,influencer,vlogger,streamer,tiktoker,blogger,creator
+teacher,professor,tutor,educator,instructor
+astronaut,spaceman,cosmonaut,space
+police,cop,policeman,policewoman,constable,officer
+pilot,aviator,airline
+complain,moan,whine,grumble,gripe,sigh,groan,impatient
+talk,chat,speak,converse,gossip,conversation
+tap,foot,feet,fidget
+daydream,dream,zone,think,wonder
+traffic,jam,congestion,roadwork,construction
+forgot,forget,forgotten,left,missing,missed
+pack,ready,prepare,preparing,late,delay
+fight,argue,quarrel,squabble,bicker,argument,brawl
+lost,wrong,navigation,gps,map,direction
+music,speaker,song,stereo,radio,loud
+dog,bark,puppy,pet,pup
+vacuum,hoover,cleaner
+neighbor,neighbour
+bottle,flask,hydration,water bottle
+ornament,bauble,decoration,ball
+light,led,fairy,lamp
+tinsel,garland
+candy,sweet,lollipop,treat,sugar,candy cane
+star,topper
+angel,fairy
+present,gift,prezzie,unwrap
+church,mass,midnight mass,service,pray,prayer,carol
+dinner,feast,supper
+movie,film,cinema
+bicycle,bike,cycle
+guitar,instrument,ukulele
+stuffed,teddy,plush,bear
+chocolate,choc,cocoa
+orange,tangerine,satsuma,clementine
+coal,charcoal
+carrot,nose
+stick,arm,twig,branch
+eye,pebble
+hat,cap,beanie
+console,xbox,playstation,ps5,ps4,nintendo,switch
+doll,barbie,dollhouse
+puppy,kitten
+lego,block,building
+cookie,biscuit
+eggnog,egg nog
+cake,fruitcake,pudding,yule
+ham,gammon
+sleigh,sled,sledge
+beard,whisker
+suit,costume,outfit,tuxedo,tux,blazer
+sack,bag
+weight,exercise,fit,fitness,gym,workout,slim,lose weight,get fit
+save,saving,savings,money,budget
+healthy,healthier,diet,nutrition
+smoke,smoking,cigarette,tobacco,vape
+read,reading
+learn,study,skill,course,class
+travel,trip,vacation,holiday,journey
+balloon,balloons
+champagne,bubbly,prosecco,wine,alcohol,booze,beer
+confetti,streamer
+countdown,count,ten
+hug,kiss,embrace
+cheer,shout,scream,yell,celebrate
+toast,clink,cheers
+junk,fast food,junkfood,fastfood,burger
+coffee,caffeine
+newyork,nyc,times square,manhattan,new york
+sydney,australia
+sparkly,sequin,glitter,shiny,glittery,sparkle,sparkling
+dress,gown,black
+cider,juice
+cocktail,mocktail
+soda,cola,pop,coke,pepsi,soft drink
+sleep,nap,rest,lie,hangover,bed
+leftover,leftovers
+clap,applause,clapping
+popper,party popper,pop,horn,whistle,noisemaker
+diya,lamp,deepak,deep,tealight,oil lamp,diyas
+firecracker,cracker,patakha,patakhe,pataka,bomb
+sparkler,phuljhadi
+lantern,akash kandil
+laddu,ladoo,laddoo,ladu
+jalebi,jilebi,imarti
+barfi,burfi,burfee
+rasgulla,rasagulla,rosogolla,roshogolla
+soan,sohan
+peda,pedha
+clean,tidy,dust,sweep,mop,scrub,wash,spring clean
+decorate,decor,adorn
+rangoli,kolam,alpana
+paint,whitewash,renovate,repaint
+lakshmi,laxmi,goddess
+ganesh,ganesha,ganpati,vinayaka,elephant
+rama,ram,raam,shri ram,sri ram
+cloth,clothes,saree,sari,lehenga,kurta,garment,apparel
+gold,jewel,jewelry,jewellery,jewelery,silver
+utensil,vessel,steel,kitchenware
+puja,pooja,worship,aarti,arti
+chakli,chakri
+namkeen,mixture,chivda,chiwda,bhujia
+murukku,muruku
+ayodhya,exile,return,returned,coming home
+evil,victory,darkness,win
+crowd,market,shopper
+colour,color,powder,gulal,abir,rang
+mud,dirt,clay
+flower,petal,marigold
+white,tshirt,tee
+old,worn
+sunglass,shade,goggle
+bandana,scarf,headband
+gujiya,gujia,ghujia,karanji
+bhang,bhaang
+dahi,bhalla,vada,vade
+malpua,malpuwa
+oil,coconut,mustard,almond
+moisturizer,moisturiser,cream,lotion
+face,cheek,forehead
+hair,head,scalp
+hand,arm
+dance,dancing,dhol,bhangra,groove
+splash,spray,pichkari,squirt,soak,drench
+holika,holi
+hiranyakashipu,hiranyakashyap,hiranyakashyapu,hiranyakshipu
+vishnu,narasimha,narsimha,narayana
+shoe,sneaker,footwear,sandal,chappal`.split("\n");
+const fOne=new Map(),fPhr=[];
+FSYN.forEach(l=>{const m=l.split(",").map(x=>x.trim()).filter(Boolean),root=fStem(m[0].split(" ")[0]);m.forEach((x,i)=>{const t=fTok(x).map(fStem);if(t.length>1)fPhr.push([t,root]);else if(t.length&&!fOne.has(t[0]))fOne.set(t[0],root)})});
+fPhr.sort((a,b)=>b[0].length-a[0].length);
+function ffCanon(s){let t=fTok(s).map(fStem).filter(Boolean);const neg=t.includes("not")||t.includes("no")||t.includes("dont")||t.includes("cant");
+ for(const[p,r]of fPhr){for(let i=0;i+p.length<=t.length;i++)if(p.every((x,j)=>t[i+j]===x)){t.splice(i,p.length,r)}}
+ t=t.filter(x=>!FSTOP.has(x)&&x!=="not"&&x!=="no"&&x!=="dont"&&x!=="cant").map(x=>fOne.get(x)||x);
+ return{t:[...new Set(t)],neg}}
+/* 0 = no match; higher = closer in meaning */
+function ffSim(guess,variant){const g=ffCanon(guess),v=ffCanon(variant);if(!g.t.length||!v.t.length||g.neg!==v.neg)return 0;
+ const gs=new Set(g.t),vs=new Set(v.t),gv=g.t.every(x=>vs.has(x)),vg=v.t.every(x=>gs.has(x));
+ if(gv&&vg)return 3;if(gv)return 2.5;if(vg)return 2;return 0}
+/* extra phrases for answers whose wording varies a lot (key = answer text, lowercase) */
+const PAL={"back in my day":["when i was young","in my time","in my younger days","when i was a kid","in our time"],
+"call me more":["call more often","phone me more","why dont you call","you never call","keep in touch","call me"],
+"turn that down":["too loud","lower the volume","reduce the volume","volume down","keep it down","quiet down","be quiet"],
+"when are you getting married":["when is the wedding","find a partner","when will you marry","settle down","any girlfriend","any boyfriend"],
+"have you eaten":["did you eat","did you eat yet","are you hungry","eat something","you look thin","eat more","have some food"],
+"wear a sweater":["its cold","wear a jacket","put on a sweater","dress warmly","take a jacket","wear warm clothes"],
+"look at your phone":["use phone","scroll phone","check phone","play on phone","use your mobile","browse phone"],
+"someone forgot something":["forgot something","went back home","had to go back","forgot luggage","left something behind"],
+"packing":["getting ready","late packing","not ready","pack the car","loading the car"],
+"kids fighting":["siblings arguing","arguing","children fighting","kids arguing","backseat fighting","kids crying"],
+"wrong turn":["got lost","lost the way","missed the exit","wrong road","gps error"],
+"not tired":["not sleepy","not sleepy yet","not tired yet","dont feel sleepy","i am awake","cant sleep"],
+"want to watch tv":["want more tv","watch cartoons","one more show","want to play","still want to play"],
+"scared of the dark":["afraid of the dark","fear of the dark","monsters","bad dreams","scared of monsters"],
+"one more story":["read me a story","one more book","tell me a story","story please","another story"],
+"lose weight":["get in shape","go to the gym","work out","exercise more","be healthier","get fit","fitness","burn fat"],
+"save money":["spend less","save more","stop spending","budget better","be financially stable"],
+"quit smoking":["stop smoking","give up smoking","no cigarettes","stop vaping"],
+"learn something new":["learn a skill","learn a language","take a course","new hobby","study more"],
+"kiss at midnight":["kiss someone","kiss your partner","new years kiss","midnight kiss"],
+"ball drop":["times square ball","ball dropping","watch the ball drop"],
+"auld lang syne":["sing a song","sing auld lang syne","sing the new year song"],
+"watch fireworks":["see fireworks","fireworks show","look at fireworks"],
+"rama returning to ayodhya":["lord rama coming home","ram came back","return of lord ram","ram returned home","rams homecoming","ram came home from exile"],
+"good wins over evil":["good vs evil","light over darkness","victory of light","triumph of good","light wins over dark","good over bad"],
+"worship of lakshmi":["lakshmi puja","goddess lakshmi","laxmi pooja","wealth goddess","worship goddess"],
+"victory over narakasura":["krishna killed narakasura","narakasura vadh","krishna defeated demon","killing of narakasura"],
+"clean the house":["cleaning","spring cleaning","tidy up","clean home","clean up the house","dusting"],
+"burst crackers":["light crackers","fire crackers","set off crackers","play with crackers","burn crackers"],
+"meet family":["visit relatives","family gathering","see relatives","family time","meet friends","get together"],
+"exchange gifts":["give gifts","give presents","gift exchange","swap gifts","share gifts"],
+"throw colour":["play with colours","play with colors","throw powder","color fight","smear colour","apply colour","play holi"],
+"splash water":["water guns","water fight","pichkari","spray water","pour water","water gun"],
+"old clothes":["clothes you dont mind ruining","cheap clothes","clothes to ruin","dirty clothes","spare clothes"],
+"open a present":["open gifts","open presents","unwrap gifts","unwrap presents","exchange gifts","give gifts"],
+"go to church":["midnight mass","attend mass","church service","carol service","pray","sing carols"],
+"leave cookies for santa":["cookies and milk","milk and cookies","put out cookies","leave milk and cookies","feed the reindeer","leave carrots for reindeer"],
+"video game console":["xbox","playstation","ps5","nintendo switch","game console","gaming console","video games"],
+"small toys":["toy","little toys","toy cars","small gifts","trinkets"],
+"party hats":["hat","party hat","paper hats","funny hats"],
+"sleep in":["sleep late","lie in","stay in bed","rest","nap","recover","hangover","sleep"],
+"make resolutions":["new years resolutions","set goals","write resolutions","plan the year","set new goals"],
+"visit family":["see family","family visit","family lunch","family gathering"],
+"countdown":["count down","count to ten","count down from ten","count backwards","10 9 8"],
+"sparkly outfit":["sparkly dress","sequin dress","glitter outfit","shiny clothes","glam outfit","fancy outfit","party dress"],
+"bicycle":["bike","cycle","big toy","oddly shaped gift"],
+"red suit":["red coat","red outfit","santa suit","red clothes","red costume"],
+"carrot nose":["carrot","orange nose","nose"],
+"coal eyes":["eyes","button eyes","stone eyes","charcoal eyes"],
+"stick arms":["arms","twig arms","branch arms","sticks","hands"]};
+Object.keys(FF).forEach(k=>FF[k].forEach(b=>b.a.forEach(a=>{const x=PAL[a.t.toLowerCase()];if(x)a.al.push(...x)})));

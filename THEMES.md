@@ -29,6 +29,8 @@ teach `scripts/check-themes.js` to check it, so future themes cannot skip it.
 ## Family Face-Off boards (per theme)
 Every theme needs its own list in `faceoff.js` (`FF.<themeKey>`): at least 10 boards, each `B("Question","Answer/alias:points|...")` with 4 to 8 answers, points in descending order, totalling 85 to 100. They are survey-style estimates, not real polling. `node scripts/check-themes.js` enforces this.
 
+Answers are matched by meaning (free, offline): synonym groups `FSYN` and extra phrases `PAL` at the bottom of `faceoff.js`. When you add boards for a theme, add any new words (e.g. local dish names, spellings) to `FSYN` and unusual phrasings to `PAL`.
+
 ## Things every theme gets automatically (do not break them)
 
 * Random photo backdrop on every load and every new game, never twice in a row.

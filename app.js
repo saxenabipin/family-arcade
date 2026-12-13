@@ -291,7 +291,9 @@ function ffGo(){ffClean();const as=new Set(S.fg.flatMap(g=>g.m));Object.keys(S.p
 function ffRound(i){S.fi=i;const b=S.fb[i];S.fr=b.a.map(()=>0);S.fx=0;S.fk=0;S.fa=i%S.fg.length;S.fst=-1;S.fwin=-1;S.fm="";S.ph="play";ffTurn(S.fa);up()}
 function ffTurn(gi){const m=ffMem(gi);S.fw=m.length?m[S.fp[gi]%m.length]:"";S.fp[gi]++}
 function ffNext(gi){for(let k=1;k<S.fg.length;k++){const j=(gi+k)%S.fg.length;if(ffMem(j).length)return j}return -1}
-function ffMatch(b,t){const nm=x=>x.toLowerCase().replace(/[^a-z0-9]+/g,"");const hit=[];b.a.forEach((a,i)=>{if([a.t,...a.al].some(x=>nm(x)===nm(t)||nearGuess(t,x)))hit.push(i)});const f=hit.find(i=>!S.fr[i]);return f!==undefined?f:(hit.length?hit[0]:-1)}
+function ffMatch(b,t){const nm=x=>x.toLowerCase().replace(/[^a-z0-9]+/g,"");
+ const sc=a=>{let best=0;[a.t,...a.al].forEach(x=>{if(nm(x)===nm(t))best=Math.max(best,4);else{best=Math.max(best,ffSim(t,x));if(!best&&ffCanon(t).neg===ffCanon(x).neg&&nearGuess(t,x))best=1}});return best};
+ let bi=-1,bs=0,ri=-1,rs=0;b.a.forEach((a,i)=>{const v=sc(a);if(!v)return;if(S.fr[i]){if(v>rs){rs=v;ri=i}}else if(v>bs){bs=v;bi=i}});return bi>=0?bi:ri}
 function ffEnd(gi,msg){if(gi>=0){S.fs[gi]+=S.fk;S.fwin=gi}S.fm=msg||"";S.fw="";S.ph="reveal";if(S.fk>0)applause();up()}
 function ffAnswer(id,t){if(S.g!=="ff"||(S.ph!=="play"&&S.ph!=="steal")||id!==S.fw||!S.pl[id]||!t.trim())return;
  const b=S.fb[S.fi],i=ffMatch(b,t),nm=S.pl[id].n,steal=S.ph==="steal";
