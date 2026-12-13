@@ -27,6 +27,7 @@ theme("general");
 const tsel=h("select","tsel");tsel.setAttribute("aria-label","Theme");
 Object.keys(TH).forEach(k=>{const o=h("option",0,TH[k].e+" "+TH[k].n);o.value=k;tsel.append(o)});
 const tbox=h("label","tbox");tbox.append(h("span",0,"Select Theme:"),tsel);tbox.style.display="none";tsel.onchange=()=>{S.th=tsel.value;up()};document.body.append(tbox);
+const HEXC=/^#[0-9a-f]{6}$/i;
 const COL=["#ffffff","#ff5a5f","#4ade80","#facc15","#60a5fa"],ERASE="#12233d";
 const L=[];for(let i=0;i<5;i++)L.push([0,1,2,3,4].map(c=>i*5+c),[0,1,2,3,4].map(r=>r*5+i));L.push([0,6,12,18,24],[4,8,12,16,20]);
 let bmarks=new Set(),bnote="",WHY="",R,S={g:"lobby",v:-1,pl:{}},host=false,A={},mine={},myName="",lastSig,card=null,cardBg=-1,rdSeen=-1;
@@ -253,7 +254,7 @@ function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0
  if(d.k==="ans"&&S.g==="trivia"&&S.ph==="q"&&!A[id]&&d.q===S.q&&d.c>=0&&d.c<4){A[id]={c:d.c,t:Date.now()-S.t0};S.na=Object.keys(A).length;S.an=Object.keys(A);up()}
  else if(d.k==="bg"&&S.g==="bingo"&&S.ph==="play"&&!S.done)claim(id,d.card,d.mk);
  else if(S.g==="draw"){
-  if(id===S.dr&&d.k==="d"&&S.ph==="d"&&Array.isArray(d.p)&&d.p.length<200&&d.p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])))paint(TVC,TS,d.p,d.n,COL.includes(d.c)||d.c===ERASE?d.c:"#fff");
+  if(id===S.dr&&d.k==="d"&&S.ph==="d"&&Array.isArray(d.p)&&d.p.length<200&&d.p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])))paint(TVC,TS,d.p,d.n,HEXC.test(d.c)||d.c===ERASE?d.c:"#fff");
   else if(id===S.dr&&d.k==="c")wipe(TVC,TS);
   else if(d.k==="gs"&&S.ph==="d"&&id!==S.dr)guess(id,String(d.t||"").slice(0,30))
   else if(d.k==="done"&&S.ph==="d"&&id===S.dr){S.ph="r";S.by="";S.fd=1;up()}}}
@@ -298,12 +299,23 @@ function refUrl(word){if(IMGP[word])return IMGP[word];const q=(typeof WQ!=="unde
  return IMGP[word]=fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=700&generator=search&gsrnamespace=0&gsrlimit=4&gsrsearch="+encodeURIComponent(q)).then(r=>r.json()).then(j=>{const p=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index).find(x=>x.thumbnail&&x.thumbnail.source);return p?p.thumbnail.source:""}).catch(()=>"")}
 function prefetchRef(w){refUrl(w)}
 function refPic(word){return h("div","refpic",null,d=>{const msg=h("span","mut","Loading picture…");d.append(msg);refUrl(word).then(u=>{if(!u){msg.textContent="No picture found for “"+word+"”";return}const im=h("img");im.alt=word;im.onload=()=>msg.remove();im.onerror=()=>{im.remove();msg.textContent="No picture found for “"+word+"”"};im.src=u;d.append(im)})})}
-function drawRound(){const ids=Object.keys(S.pl);if(!ids.length)return;S.dr=ids[(ids.indexOf(S.dr)+1)%ids.length];S.w=pickWord();prefetchRef(S.w);S.g="draw";S.ph="d";S.gl=[];S.by="";S.fd=0;S.rd=(S.rd||0)+1;wipe(TVC,TS);up()}
-function guess(id,t){const nz=s=>s.toLowerCase().replace(/[^a-z]/g,"");S.gl=[...S.gl.slice(-4),{n:S.pl[id].n,t}];
- if(nz(t)&&nz(t)===nz(S.w)){S.pl[id].s+=100;if(S.pl[S.dr])S.pl[S.dr].s+=50;S.ph="r";S.by=S.pl[id].n}up()}
+function drawRound(){const ids=Object.keys(S.pl);if(!ids.length)return;S.dr=ids[(ids.indexOf(S.dr)+1)%ids.length];S.w=pickWord();prefetchRef(S.w);S.g="draw";S.ph="d";S.gl=[];S.gd=[];S.by="";S.fd=0;S.rd=(S.rd||0)+1;wipe(TVC,TS);up()}
+const STOPW=new Set(["the","a","an","of","and","in","on","to","with"]);
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=Array.from({length:n+1},(_,k)=>k);for(let x=1;x<=m;x++){const c=[x];for(let y=1;y<=n;y++)c[y]=Math.min(p[y]+1,c[y-1]+1,p[y-1]+(a[x-1]===b[y-1]?0:1));p=c}return p[n]}
+const tolOf=w=>w.length>=8?2:w.length>=5?1:0;
+/* a guess counts if it matches the answer, names part of it ("Santa" for "Santa Claus"), contains it, or has a small typo */
+function nearGuess(g,w){const norm=x=>x.toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),gw=norm(g),ww=norm(w);if(!gw||!ww)return false;
+ const gj=gw.replace(/ /g,""),wj=ww.replace(/ /g,"");if(gj===wj)return true;if(wj.length>=3&&gj.includes(wj))return true;if(lev(gj,wj)<=tolOf(wj))return true;
+ const key=ww.split(" ").filter(x=>x.length>2&&!STOPW.has(x)),gs=gw.split(" ").filter(x=>!STOPW.has(x));
+ return !!key.length&&!!gs.length&&gs.every(x=>x.length>=3&&key.some(k=>lev(x,k)<=tolOf(k)))}
+function guess(id,t){if(!S.pl[id])return;S.gd=S.gd||[];if(S.gd.includes(id))return;S.gd.push(id);
+ S.gl=[...S.gl.slice(-4),{n:S.pl[id].n,t}];
+ if(nearGuess(t,S.w)){S.pl[id].s+=100;if(S.pl[S.dr])S.pl[S.dr].s+=50;S.ph="r";S.by=S.pl[id].n}
+ else if(Object.keys(S.pl).filter(k=>k!==S.dr).every(k=>S.gd.includes(k))){S.ph="r";S.by="";S.fd=1}
+ up()}
 
 /* ---------- views ---------- */
-function render(){bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
+function render(){bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length,(S.gd||[]).length,myGuessRd===S.rd].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
  app.replaceChildren(host?tv():phone())}
 const board=()=>h("div","board",null,b=>Object.values(S.pl).sort((a,b)=>b.s-a.s).forEach(p=>b.append(h("span","chip",null,c=>c.append(av(p.a),h("span",0,p.n),h("b",0,p.s))))));
 const gmeta=()=>S.g==="trivia"||S.g==="qpick"?(S.pk==="cu"?{e:"✨",n:S.cn||"Custom Trivia",t:"✨ Our questions"}:S.cat==="Bollywood"?{e:"🎬",n:"Bollywood Trivia",t:"🎬 Bollywood"}:{e:"🧠",n:"Family Trivia",t:T().e+" "+T().n}):S.g==="bingo"?{e:"🎱",n:"Bingo",t:T().e+" "+T().n}:{e:"🎨",n:"Draw & Guess",t:T().e+" "+T().n};
@@ -416,7 +428,8 @@ function bingoPlay(){return h("div",0,null,w=>w.append(h("div","bhead",null,t=>{
   h("div","row",null,r=>{if(S.done)r.append(btn("New game",bingo,"btn alt"));else r.append(btn("Draw a number",drawNum),btn("End game",()=>{S.done=true;S.msg="Game ended by the host.";up()},"btn alt small"))})))}
 function mk(){const c=Array(25).fill(0);for(let k=0;k<5;k++)Array.from({length:15},(_,i)=>k*15+i+1).sort(()=>Math.random()-.5).slice(0,5).forEach((n,r)=>c[r*5+k]=n);c[12]=0;return c}
 const GI=h("input","in");GI.placeholder="Type your guess";GI.maxLength=30;
-const sendG=()=>{const t=GI.value.trim();if(t){R.emit("a",{k:"gs",id:myId,n:myName,t}).catch(()=>{});GI.value=""}};
+let myGuess="",myGuessRd=-1;
+const sendG=()=>{const t=GI.value.trim();if(!t||myGuessRd===S.rd)return;myGuess=t;myGuessRd=S.rd;R.emit("a",{k:"gs",id:myId,n:myName,t}).catch(()=>{});GI.value="";lastSig="";render()};
 GI.onkeydown=e=>{if(e.key==="Enter")sendG()};
 function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true;try{navigator.vibrate&&navigator.vibrate([70,40,70])}catch(e){}}
  w.append(logo("l-ph"));
@@ -440,15 +453,31 @@ function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true
    w.append(h("h3",0,S.ph==="d"?"Draw: "+S.w:"Round over: \u201c"+S.w+"\u201d"));
    if(S.ph==="d")w.append(drawTools());
    w.append(PC);if(S.ph==="d")w.append(btn("✅ Done drawing",()=>{flush();R.emit("a",{k:"done",id:myId}).catch(()=>{})},"btn big"));else w.append(h("div","refpic",null,d=>d.append(refPic(S.w))))}
-  else if(S.ph==="d")w.append(h("h3",0,(S.pl[S.dr]?S.pl[S.dr].n:"Someone")+" is drawing"),h("p","mut","Watch the TV and type your guess."),GI,btn("Guess",sendG,"btn big"));
+  else if(S.ph==="d")w.append(h("h3",0,(S.pl[S.dr]?S.pl[S.dr].n:"Someone")+" is drawing"),(myGuessRd===S.rd||(S.gd||[]).includes(myId))?h("p","mut","You guessed \u201c"+(myGuessRd===S.rd?myGuess:"")+"\u201d \u2713 One guess per round. Waiting for the others\u2026"):h("p","mut","One guess per round, so make it count. Watch the TV and type your guess."),...((myGuessRd===S.rd||(S.gd||[]).includes(myId))?[]:[GI,btn("Guess",sendG,"btn big")]));
   else w.append(h("h3",0,"The word was \u201c"+S.w+"\u201d"),h("p","mut",S.by?S.by+" got it! \ud83c\udf89":S.fd?(S.pl[S.dr]?S.pl[S.dr].n:"The drawer")+" finished drawing":"Time\u2019s up!"),refPic(S.w))}
  return w}
 
 /* phone drawing */
-function drawTools(){return h("div","dtools",null,t=>{const sw=[],er=h("button","dt"+(col===ERASE?" on":""),"🧽 Eraser"),mark=()=>{sw.forEach((b,i)=>b.classList.toggle("on",col===COL[i]));er.classList.toggle("on",col===ERASE)};
+let cc="#ff4fd8",wheelOpen=false;
+const hsv2hex=(hh,ss,vv)=>{const f=n=>{const k=(n+hh/60)%6;return vv-vv*ss*Math.max(0,Math.min(k,4-k,1))};return "#"+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("")};
+const hex2hsv=c=>{const r=parseInt(c.slice(1,3),16)/255,g=parseInt(c.slice(3,5),16)/255,b=parseInt(c.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let hh=0;if(d){hh=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hh=(hh*60+360)%360}return{h:hh,s:mx?d/mx:0,v:mx}};
+function colourWheel(onPick){const S0=hex2hsv(cc);let hh=S0.h,ss=S0.s,vv=Math.max(.35,S0.v);const N=168,cv=h("canvas","cwheel"),g=cv.getContext("2d"),sl=h("input","cval");cv.width=cv.height=N;cv.setAttribute("aria-label","Colour wheel");
+ sl.type="range";sl.min=20;sl.max=100;sl.value=Math.round(vv*100);sl.setAttribute("aria-label","Brightness");
+ const sw=h("span","cprev");
+ const paintW=()=>{const im=g.createImageData(N,N),R0=N/2;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x-R0+.5,dy=y-R0+.5,r=Math.hypot(dx,dy),o=(y*N+x)*4;if(r>R0){im.data[o+3]=0;continue}const a=(Math.atan2(dy,dx)*180/Math.PI+360)%360,c=hsv2hex(a,Math.min(1,r/(R0-1)),vv);im.data[o]=parseInt(c.slice(1,3),16);im.data[o+1]=parseInt(c.slice(3,5),16);im.data[o+2]=parseInt(c.slice(5,7),16);im.data[o+3]=255}g.putImageData(im,0,0);
+  const px=R0+Math.cos(hh*Math.PI/180)*ss*(R0-1),py=R0+Math.sin(hh*Math.PI/180)*ss*(R0-1);g.lineWidth=3;g.strokeStyle="#fff";g.beginPath();g.arc(px,py,8,0,7);g.stroke();g.lineWidth=1.5;g.strokeStyle="#000";g.beginPath();g.arc(px,py,10,0,7);g.stroke()};
+ const apply=()=>{cc=hsv2hex(hh,ss,vv);sw.style.background=cc;paintW();onPick(cc)};
+ const at=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*N-N/2,y=(e.clientY-r.top)/r.height*N-N/2,d=Math.hypot(x,y);hh=(Math.atan2(y,x)*180/Math.PI+360)%360;ss=Math.min(1,d/(N/2-1));apply()};
+ let down=false;cv.onpointerdown=e=>{down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();at(e)};cv.onpointermove=e=>{if(down)at(e)};cv.onpointerup=cv.onpointercancel=()=>{down=false};
+ sl.oninput=()=>{vv=sl.value/100;apply()};sw.style.background=cc;paintW();
+ return h("div","cpop",null,p=>p.append(cv,h("div","crow",null,r=>r.append(h("span","clab","Dark"),sl,h("span","clab","Light"),sw))))}
+function drawTools(){return h("div","dtools",null,t=>{const sw=[],er=h("button","dt"+(col===ERASE?" on":""),"🧽 Eraser"),wb=h("button","sw swheel"+(wheelOpen?" open":""),null,b=>{b.type="button";b.setAttribute("aria-label","More colours: colour wheel")}),pop=h("div","cwrap"),isCustom=()=>col!==ERASE&&!COL.includes(col),mark=()=>{sw.forEach((b,i)=>b.classList.toggle("on",col===COL[i]));er.classList.toggle("on",col===ERASE);wb.classList.toggle("on",isCustom());wb.style.setProperty("--cc",cc)},
+  showPop=()=>{pop.replaceChildren();if(wheelOpen)pop.append(colourWheel(c=>{flush();col=c;mark()}))};
  COL.forEach((c,i)=>{const b=h("button","sw"+(col===c?" on":""),null,e=>{e.style.background=c;e.setAttribute("aria-label","Colour "+(i+1));e.onclick=()=>{flush();col=c;mark()}});sw.push(b)});
+ wb.onclick=()=>{wheelOpen=!wheelOpen;wb.classList.toggle("open",wheelOpen);if(wheelOpen){flush();col=cc}mark();showPop()};
  er.onclick=()=>{flush();col=ERASE;mark()};
- t.append(h("div","row",null,r=>sw.forEach(b=>r.append(b))),h("div","row",null,r=>r.append(er,btn("🗑 Clear all",()=>{pend=[];wipe(PC,PS);R.emit("a",{k:"c",id:myId}).catch(()=>{})},"btn alt small dt"))))})}
+ mark();showPop();
+ t.append(h("div","row",null,r=>{sw.forEach(b=>r.append(b));r.append(wb)}),pop,h("div","row",null,r=>r.append(er,btn("🗑 Clear all",()=>{pend=[];wipe(PC,PS);R.emit("a",{k:"c",id:myId}).catch(()=>{})},"btn alt small dt"))))})}
 let pend=[],first=false,startF=false,col=COL[0],pen=false;
 const canDraw=()=>!host&&S.g==="draw"&&S.dr===myId&&S.ph==="d";
 function pt(e){const r=PC.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1e3)/1e3,Math.round((e.clientY-r.top)/r.height*1e3)/1e3]}

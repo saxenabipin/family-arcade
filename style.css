@@ -482,3 +482,11 @@ img.l-brand{height:clamp(64px,7.2vw,128px);width:auto;flex:none}
 img.l-bar{height:clamp(34px,3.4vw,58px);width:auto}
 img.l-fin{height:clamp(72px,9vh,110px);width:auto;margin:0 auto 4px}
 img.l-ph{height:44px;width:auto;margin:0 auto 6px}
+/* colour wheel */
+.sw.swheel{background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red);position:relative}
+.sw.swheel.on::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--cc,#f4d);border:2px solid #fff}
+.sw.swheel.open{border-color:#fff}
+.cwrap:empty{display:none}.cpop{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;border-radius:16px;background:var(--cd);border:1px solid var(--ln);width:max-content;max-width:100%;margin:0 auto}
+canvas.cwheel{width:min(150px,42vw);height:min(150px,42vw);border-radius:50%;touch-action:none;cursor:crosshair;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+.crow{display:flex;align-items:center;gap:8px;width:100%}.crow .cval{flex:1;min-width:90px;accent-color:var(--go)}.clab{font-size:.7rem;color:var(--mu);font-weight:700}
+.cprev{width:30px;height:30px;border-radius:50%;border:3px solid #fff;flex:none}
