@@ -1,4 +1,4 @@
-# Family Celebration Arcade
+# Family Arcade
 
 A TV + phones party game: Trivia (Christmas, New Year, Diwali, Holi, General, Bollywood), Bingo, Draw & Guess, Family Face-Off, Emoji Challenge and Funny Answers.
 One screen hosts on the TV, everyone else joins from their phone with a 4-letter code. Pure static HTML/CSS/JS, with Supabase Realtime for messaging.

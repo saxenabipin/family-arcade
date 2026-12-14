@@ -240,7 +240,7 @@ function landing(){
  const drawL=()=>{lcs.className="lcs"+(showJ?"":" solo");lcs.replaceChildren(...(!showJ?[hostCard]:mob?[joinCard,hostCard]:[hostCard,joinCard]));jl.hidden=showJ;jl.textContent="Joining a game? Enter your room code";jl.setAttribute("aria-label","Joining a game? Show the join form")};
  jl.onclick=()=>{showJ=true;drawL();c.focus()};drawL();
  app.className="land";
- app.replaceChildren(h("button","setlnk howlnk","📖 How to play",b=>{b.type="button";b.onclick=()=>openHowTo(mob?"play":"host")}),h("button","setlnk","\u2699 Settings",b=>{b.type="button";b.setAttribute("aria-label","Admin settings");b.onclick=openAdmin}),h("div","brandrow",null,r=>r.append(logo("l-land"),h("h1","hero","🎉 Family Celebration Arcade"))),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
+ app.replaceChildren(h("button","setlnk howlnk","📖 How to play",b=>{b.type="button";b.onclick=()=>openHowTo(mob?"play":"host")}),h("button","setlnk","\u2699 Settings",b=>{b.type="button";b.setAttribute("aria-label","Admin settings");b.onclick=openAdmin}),h("div","brandrow",null,r=>r.append(logo("l-land"),h("h1","hero","Family Arcade"))),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
   lcs,jl,steps,dock);
  if(PRE.length===4)n.focus()}
 const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
