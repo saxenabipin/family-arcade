@@ -359,8 +359,13 @@ const usedW={};
 function pickWord(){const k=curTh||"general";let u=usedW[k]=usedW[k]||[];let L=W.filter(x=>!u.includes(x));if(!L.length){u=usedW[k]=[];L=W}const w=L[Math.random()*L.length|0];u.push(w);return w}
 /* reference picture from Wikipedia (loaded live in the browser) */
 const IMGP={};
+const WAPI="https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages|pageprops&ppprop=disambiguation&piprop=thumbnail&pithumbsize=700&";
+const wpPages=j=>Object.values((j.query&&j.query.pages)||{}).filter(x=>!(x.pageprops&&"disambiguation" in x.pageprops));
+const wpTok=x=>x.toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>2&&!STOPW.has(t)).map(t=>t.replace(/(es|s)$/,""));
 function refUrl(word){if(IMGP[word])return IMGP[word];const q=(typeof WQ!=="undefined"&&WQ[word])||word;
- return IMGP[word]=fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=700&generator=search&gsrnamespace=0&gsrlimit=4&gsrsearch="+encodeURIComponent(q)).then(r=>r.json()).then(j=>{const p=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index).find(x=>x.thumbnail&&x.thumbnail.source);return p?p.thumbnail.source:""}).catch(()=>"")}
+ /* 1) the article whose title IS the word (redirects followed): most reliable. 2) search, but only accept a result whose title contains the word, so a loosely related page is never shown */
+ return IMGP[word]=fetch(WAPI+"redirects=1&titles="+encodeURIComponent(q)).then(r=>r.json()).then(j=>{const p=wpPages(j).find(x=>x.thumbnail&&x.thumbnail.source);if(p)return p.thumbnail.source;
+  return fetch(WAPI+"generator=search&gsrnamespace=0&gsrlimit=8&gsrsearch="+encodeURIComponent(q+" -disambiguation")).then(r=>r.json()).then(j=>{const k=wpTok(q),p=wpPages(j).sort((a,b)=>a.index-b.index).find(x=>x.thumbnail&&x.thumbnail.source&&k.length&&k.every(t=>wpTok(x.title).includes(t)));return p?p.thumbnail.source:""})}).catch(()=>"")}
 function prefetchRef(w){refUrl(w)}
 function refPic(word){return h("div","refpic",null,d=>{const msg=h("span","mut","Loading picture…");d.append(msg);refUrl(word).then(u=>{if(!u){msg.textContent="No picture found for “"+word+"”";return}const im=h("img");im.alt=word;im.onload=()=>msg.remove();im.onerror=()=>{im.remove();msg.textContent="No picture found for “"+word+"”"};im.src=u;d.append(im)})})}
 function drawRound(){const ids=Object.keys(S.pl);if(!ids.length)return;S.dr=ids[(ids.indexOf(S.dr)+1)%ids.length];S.w=pickWord();prefetchRef(S.w);S.g="draw";S.ph="d";S.gl=[];S.gd=[];S.by="";S.fd=0;S.rd=(S.rd||0)+1;wipe(TVC,TS);up()}
