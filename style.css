@@ -588,11 +588,11 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .gt .gn{font-size:clamp(.95em,1.15vw,1.3em)}
 .gt .bd{margin-top:0;justify-content:center;padding-top:0}.gt .bd i{font-size:.55em;padding:2px 8px}
 .gt .ck{top:10px;left:10px;right:auto;width:26px;height:26px}
-.gtback{padding:clamp(8px,.8vw,12px);overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 30%,#0b0e24),#0b0e24 70%);border:1px solid var(--tc);box-shadow:0 0 26px color-mix(in srgb,var(--tc) 30%,transparent);display:flex;flex-direction:column;gap:clamp(3px,.4vw,6px);text-align:left;cursor:pointer;transform:rotateY(-180deg);pointer-events:none}
+.gtback{padding:clamp(8px,.8vw,12px);overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 30%,#0b0e24),#0b0e24 70%);border:1px solid var(--tc);box-shadow:0 0 26px color-mix(in srgb,var(--tc) 30%,transparent);display:flex;flex-direction:column;align-items:center;gap:clamp(3px,.4vw,6px);text-align:center;cursor:pointer;transform:rotateY(-180deg);pointer-events:none}
 .gtback .gshot{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid var(--ln);background:#05071a;flex:none}
-.gtback b{font-size:clamp(.9em,1vw,1.1em);line-height:1.1}
-.gtback p{margin:0;color:var(--fg);font-size:clamp(.66rem,.82vw,.84rem);line-height:1.3}
-.gtback .bd{display:flex;gap:5px;flex-wrap:wrap;margin:auto 0 0}.gtback .bd i{font-style:normal;font-size:clamp(.5rem,.6vw,.62rem);font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:rgba(0,0,0,.35);border:1px solid var(--ln);border-radius:99px;padding:2px 7px}
+.gtback b{font-size:clamp(.9em,1vw,1.1em);line-height:1.1;text-align:center;width:100%}
+.gtback p{margin:0;color:var(--fg);font-size:clamp(.74rem,.95vw,.96rem);line-height:1.3;text-align:center}
+.gtback .bd{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:auto 0 0}.gtback .bd i{font-style:normal;font-size:clamp(.5rem,.6vw,.62rem);font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:rgba(0,0,0,.35);border:1px solid var(--ln);border-radius:99px;padding:2px 7px}
 @media (hover:hover){.gtw:hover .gt{transform:rotateY(180deg)}.gtw:hover .gtback{transform:rotateY(0);pointer-events:auto}}
 @media(max-width:1000px){.bento{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){.gt,.gtback{transition:none}}
