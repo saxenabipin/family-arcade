@@ -567,3 +567,8 @@ button.cell.nope{background:#ff1f3d!important;color:#fff!important;border-color:
 .xb:hover,.xb:focus-visible,.xn:hover{opacity:1;background:var(--cd)}
 .xq{font-size:.8em;color:var(--fg)}
 .xy{border-color:rgba(255,120,140,.6);background:rgba(255,100,130,.18);color:#ffc2cd;opacity:1}.xy:hover{background:rgba(255,100,130,.32)}
+/* bingo claim feedback */
+button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important;color:#1b1300!important;border-color:#fff;box-shadow:0 0 26px var(--go)}
+@keyframes cwin{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.btn.nope{background:#ff1f3d!important;color:#fff;box-shadow:0 0 22px #ff1f3d;animation:cshake .5s}
+@media (prefers-reduced-motion:reduce){button.cell.winf,.btn.nope{animation:none}}

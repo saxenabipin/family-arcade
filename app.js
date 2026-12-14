@@ -30,7 +30,7 @@ const tbox=h("label","tbox");tbox.append(h("span",0,"Select Theme:"),tsel);tbox.
 const HEXC=/^#[0-9a-f]{6}$/i;
 const COL=["#ffffff","#ff5a5f","#4ade80","#facc15","#60a5fa"],ERASE="#12233d";
 const L=[];for(let i=0;i<5;i++)L.push([0,1,2,3,4].map(c=>i*5+c),[0,1,2,3,4].map(r=>r*5+i));L.push([0,6,12,18,24],[4,8,12,16,20]);
-let bmarks=new Set(),bnote="",WHY="",R,S={g:"lobby",v:-1,pl:{}},host=false,A={},mine={},myName="",lastSig,card=null,cardBg=-1,rdSeen=-1;
+let bmarks=new Set(),bFlash=new Set(),bBad=false,brSeen=null,bnote="",WHY="",R,S={g:"lobby",v:-1,pl:{}},host=false,A={},mine={},myName="",lastSig,card=null,cardBg=-1,rdSeen=-1;
 const LS={get(){try{return JSON.parse(localStorage.getItem("fa_player")||"null")}catch(e){return null}},set(o){try{localStorage.setItem("fa_player",JSON.stringify(o))}catch(e){}},del(){try{localStorage.removeItem("fa_player")}catch(e){}}};
 const SAVED=(()=>{const v=LS.get();return v&&v.id&&v.code&&Date.now()-v.t<432e5?v:null})();
 const myId=SAVED?SAVED.id:Math.random().toString(36).slice(2,9);
@@ -368,6 +368,8 @@ function claim(id,c,m){const ms=new Set(Array.isArray(m)?m.filter(i=>Number.isIn
  if(open("e5")&&c.filter((n,i)=>i!==12&&ms.has(i)&&cs.has(n)).length>=5)award("e5");
  PT.filter(x=>x.m&&x.id!=="e5").forEach(x=>{if(open(x.id)&&all(x.m))award(x.id)});
  if(all(c.map((_,i)=>i))){let g=S.fh.find(x=>x.ids.includes(id));if(!g){g=S.fh.find(x=>x.c===cnt);if(!g){g={c:cnt,ids:[]};S.fh.push(g)}g.ids.push(id)}const pid="f"+(S.fh.indexOf(g)+1);if(pid.length===2&&+pid[1]<=3&&open(pid))award(pid)}
+ const cells=new Set();wonIds.forEach(pid=>{if(pid==="e5")c.forEach((n,i)=>{if(i!==12&&ms.has(i)&&cs.has(n)&&cells.size<5+(cells.has(12)?1:0))cells.add(i)});else{const x=PT.find(q=>q.id===pid);(x&&x.m?x.m:c.map((_,i)=>i)).forEach(i=>cells.add(i))}});
+ S.br={id,seq:(S.bs=(S.bs||0)+1),ok:won.length>0,cells:[...cells].filter(i=>i!==12)};
  if(won.length){applause();winPop(S.pl[id],wonIds);S.msg="🎉 "+S.pl[id].n+" won "+won.join(" + ")+"!";if(S.pat.every(q=>(S.wi[q]||[]).length)){S.done=true;S.msg+=" All patterns won. Game over!"}}
  else{buzz();S.msg=S.pl[id].n+" shouted BINGO but has no new pattern (or hasn\u2019t marked every called number)!"}up()}
 const usedW={};
@@ -399,7 +401,7 @@ function guess(id,t){if(!S.pl[id])return;S.gd=S.gd||[];if(S.gd.includes(id))retu
  up()}
 
 /* ---------- views ---------- */
-function render(){bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length,(S.gd||[]).length,myGuessRd===S.rd,S.g==="ff"?S.v:""].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
+function render(){bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length,(S.gd||[]).length,myGuessRd===S.rd,S.g==="ff"?S.v:"",S.br?S.br.seq:""].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
  app.replaceChildren(host?tv():phone())}
 const board=()=>h("div","board",null,b=>Object.values(S.pl).sort((a,b)=>b.s-a.s).forEach(p=>b.append(h("span","chip",null,c=>c.append(av(p.a),h("span",0,p.n),h("b",0,p.s))))));
 const gmeta=()=>S.g==="trivia"||S.g==="qpick"?(S.pk==="cu"?{e:"✨",n:S.cn||"Custom Trivia",t:"✨ Our questions"}:S.cat==="Bollywood"?{e:"🎬",n:"Bollywood Trivia",t:"🎬 Bollywood"}:{e:"🧠",n:"Family Trivia",t:T().e+" "+T().n}):S.g==="ff"?{e:"🎤",n:"Family Face-Off",t:T().e+" "+T().n}:S.g==="bingo"?{e:"🎱",n:"Bingo",t:T().e+" "+T().n}:{e:"🎨",n:"Draw & Guess",t:T().e+" "+T().n};
@@ -562,10 +564,14 @@ function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true
  else if(S.g==="ff")w.append(ffPhone());
  else if(S.g==="bingo"){
   if(S.ph!=="play")w.append(h("h3",0,"The host is choosing the winning patterns"),h("p","mut","Get ready, your card is coming!"));
-  else{if(!card||cardBg!==S.bg){card=mk();cardBg=S.bg;bmarks=new Set()}
+  else{if(!card||cardBg!==S.bg){card=mk();cardBg=S.bg;bmarks=new Set();bFlash=new Set()}
+   if(brSeen===null)brSeen=S.br?S.br.seq:0;
+   else if(S.br&&S.br.seq!==brSeen){brSeen=S.br.seq;if(S.br.id===myId){
+    if(S.br.ok){bFlash=new Set(S.br.cells);bnote="";setTimeout(()=>{bFlash=new Set();lastSig="";render()},2400)}
+    else{bnote="Not a BINGO yet. Mark every called number in a pattern first.";bBad=true;setTimeout(()=>{bBad=false;lastSig="";render()},1000)}}}
    w.append(h("div","mut",S.last?"Last called: "+"BINGO"[(S.last-1)/15|0]+" "+S.last:"Waiting for the first number"),
-   h("div","card5",null,g=>{[..."BINGO"].forEach(l=>g.append(h("b",0,l)));card.forEach((n,i)=>g.append(h("button","cell"+(i===12?" on star":bmarks.has(i)?" on":""),i===12?"★":n,c=>{c.type="button";c.disabled=i===12||S.done||bmarks.has(i);c.setAttribute("aria-pressed",i===12||bmarks.has(i)?"true":"false");c.onclick=()=>{if(bmarks.has(i))return;if(S.called.includes(n))bmarks.add(i);else{bnote="Number "+n+" hasn\u2019t been called yet";lastSig="";render();const el=document.querySelectorAll(".card5 button.cell")[i];if(el){el.classList.add("nope");setTimeout(()=>el.classList.remove("nope"),1000)}if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}return}bnote="";lastSig="";render()}})))}),
-   bnote?h("p","bad",bnote):h("p","mut","Tap a number on your card when it is called."),S.done?h("div","win","🎉 Game over!"):btn("BINGO!",()=>R.emit("a",{k:"bg",id:myId,n:myName,card,mk:[...bmarks]}).catch(()=>{}),"btn big"),pwall());
+   h("div","card5",null,g=>{[..."BINGO"].forEach(l=>g.append(h("b",0,l)));card.forEach((n,i)=>g.append(h("button","cell"+(i===12?" on star":bmarks.has(i)?" on":"")+(bFlash.has(i)?" winf":""),i===12?"★":n,c=>{c.type="button";c.disabled=i===12||S.done||bmarks.has(i);c.setAttribute("aria-pressed",i===12||bmarks.has(i)?"true":"false");c.onclick=()=>{if(bmarks.has(i))return;if(S.called.includes(n))bmarks.add(i);else{bnote="Number "+n+" hasn\u2019t been called yet";lastSig="";render();const el=document.querySelectorAll(".card5 button.cell")[i];if(el){el.classList.add("nope");setTimeout(()=>el.classList.remove("nope"),1000)}if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}return}bnote="";lastSig="";render()}})))}),
+   bnote?h("p","bad",bnote):h("p","mut","Tap a number on your card when it is called."),S.done?h("div","win","🎉 Game over!"):btn("BINGO!",()=>R.emit("a",{k:"bg",id:myId,n:myName,card,mk:[...bmarks]}).catch(()=>{}),"btn big"+(bBad?" nope":"")),pwall());
    if(S.msg)w.append(h("p","mut",S.msg))}} else{if(S.dr===myId){if(rdSeen!==S.rd){wipe(PC,PS);rdSeen=S.rd;pend=[]}
    w.append(h("h3",0,S.ph==="d"?"Draw: "+S.w:"Round over: \u201c"+S.w+"\u201d"));
    if(S.ph==="d")w.append(drawTools());
