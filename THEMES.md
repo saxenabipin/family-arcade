@@ -34,6 +34,9 @@ Answers are matched by meaning (free, offline): synonym groups `FSYN` and extra 
 ## Emoji Challenge puzzles (per theme)
 Every theme needs its own list in `emoji.js` (`EM.<themeKey>`): at least 30 puzzles, each `E("🦁👑","The Lion King|Lion King","M","hint")`. The category is `M` (movie), `S` (song) or `P` (personality) and each theme must contain all three. List only real alternative answers; case, punctuation, a leading "the", accents and small typos are forgiven automatically. The hint appears after 10 seconds. Keep each theme's puzzles on theme (Christmas films and carols, Bollywood for Diwali and Holi, party songs for New Year); the General theme mixes Hollywood and Bollywood. `node scripts/check-themes.js` enforces this.
 
+## Funny Answers prompts (per theme)
+Every theme needs its own list in `funny.js` (`FQ.<themeKey>`): at least 30 open-ended, family-friendly prompts such as `"What's the worst thing to say at a wedding?"`. No yes/no questions, nothing that needs a particular answer, and no alcohol or adult themes (kids and grandparents play). Keep each theme on theme (Christmas and Secret Santa jokes, Diwali sweets and rangoli, Holi colours, New Year resolutions). `node scripts/check-themes.js` enforces the count and duplicates.
+
 ## Things every theme gets automatically (do not break them)
 
 * Random photo backdrop on every load and every new game, never twice in a row.

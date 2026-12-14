@@ -13,6 +13,8 @@ const ffsrc=rd("faceoff.js"),fctx=vm.createContext({});vm.runInContext(ffsrc+"\n
 MIN.boards=10;
 const emsrc=rd("emoji.js"),ectx=vm.createContext({});vm.runInContext(emsrc+"\n;this.EM=EM;",ectx);const EMB=ectx.EM||{};
 MIN.emoji=30;
+const fnsrc=rd("funny.js"),fnctx=vm.createContext({});vm.runInContext(fnsrc+"\n;this.FQ=FQ;",fnctx);const FQB=fnctx.FQ||{};
+MIN.funny=30;
 const grab=(start,end)=>{const i=app.indexOf(start);if(i<0)throw new Error("Cannot find "+start);const j=app.indexOf(end,i);return app.slice(i,j)};
 const evalIn=(expr)=>vm.runInContext(expr,ctx);
 const TH=evalIn("("+grab("const TH=","\nlet Q=").replace(/^const TH=/,"").replace(/;\s*$/,"")+")");
@@ -43,6 +45,9 @@ for(const k of Object.keys(TH)){
   // Emoji Challenge puzzles
   const eb=EMB[k]||[],eseen=new Set();let ebad=0;eb.forEach(x=>{const okc=x&&typeof x.e==="string"&&x.e.length>0&&Array.isArray(x.a)&&x.a.length>0&&x.a.every(a=>typeof a==="string"&&a.trim())&&["M","S","P"].includes(x.c);if(!okc)ebad++;if(x&&x.a)eseen.add(String(x.a[0]).toLowerCase())});
   if(eb.length<MIN.emoji)fail(k,"only "+eb.length+" Emoji Challenge puzzles (need "+MIN.emoji+" in emoji.js EM)");else if(ebad)fail(k,ebad+" malformed Emoji Challenge puzzles (emoji, answer list, category M/S/P)");else if(eseen.size!==eb.length)fail(k,"duplicate Emoji Challenge answers");else if(!["M","S","P"].every(cc=>eb.some(x=>x.c===cc)))fail(k,"Emoji Challenge needs movies (M), songs (S) and personalities (P)");else ok(k,eb.length+" Emoji Challenge puzzles");
+  // Funny Answers prompts
+  const fq=FQB[k]||[],fqs=new Set(fq.map(x=>String(x).toLowerCase()));
+  if(fq.length<MIN.funny)fail(k,"only "+fq.length+" Funny Answers prompts (need "+MIN.funny+" in funny.js FQ)");else if(fq.some(x=>typeof x!=="string"||x.trim().length<10))fail(k,"malformed Funny Answers prompt (must be a real sentence)");else if(fqs.size!==fq.length)fail(k,"duplicate Funny Answers prompts");else ok(k,fq.length+" Funny Answers prompts");
   // lobby ambience animation
   if(FXD[k]&&typeof FXD[k].init==="function"&&typeof FXD[k].draw==="function")ok(k,"lobby ambience animation");else fail(k,"FXD lobby animation missing (add init and draw in app.js FXD)");
   // css variables (general lives on :root)
@@ -60,6 +65,7 @@ if(!/Object\.keys\(TH\)\.forEach/.test(app))fail("(app)","theme dropdown must be
 if(!/<script src="questions\.js/.test(html))fail("(app)","questions.js not loaded by index.html");
 if(!/<script src="faceoff\.js/.test(html))fail("(app)","faceoff.js not loaded by index.html");
 if(!/<script src="emoji\.js/.test(html))fail("(app)","emoji.js not loaded by index.html");
+if(!/<script src="funny\.js/.test(html))fail("(app)","funny.js not loaded by index.html");
 console.log("Themes checked: "+Object.keys(TH).join(", "));console.log(rows.join("\n"));
 console.log(bad?"\nFAILED: "+bad+" problem(s). Fix them before pushing (see THEMES.md).":"\nAll themes complete.");
 process.exit(bad?1:0);
