@@ -679,7 +679,10 @@ function mkMute(){if(document.querySelector(".mute"))return;
     h("div","vol"+(music?"":" dim"),null,v=>v.append(h("span","vi","🔈"),h("input","mvr",null,i=>{i.type="range";i.min=0;i.max=100;i.step=1;i.value=mvol;i.disabled=!music;i.setAttribute("aria-label","Music volume");i.oninput=()=>{mvol=+i.value;vol.textContent=mvol+"%";mvApply()};i.onchange=()=>saveVP()}),h("span","vi","🔊"),vol)))),
    h("section","vs"+(muted?" dim":""),null,s=>{s.append(h("div","vt","Bingo number caller"),sw("🎙️","Read numbers aloud","The TV calls each ball out loud",talk,()=>{talk=!talk;if(!talk&&window.speechSynthesis)speechSynthesis.cancel();saveVP();draw()}));
     s.append(h("div","vopt"+(talk?"":" dim"),null,o=>{o.append(h("div","vl","Voice type"),seg(["any","Female","Male"],VP.gen||"any",g=>{VP.gen=g;VP.name="";apply()}),h("div","vl","Voice"),
-     vs.length?h("select","vsel",null,s2=>{list.forEach(v=>{const op=h("option",0,v.name.replace(/^(Microsoft|Google)\s+/,"")+" · "+accOf(v)+(inLang(v)?" ("+INL[inLang(v)]+")":"")+(gOf(v)?" · "+gOf(v):""));op.value=v.name;if(VOICE&&v.name===VOICE.name)op.selected=true;s2.append(op)});s2.onchange=()=>{VP.name=s2.value;apply()}}):h("p","mut","No English voices found on this device."),
+     vs.length?h("select","vsel",null,s2=>{const grp={};list.forEach(v=>(grp[accOf(v)]=grp[accOf(v)]||[]).push(v));
+      const ord=[...CORE.filter(k=>grp[k]),...Object.keys(grp).filter(k=>!CORE.includes(k)&&k!=="Other").sort(),...(grp.Other?["Other"]:[])];
+      ord.forEach(k=>{const og=h("optgroup",0,null,g=>{g.label=k==="Other"?"Other regions":k+(k==="Indian"?" (India)":"")});grp[k].forEach(v=>{const op=h("option",0,v.name.replace(/^(Microsoft|Google)\s+/,"")+(inLang(v)?" ("+INL[inLang(v)]+")":"")+(gOf(v)?" · "+gOf(v):""));op.value=v.name;if(VOICE&&v.name===VOICE.name)op.selected=true;og.append(op)});s2.append(og)});
+      s2.onchange=()=>{VP.name=s2.value;apply()}}):h("p","mut","No English voices found on this device."),
      btn("▶ Test voice",()=>speak("Bee. 7. Welcome to bingo."),"btn alt small"))}))}),
    h("p","mut vnote","Voices come from this device’s browser. Edge or Chrome have the most natural ones."))}
  b.onclick=()=>{if(panel)return close();panel=h("div","vpanel glass");draw();document.body.append(panel);document.addEventListener("click",outside,true)};
