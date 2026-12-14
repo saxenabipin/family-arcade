@@ -579,3 +579,18 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .lb-key{float:right;text-transform:none;letter-spacing:0;font-size:.85em;opacity:.7}
 .lb li .gpt{font-size:.8em;color:var(--mu);font-weight:600}
 .pgs{opacity:.8;margin-left:6px}
+/* lobby game tiles: small, square, visual; definition behind an (i) */
+.bento{grid-template-columns:repeat(3,1fr);gap:clamp(8px,1vw,16px)}
+.gtw{position:relative}
+.gt{width:100%;aspect-ratio:1/1;min-height:0;padding:10px;align-items:center;justify-content:center;text-align:center;gap:clamp(4px,.6vw,10px);border-radius:24px;overflow:hidden;background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--tc) 48%,transparent),color-mix(in srgb,var(--tc) 10%,var(--cd)) 78%)}
+.gt .ic{width:clamp(54px,6vw,112px);height:clamp(54px,6vw,112px)}
+.gt .gn{font-size:clamp(.95em,1.15vw,1.3em)}
+.gt .bd{margin-top:0;justify-content:center;padding-top:0}.gt .bd i{font-size:.55em;padding:2px 8px}
+.gt .ck{top:10px;left:10px;right:auto;width:28px;height:28px}
+.gi{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--ln);background:rgba(0,0,0,.4);color:var(--fg);font:italic 700 1rem Georgia,serif;cursor:pointer;z-index:2;display:grid;place-items:center;padding:0}
+.gi:hover,.gi:focus-visible{background:var(--rd)}
+.gtip{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;border-radius:24px;background:rgba(8,11,28,.98);border:1px solid var(--tc);cursor:pointer;font-size:clamp(.8rem,1vw,1rem);line-height:1.35}
+.gtip b{font-size:1.1em}.gtip p{margin:0;color:var(--fg)}.gtip .mut{font-size:.75em}
+.gtw.info .gtip{display:flex}
+@media(max-width:1000px){.bento{grid-template-columns:repeat(2,1fr)}.gt{min-height:0;padding:10px}}
+.dk-act .st-btn,.dk-act .rs-link{white-space:nowrap}.dock h3{flex-wrap:wrap;gap:6px}

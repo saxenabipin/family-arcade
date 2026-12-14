@@ -441,7 +441,7 @@ let stOpen=false,stEl=null,stKey="";
 const stSet=v=>{stOpen=v;stKey="";stRefresh()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&stOpen)stSet(false)});
 const stBtn=()=>h("button","btn alt small st-btn","📊 Standings",b=>{b.type="button";b.title="Show standings as a chart";b.onclick=()=>stSet(true)});
-let stTab="all";
+let stTab="all",gtInfo="";
 const GC=["#7c6cff","#22c7b8","#f5b942","#ff6b81","#4dabf7","#69db7c","#ff9f43","#c4b5fd"];
 function stGames(){const L=(S.hist||[]).map(g=>({n:g.n,e:g.e,s:g.s,live:false}));
  if(S.g!=="lobby"&&S.g!=="final"&&S.gs&&Object.keys(S.gs).length){const m=gmeta();L.push({n:m.n,e:m.e,s:S.gs,live:true})}
@@ -493,8 +493,11 @@ function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel=gm[0].id
     if(!n)pl.append(h("div","empty",null,e=>e.append("Waiting for players",h("span","dots"))));
     ids.forEach(id=>{const p=S.pl[id],nw=!seen[id];seen[id]=1;pl.append(h("div","pc"+(nw?" new":""),null,x=>x.append(av(p.a),h("div","nm",p.n),h("div","psc"+(p.s>0?" has":""),(p.s||0)+" pts"),h("span","rdy","Ready \u2713"),h("button","pc-x","\u2715",b=>{b.type="button";b.title="Remove "+p.n;b.setAttribute("aria-label","Remove "+p.n);b.onclick=()=>removePlayer(id)}))))})}))}))});
  const right=h("div","col",null,c=>{
-  c.append(h("div","bento",null,b=>gm.forEach(g=>b.append(h("button","gt"+(g.id===S.sel?" sel":""),null,t=>{t.style.setProperty("--tc",g.c);t.onclick=()=>{S.sel=g.id;up()};
-   t.append(h("span","ic",null,i=>i.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'+g.ic+"</svg>"),h("div","gn",g.n),h("div","tg",g.tg),h("div","bd",null,d=>d.append(h("i",0,g.p),h("i",0,g.d))),h("span","ck","\u2713"))})))),
+  c.append(h("div","bento",null,b=>gm.forEach(g=>b.append(h("div","gtw"+(gtInfo===g.id?" info":""),null,w=>{w.style.setProperty("--tc",g.c);
+    w.append(h("button","gt"+(g.id===S.sel?" sel":""),null,t=>{t.onclick=()=>{S.sel=g.id;up()};
+     t.append(h("span","ic",null,i=>i.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'+g.ic+"</svg>"),h("div","gn",g.n),h("div","bd",null,d=>d.append(h("i",0,g.p),h("i",0,g.d))),h("span","ck","\u2713"))}),
+     h("button","gi","i",i=>{i.type="button";i.title="About "+g.n;i.setAttribute("aria-label","About "+g.n);i.onclick=e=>{e.stopPropagation();gtInfo=gtInfo===g.id?"":g.id;render()}}),
+     h("div","gtip",null,p=>{p.onclick=()=>{gtInfo="";render()};p.append(h("b","",g.n),h("p","",g.tg),h("span","mut","Tap to close"))}))})))),
    h("div","prev glass",null,p=>p.append(h("div","pt",null,t=>t.append(h("h2",0,g0.n),h("p",0,n>=2?n+" players are ready.":n===1?"One player so far. Games are better with 2 or more.":"Waiting for the first player to scan the code."))),
     btn(n>=2?"\u25b6  Start game":"Waiting for at least 2 players",launch(g0.go),"btn cta"),n===1?btn("Start anyway",launch(g0.go),"btn alt small"):"")))});
  const b=right.querySelector(".cta");if(b)b.disabled=n<2;
