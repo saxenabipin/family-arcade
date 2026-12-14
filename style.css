@@ -692,3 +692,11 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 @keyframes tvled{50%{opacity:.3}}
 @media(prefers-reduced-motion:reduce){.tv-led{animation:none}}
 @media(min-width:761px){.tv-scr{aspect-ratio:16/9;padding:0 6%}.tv-scr .btn.sq{width:min(100%,340px);height:84px;aspect-ratio:auto}.lcs.solo{grid-template-columns:minmax(0,820px)}.lcs.solo .tvc{max-width:820px}}
+
+/* games dock: compact tiles in the lobby tile style (same colours and icons) */
+.gdock .gl{gap:10px}
+.gdock .gchip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:14px;border:1px solid var(--ln);background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 30%,transparent),var(--cd) 72%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:.82em;line-height:1.1}
+.gdock .gchip b{font-weight:800;letter-spacing:-.01em}
+.gdock .gci{display:grid;place-items:center;width:24px;height:24px;color:var(--tc);filter:drop-shadow(0 2px 6px color-mix(in srgb,var(--tc) 60%,transparent))}
+.gdock .gci svg{width:100%;height:100%}
+@media(min-width:761px) and (max-height:1000px){.lcs.solo{grid-template-columns:minmax(0,700px)}.lcs.solo .tvc{max-width:700px}.lcs.solo .tv-scr{aspect-ratio:2/1}.joinlnk{margin-top:6px;padding:6px 14px}}
