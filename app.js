@@ -657,8 +657,13 @@ function pickVoice(){const vs=enVoices();if(!vs.length)return null;const nm=VP.n
  return c.reduce((x,y)=>vscore(y)>vscore(x)?y:x)}
 if(window.speechSynthesis){speechSynthesis.onvoiceschanged=()=>{VOICE=pickVoice()};VOICE=pickVoice()}
 const LW={B:"Bee",I:"Eye",N:"En",G:"Gee",O:"Oh"};
-function speak(txt){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();if(!VOICE)VOICE=pickVoice();const u=new SpeechSynthesisUtterance(txt);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}u.rate=.88;u.pitch=1;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
-function say(n){if(!talk||muted)return;const L="BINGO"[(n-1)/15|0];speak(LW[L]+". "+n+"."+(n>9?" "+String(n).split("").join(", ")+".":""))}
+/* caller styles: free, built on pitch and speed of whichever voice is selected */
+const STY={"Normal":{r:.88,p:1},"Game-show host":{r:1.02,p:1.3,lead:["Here it comes!","Next up!","Drumroll please!","And the ball says...","Ooh, look at that!","Hold on to your cards!"],test:"Ladies and gentlemen, welcome to bingo! Bee, 7!"},"Deep announcer":{r:.8,p:.55},"Chipmunk":{r:1.08,p:1.9}};
+const testLine=()=>(STY[VP.sty]||STY.Normal).test||"Bee. 7. Welcome to bingo.";
+function speak(txt){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();if(!VOICE)VOICE=pickVoice();const u=new SpeechSynthesisUtterance(txt);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}const ST=STY[VP.sty]||STY.Normal;u.rate=ST.r;u.pitch=ST.p;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
+function say(n){if(!talk||muted)return;const L="BINGO"[(n-1)/15|0],ST=STY[VP.sty]||STY.Normal;
+ if(ST.lead)return speak(ST.lead[Math.random()*ST.lead.length|0]+" "+LW[L]+"! "+n+"!"+(n>9?" That's "+String(n).split("").join(", ")+"!":""));
+ speak(LW[L]+". "+n+"."+(n>9?" "+String(n).split("").join(", ")+".":""))}
 function mkMute(){if(document.querySelector(".mute"))return;
  const b=h("button","mute");b.setAttribute("aria-label","Sound and voice settings");let panel=null;
  const sync=()=>{b.textContent=muted?"🔇":"🔊"};sync();
@@ -667,7 +672,7 @@ function mkMute(){if(document.querySelector(".mute"))return;
  const sw=(ic,label,desc,on,fn)=>h("div","sr",null,r=>{r.append(h("span","si",ic),h("div","sxt",null,t=>t.append(h("b",0,label),h("small",0,desc))),h("button","swt"+(on?" on":""),null,x=>{x.setAttribute("role","switch");x.setAttribute("aria-checked",on?"true":"false");x.setAttribute("aria-label",label);x.append(h("i"));x.onclick=fn}))});
  const chips=(list,cur,fn,off)=>h("div","vcs",null,c=>list.forEach(x=>{const dis=off&&off.includes(x);c.append(h("button","vc"+(cur===x?" on":""),(x==="any"?"Any":x)+(dis?" (n/a)":""),e=>{e.disabled=!!dis;e.onclick=()=>fn(x)}))}));
  const seg=(list,cur,fn)=>h("div","seg",null,c=>list.forEach(x=>c.append(h("button",cur===x?"on":"",x==="any"?"Any":x,e=>{e.onclick=()=>fn(x)}))));
- const apply=()=>{VOICE=pickVoice();saveVP();draw();if(!muted)speak("Bee. 7. Welcome to bingo.")};
+ const apply=()=>{VOICE=pickVoice();saveVP();draw();if(!muted)speak(testLine())};
  function draw(){const vs=enVoices();
   let list=vs.filter(v=>VP.gen==="any"||!VP.gen||gOf(v)===VP.gen);if(!list.length)list=vs;
   const vol=h("span","mvv",mvol+"%");
@@ -678,12 +683,12 @@ function mkMute(){if(document.querySelector(".mute"))return;
     sw("🎵","Lounge music","Soft background music while players join",music,()=>{music=!music;saveVP();lmSync();draw()}),
     h("div","vol"+(music?"":" dim"),null,v=>v.append(h("span","vi","🔈"),h("input","mvr",null,i=>{i.type="range";i.min=0;i.max=100;i.step=1;i.value=mvol;i.disabled=!music;i.setAttribute("aria-label","Music volume");i.oninput=()=>{mvol=+i.value;vol.textContent=mvol+"%";mvApply()};i.onchange=()=>saveVP()}),h("span","vi","🔊"),vol)))),
    h("section","vs"+(muted?" dim":""),null,s=>{s.append(h("div","vt","Bingo number caller"),sw("🎙️","Read numbers aloud","The TV calls each ball out loud",talk,()=>{talk=!talk;if(!talk&&window.speechSynthesis)speechSynthesis.cancel();saveVP();draw()}));
-    s.append(h("div","vopt"+(talk?"":" dim"),null,o=>{o.append(h("div","vl","Voice type"),seg(["any","Female","Male"],VP.gen||"any",g=>{VP.gen=g;VP.name="";apply()}),h("div","vl","Voice"),
+    s.append(h("div","vopt"+(talk?"":" dim"),null,o=>{o.append(h("div","vl","Voice type"),seg(["any","Female","Male"],VP.gen||"any",g=>{VP.gen=g;VP.name="";apply()}),h("div","vl","Caller style"),chips(Object.keys(STY),VP.sty||"Normal",k=>{VP.sty=k;apply()}),h("div","vl","Voice"),
      vs.length?h("select","vsel",null,s2=>{const grp={};list.forEach(v=>(grp[accOf(v)]=grp[accOf(v)]||[]).push(v));
       const ord=[...CORE.filter(k=>grp[k]),...Object.keys(grp).filter(k=>!CORE.includes(k)&&k!=="Other").sort(),...(grp.Other?["Other"]:[])];
       ord.forEach(k=>{const og=h("optgroup",0,null,g=>{g.label=k==="Other"?"Other regions":k+(k==="Indian"?" (India)":"")});grp[k].forEach(v=>{const op=h("option",0,v.name.replace(/^(Microsoft|Google)\s+/,"")+(inLang(v)?" ("+INL[inLang(v)]+")":"")+(gOf(v)?" · "+gOf(v):""));op.value=v.name;if(VOICE&&v.name===VOICE.name)op.selected=true;og.append(op)});s2.append(og)});
       s2.onchange=()=>{VP.name=s2.value;apply()}}):h("p","mut","No English voices found on this device."),
-     btn("▶ Test voice",()=>speak("Bee. 7. Welcome to bingo."),"btn alt small"))}))}),
+     btn("▶ Test voice",()=>speak(testLine()),"btn alt small"))}))}),
    h("p","mut vnote","Voices come from this device’s browser. Edge or Chrome have the most natural ones."))}
  b.onclick=()=>{if(panel)return close();panel=h("div","vpanel glass");draw();document.body.append(panel);document.addEventListener("click",outside,true)};
  document.body.append(b)}
