@@ -240,15 +240,17 @@ const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
 /* ---------- host logic ---------- */
 async function startHost(){host=true;try{chime.c=chime.c||new(window.AudioContext||window.webkitAudioContext)();chime.c.resume();mkMute()}catch(e){}S={g:"lobby",v:0,th:"general",sel:"trivia",pl:{},code:Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz"[Math.random()*23|0]).join("")};
  if(!await conn(S.code))return fail();R.on("a",onA);setInterval(()=>R.emit("st",S).catch(()=>{}),2000);render()}
-const up=()=>{S.v++;R.emit("st",S).catch(()=>{});render();stRefresh();if(qrEl&&S.g!=="lobby")qrSet(false)};
+const up=()=>{S.gs=curGS();S.v++;R.emit("st",S).catch(()=>{});render();stRefresh();if(qrEl&&S.g!=="lobby")qrSet(false)};
 /* scores earned in a game are only kept if the game finishes; leaving mid-game restores the scores from when it started */
-let SBASE=null,exitAsk="",exitT;
-const snap=()=>{SBASE={};Object.entries(S.pl).forEach(([id,p])=>SBASE[id]=p.s||0)};
+let SBASE=null,SBANKED=true,exitAsk="",exitT;
+const curGS=()=>{const o={};if(SBASE&&S.g!=="lobby"&&S.g!=="final")Object.entries(S.pl).forEach(([id,p])=>o[id]=Math.max(0,(p.s||0)-(SBASE[id]||0)));return o};
+function bank(){if(!SBASE||SBANKED)return;SBANKED=true;const sc={};let any=false;Object.entries(S.pl).forEach(([id,p])=>{const d=(p.s||0)-(SBASE[id]||0);if(d>0){sc[id]=d;any=true}});if(!any)return;const m=S.g==="final"?{e:"",n:S.fgame}:gmeta();(S.hist=S.hist||[]).push({n:m.n,e:m.e||"",s:sc})}
+const snap=()=>{if(SBASE&&!SBANKED&&finished())bank();SBANKED=false;SBASE={};Object.entries(S.pl).forEach(([id,p])=>SBASE[id]=p.s||0)};
 const launch=f=>()=>{snap();f()};
 const rollback=()=>{if(SBASE)Object.entries(S.pl).forEach(([id,p])=>p.s=SBASE[id]||0)};
 const finished=()=>S.g==="final"||(S.g==="bingo"&&S.done);
 const inPlay=()=>S.g==="bingo"?(S.ph==="play"&&!S.done&&S.called.length>0):S.g==="trivia"||S.g==="draw"?true:S.g==="ff"?S.ph!=="setup":false;
-const menu=()=>{if(!finished())rollback();SBASE=null;exitAsk="";S.g="lobby";up()};
+const menu=()=>{if(finished())bank();else rollback();SBASE=null;exitAsk="";S.g="lobby";up()};
 function exitBar(){const ask=exitAsk;
  const set=v=>{exitAsk=v;clearTimeout(exitT);if(v)exitT=setTimeout(()=>{exitAsk="";render()},8000);render()};
  const run=k=>{exitAsk="";if(k==="end"){rollback();S.done=true;S.msg="Game ended by the host. Points from this game were removed.";up()}else if(k==="finish")finish();else menu()};
@@ -257,7 +259,7 @@ function exitBar(){const ask=exitAsk;
  const Q={end:["End this game? Points earned in it will be removed.","Yes, end game"],menu:["Leave to the menu? Points earned in this game will be removed.","Yes, leave"],finish:["Finish the game and show the results?","Yes, finish"]};
  return h("div","xbar",null,b=>{if(ask&&Q[ask]){b.append(h("span","xq",Q[ask][0]),h("button","xy",Q[ask][1],x=>{x.type="button";x.onclick=()=>run(ask)}),h("button","xn","Keep playing",x=>{x.type="button";x.onclick=()=>set("")}))}
   else{if(S.g==="bingo"&&!S.done)b.append(xb("End game","end"));if(S.g==="draw")b.append(xb("\ud83c\udfc1 Finish game","finish"));b.append(xb("\u2302 Back to menu","menu"))}})}
-function resetScores(){const ids=Object.keys(S.pl);if(!ids.length)return;if(SBASE)Object.keys(SBASE).forEach(k=>SBASE[k]=0);ids.forEach(id=>S.pl[id].s=0);up()}
+function resetScores(){const ids=Object.keys(S.pl);if(!ids.length)return;if(SBASE)Object.keys(SBASE).forEach(k=>SBASE[k]=0);S.hist=[];ids.forEach(id=>S.pl[id].s=0);up()}
 function removePlayer(id){const p=S.pl[id];if(!p||!confirm("Remove "+p.n+" from the game?"))return;
  const wasDrawer=S.g==="draw"&&S.ph==="d"&&S.dr===id;delete S.pl[id];S.kk=(S.kk||[]).concat(id);
  if(A[id]){delete A[id];S.na=Object.keys(A).length;S.an=Object.keys(A)}
@@ -285,7 +287,7 @@ function qpickView(){const bank=qbank().length,o=NQ.filter(n=>n<=bank);if(!o.inc
  return h("div","qp",null,q=>q.append(h("div","qp-t hero","How many questions?"),h("div","mut","Pick the length of the game. About 45 seconds per question."),
   h("div","opts kb qn-g",null,g=>o.forEach(n=>g.append(h("button","opt hx qn"+(n===S.nq?" sel":""),null,b=>{b.append(h("b","ol",n),h("span",0,"~"+Math.max(1,Math.round(n*.75))+" min"));b.onclick=()=>{S.nq=n;up()}})))),
   h("div","row",null,r=>r.append(btn("▶  Start with "+S.nq+" questions",startTrivia,"btn big cta")))))}
-function finish(){S.fin=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:p.s})).sort((x,y)=>y.s-x.s);S.fgame=gmeta().n;S.ffin=S.g==="ff"&&S.fs?S.fg.map((g,i)=>({n:g.n,s:S.fs[i],c:FFC[i%FFC.length]})).sort((a,b)=>b.s-a.s):null;S.g="final";applause();up()}
+function finish(){bank();S.fin=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:p.s})).sort((x,y)=>y.s-x.s);S.fgame=gmeta().n;S.ffin=S.g==="ff"&&S.fs?S.fg.map((g,i)=>({n:g.n,s:S.fs[i],c:FFC[i%FFC.length]})).sort((a,b)=>b.s-a.s):null;S.g="final";applause();up()}
 const rankd=ps=>{let rk=0,pv=null;return ps.map((p,i)=>{if(p.s!==pv){rk=i+1;pv=p.s}return{...p,r:rk}})};
 function finalView(){const R=rankd(S.fin||[]),top=R.slice(0,3),order=[1,0,2].filter(i=>top[i]),dl=[.9,.5,.15];
  return h("div","final",null,f=>f.append(logo("l-fin"),h("div","fin-t hero","🏆 Final Standings"),h("div","mut",S.fgame||""),S.ffin?h("div","ffin",null,l=>S.ffin.forEach((g,i)=>l.append(h("span","ffin-i"+(i===0?" win":""),null,x=>{x.style.setProperty("--fc",g.c);x.append((i===0?"\ud83c\udfc6 ":"")+g.n+": "+g.s)})))):"",
@@ -401,7 +403,7 @@ function guess(id,t){if(!S.pl[id])return;S.gd=S.gd||[];if(S.gd.includes(id))retu
  up()}
 
 /* ---------- views ---------- */
-function render(){bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length,(S.gd||[]).length,myGuessRd===S.rd,S.g==="ff"?S.v:"",S.br?S.br.seq:""].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
+function render(){bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&S.g==="bingo"?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick";app.className=showSel?"lob":inGame?"inl":"";lbUpdate(inGame);tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length,(S.gd||[]).length,myGuessRd===S.rd,S.g==="ff"?S.v:"",S.br?S.br.seq:"",S.gs&&S.gs[myId]].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
  app.replaceChildren(host?tv():phone())}
 const board=()=>h("div","board",null,b=>Object.values(S.pl).sort((a,b)=>b.s-a.s).forEach(p=>b.append(h("span","chip",null,c=>c.append(av(p.a),h("span",0,p.n),h("b",0,p.s))))));
 const gmeta=()=>S.g==="trivia"||S.g==="qpick"?(S.pk==="cu"?{e:"✨",n:S.cn||"Custom Trivia",t:"✨ Our questions"}:S.cat==="Bollywood"?{e:"🎬",n:"Bollywood Trivia",t:"🎬 Bollywood"}:{e:"🧠",n:"Family Trivia",t:T().e+" "+T().n}):S.g==="ff"?{e:"🎤",n:"Family Face-Off",t:T().e+" "+T().n}:S.g==="bingo"?{e:"🎱",n:"Bingo",t:T().e+" "+T().n}:{e:"🎨",n:"Draw & Guess",t:T().e+" "+T().n};
@@ -439,14 +441,28 @@ let stOpen=false,stEl=null,stKey="";
 const stSet=v=>{stOpen=v;stKey="";stRefresh()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&stOpen)stSet(false)});
 const stBtn=()=>h("button","btn alt small st-btn","📊 Standings",b=>{b.type="button";b.title="Show standings as a chart";b.onclick=()=>stSet(true)});
+let stTab="all";
+const GC=["#7c6cff","#22c7b8","#f5b942","#ff6b81","#4dabf7","#69db7c","#ff9f43","#c4b5fd"];
+function stGames(){const L=(S.hist||[]).map(g=>({n:g.n,e:g.e,s:g.s,live:false}));
+ if(S.g!=="lobby"&&S.g!=="final"&&S.gs&&Object.keys(S.gs).length){const m=gmeta();L.push({n:m.n,e:m.e,s:S.gs,live:true})}
+ const tot={},cnt={};L.forEach(g=>tot[g.n]=(tot[g.n]||0)+1);L.forEach((g,i)=>{cnt[g.n]=(cnt[g.n]||0)+1;g.l=g.n+(tot[g.n]>1?" #"+cnt[g.n]:"")+(g.live?" (live)":"");g.c=GC[i%GC.length]});return L}
 function stRefresh(){if(!stOpen){if(stEl){stEl.remove();stEl=null}return}
- const ps=Object.values(S.pl).sort((x,y)=>y.s-x.s),key=ps.map(p=>p.n+":"+p.s+":"+p.a).join("|");
+ const ps=Object.entries(S.pl).map(([id,p])=>Object.assign({id},p)),G=stGames();if(stTab!=="all"&&!G[stTab])stTab="all";
+ const key=[stTab,ps.map(p=>p.id+p.n+":"+p.s+":"+p.a).join("|"),JSON.stringify(G.map(g=>[g.l,g.s]))].join("#");
  if(stEl&&key===stKey)return;stKey=key;
- const mx=Math.max(1,...ps.map(p=>p.s)),top=ps.length&&ps[0].s>0?ps[0].s:-1;
  if(!stEl){stEl=h("div","st-ov");stEl.onclick=e=>{if(e.target===stEl)stSet(false)};document.body.append(stEl)}
+ const all=stTab==="all",g=all?null:G[stTab],val=p=>all?p.s:((g.s[p.id])||0);
+ ps.sort((x,y)=>val(y)-val(x));const mx=Math.max(1,...ps.map(val)),top=ps.length&&val(ps[0])>0?val(ps[0]):-1;
+ const tab=(t,k)=>h("button","st-tab"+(stTab===k?" on":""),t,b=>{b.type="button";b.onclick=()=>{stTab=k;stKey="";stRefresh()}});
  stEl.replaceChildren(h("div","st-card glass",null,c=>{c.setAttribute("role","dialog");c.setAttribute("aria-label","Standings");
-  c.append(h("div","st-h",null,t=>t.append(h("h2","","Standings"),btn("↘ Minimize",()=>stSet(false),"btn alt small"))),
-   ps.length?h("div","st-bars",null,b=>ps.forEach((p,i)=>b.append(h("div","st-r"+(p.s===top?" lead":""),null,r=>r.append(h("span","st-n",i+1+""),av(p.a,40),h("em","",p.n),h("div","st-t",null,t=>t.append(h("i","",null,f=>f.style.width=(p.s>0?Math.max(p.s/mx*100,3):0)+"%"))),h("b","",p.s+"")))))):h("p","mut","No players yet."),
+  c.append(h("div","st-h",null,t=>t.append(h("h2","",all?"Overall standings":g.l+" standings"),btn("↘ Minimize",()=>stSet(false),"btn alt small"))),
+   h("div","st-tabs",null,t=>{t.append(tab("Overall","all"));G.forEach((x,i)=>t.append(tab((x.e?x.e+" ":"")+x.l,i)))}),
+   ps.length?h("div","st-bars",null,b=>ps.forEach((p,i)=>{const v=val(p);b.append(h("div","st-r"+(v===top?" lead":""),null,r=>{
+     r.append(h("span","st-n",i+1+""),av(p.a,40),h("em","",p.n),h("div","st-t",null,t=>{
+      if(all){let used=0;G.forEach(x=>{const q=x.s[p.id]||0;used+=q;if(q>0)t.append(h("i","seg",null,f=>{f.style.width=q/mx*100+"%";f.style.background=x.c;f.title=x.l+": "+q}))});const rest=p.s-used;if(rest>0)t.append(h("i","seg",null,f=>{f.style.width=rest/mx*100+"%";f.style.background="#8d93ad";f.title="Other: "+rest}))}
+      else t.append(h("i","",null,f=>{f.style.width=(v>0?Math.max(v/mx*100,3):0)+"%";f.style.background=g.c}))}),h("b","",v+""))}))})):h("p","mut","No players yet."),
+   all&&G.length?h("div","st-leg",null,l=>G.forEach(x=>l.append(h("span","",null,k=>{k.append(h("i","",null,d=>d.style.background=x.c),x.l)})))):"",
+   all&&!G.length?h("p","mut","Game-by-game bars appear here as games are played."):"",
    top<0&&ps.length?h("p","mut","No points yet. Bars grow as players score."):"")}))}
 function resetCtl(){return h("span","rsc",null,w=>{let t;
  const idle=()=>{clearTimeout(t);w.replaceChildren(h("button","rs-link","↺ Reset scores",b=>{b.type="button";b.onclick=ask}))},
@@ -455,8 +471,8 @@ function resetCtl(){return h("span","rsc",null,w=>{let t;
 let lbEl=null;
 function lbUpdate(on){if(!on){if(lbEl){lbEl.remove();lbEl=null}return}
  if(!lbEl){lbEl=h("aside","lb glass");lbEl.setAttribute("aria-label","Scoreboard");document.body.append(lbEl)}
- const ps=Object.values(S.pl).sort((x,y)=>y.s-x.s),top=ps.length&&ps[0].s>0?ps[0].s:-1;
- lbEl.replaceChildren(h("h3",0,"Scores"),h("ol",0,null,l=>ps.forEach((p,i)=>l.append(h("li",p.s===top?"lead":"",null,r=>r.append(h("span",0,i+1),av(p.a,34),h("em",0,p.n),h("b",0,p.s)))))),ps.length?h("div","lb-act",null,a=>a.append(stBtn(),resetCtl())):null)}
+ const ps=Object.entries(S.pl).map(([id,p])=>Object.assign({id},p)).sort((x,y)=>y.s-x.s),top=ps.length&&ps[0].s>0?ps[0].s:-1;
+ lbEl.replaceChildren(h("h3",0,"Scores",x=>x.append(h("span","lb-key","game \u00b7 total"))),h("ol",0,null,l=>ps.forEach((p,i)=>l.append(h("li",p.s===top?"lead":"",null,r=>r.append(h("span",0,i+1),av(p.a,34),h("em",0,p.n),h("span","gpt","+"+((S.gs&&S.gs[p.id])||0)),h("b",0,p.s)))))),ps.length?h("div","lb-act",null,a=>a.append(stBtn(),resetCtl())):null)}
 const seen={};
 const GM0=()=>[
  {id:"trivia",n:"Family Trivia",tg:T().n+" questions for every age. Faster answers score more.",d:"~15 min",p:"2+ players",c:"var(--go)",ic:'<path d="M10 12h44a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30l-12 10V44h-8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path d="M26 26a6 6 0 1 1 8 5.6c-1.4.7-2 1.6-2 3.4"/><path d="M32 39v.5"/>',go:()=>pickQ("trivia")},
@@ -551,7 +567,7 @@ const sendG=()=>{const t=GI.value.trim();if(!t||myGuessRd===S.rd)return;myGuess=
 GI.onkeydown=e=>{if(e.key==="Enter")sendG()};
 function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true;try{navigator.vibrate&&navigator.vibrate([70,40,70])}catch(e){}}
  w.append(logo("l-ph"));
- w.append(h("div","pmini",null,e=>e.append(av(myAv),h("span",0,myName),h("b",0,(me?me.s:0)+" pts"))));
+ w.append(h("div","pmini",null,e=>e.append(av(myAv),h("span",0,myName),h("b",0,(me?me.s:0)+" pts"),S.gs&&S.gs[myId]!=null?h("small","pgs"," \u00b7 this game +"+S.gs[myId]):"")));
  if(S.g!=="lobby"&&S.g!=="final"){const m=gmeta();w.append(h("div","gtag",m.e+" "+m.n+" · "+m.t))}
  if(S.g==="lobby")w.append(h("div","me",null,e=>e.append(av(myAv))),h("h2","hero",T().e+" You\u2019re in!"),h("p","mut","Watch the TV. The host will pick a game."));
  else if(S.g==="trivia"){w.append(h("h3",0,S.qt));

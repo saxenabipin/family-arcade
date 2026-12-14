@@ -536,7 +536,7 @@ canvas.cwheel{width:min(150px,42vw);height:min(150px,42vw);border-radius:50%;tou
 .st-r{display:grid;grid-template-columns:1.6em 40px minmax(80px,190px) 1fr 3em;align-items:center;gap:12px;padding:6px 0;font-size:clamp(1rem,1.5vw,1.5rem)}
 .st-n{color:var(--mu);font-weight:700;text-align:center}.st-r em{font-style:normal;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-t{height:clamp(18px,2.8vh,30px);background:var(--cd);border-radius:99px;overflow:hidden}
-.st-t i{display:block;height:100%;border-radius:99px;background:var(--gn);transform-origin:left;animation:stgrow .7s ease-out}
+.st-t{display:flex}.st-t i{display:block;height:100%;background:var(--gn);transform-origin:left;animation:stgrow .7s ease-out}.st-t i:last-child{border-radius:0 99px 99px 0}.st-t i:first-child{border-radius:99px 0 0 99px}.st-t i:only-child{border-radius:99px}
 @keyframes stgrow{from{transform:scaleX(0)}}
 .st-r b{text-align:right;font-size:1.25em}.st-r.lead .st-t i{background:var(--go)}.st-r.lead b,.st-r.lead .st-n{color:var(--go)}
 @media (prefers-reduced-motion:reduce){.st-t i,.st-ov{animation:none}}
@@ -572,3 +572,10 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 @keyframes cwin{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
 .btn.nope{background:#ff1f3d!important;color:#fff;box-shadow:0 0 22px #ff1f3d;animation:cshake .5s}
 @media (prefers-reduced-motion:reduce){button.cell.winf,.btn.nope{animation:none}}
+/* per-game scores */
+.st-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.st-tab{font:inherit;font-size:.85em;padding:6px 14px;border-radius:99px;border:1px solid var(--ln);background:var(--cd);color:var(--fg);cursor:pointer}.st-tab.on{background:var(--rd);border-color:transparent;color:#fff}
+.st-leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.85em;color:var(--mu)}.st-leg span{display:inline-flex;align-items:center;gap:6px}.st-leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.lb-key{float:right;text-transform:none;letter-spacing:0;font-size:.85em;opacity:.7}
+.lb li .gpt{font-size:.8em;color:var(--mu);font-weight:600}
+.pgs{opacity:.8;margin-left:6px}
