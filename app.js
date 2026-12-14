@@ -229,7 +229,7 @@ function landing(){
  const phBtn=btn("\ud83d\udcf7 Use my photo (optional)",()=>fi.click(),"btn alt small");showPv();
  const go=async()=>{myName=n.value.trim()||"Guest";const code=c.value.toLowerCase().replace(/[^a-z]/g,"");if(code.length<4){c.focus();return}doJoin(code)};
  c.onkeydown=n.onkeydown=e=>{if(e.key==="Enter")go()};
- const hostCard=h("div","tvc"+(mob?"":" pri"),null,x=>x.append(h("div","tv-bz",null,z=>{z.append(h("div","tv-scr lc",null,s=>s.append(h("div","lic","📺"),h("h2",0,"Host on the TV"),h("p","mut","Open this on the big screen. A QR code and room code will appear for everyone to join."),btn("Start the party",startHost,"btn big sq"))),h("div","tv-bar",null,r=>r.append(h("i","tv-led"),h("span",0,"FAMILY ARCADE"),h("i","tv-kn"))))}),h("div","tv-neck"),h("div","tv-foot")));
+ const hostCard=h("div","tvc"+(mob?"":" pri"),null,x=>x.append(h("div","tv-bz",null,z=>{z.append(h("div","tv-scr lc",null,s=>s.append(h("h2",0,"Host on the TV"),h("p","mut","Open this on the big screen. A QR code and room code will appear for everyone to join."),btn("Start the party",startHost,"btn big sq"))),h("div","tv-bar",null,r=>r.append(h("i","tv-led"),h("span",0,"FAMILY ARCADE"))))}),h("div","tv-foot")));
  const joinCard=h("div","lc glass"+(mob?" pri":""),null,x=>{x.append(h("div","lic","📱"),h("h2",0,"Join on your phone"));
   if(SAVED&&PRE.length!==4)x.append(btn("↩ Rejoin "+SAVED.code.toUpperCase()+" as "+SAVED.n,()=>{myName=SAVED.n;myAv=avv(SAVED.a);doJoin(SAVED.code)},"btn alt small"));
   x.append(pk,phBtn,fi,pv,n,c,btn("Join the game",go,"btn big alt"))});
