@@ -117,16 +117,16 @@ function fitLobby(){const st=document.querySelector(".lobv>.stage"),br=document.
 new MutationObserver(()=>{if(document.querySelector(".lobv"))fitLobby()}).observe(app,{childList:true});
 addEventListener("resize",()=>{if(document.querySelector(".lobv"))fitLobby()});
 /* ---------- random photo backdrops ---------- */
-const BKI={general:["1683593962028-4f869c7cd342","1777120032206-7094d3ef151f","1757381133477-306ae6ccc640","1771368188458-302d6396c33f","1575252663512-b25714ec27f9","1530103862676-de8c9debad1d"],
-christmas:["1767029497569-b1d1869c7574","1612979168796-bcae1575b8c5","1765470440512-dc6fae4d326e","1609124961674-e9830bc7f9f6","1574696529617-c9084c995747","1765470440345-ce787c0dc5fe","1765234829525-c68d65d87a23"],
-newyear:["1735675376752-2e0fb3de9f69","1560986752-2e31d9507413","1777799034756-b07fdb93a5cf","1783231754573-b5f6672c70ac","1498931299472-f7a63a5a1cfa","1503803508152-7790ae3cb125","1499233983070-99a5f004e720"],
-diwali:["1577083753695-e010191bacb5","1760630004439-18b3bbd826be","1763610642272-787bfeb8045c","1783255166190-bee5e9e1294d"],
-holi:["1551757891-24a8dabd2708","1603228254119-e6a4d095dc59","1468234847176-28606331216a","1496024840928-4c417adf211d"],
+const BKI={general:["bk/general.webp"],
+christmas:["bk/christmas.webp"],
+newyear:["bk/newyear.webp"],
+diwali:["bk/diwali.webp"],
+holi:["bk/holi.webp"],
 bw:["1717915604557-94283edbcc1b","1759103570737-8485420df3a5","1489599849927-2ee91cede3ba","1760170437237-a3654545ab4c","1514306191717-452ec28c7814","1545129139-1beb780cf337","1766054910150-8f9bed0765e6"]};
 let bkKey="",bkGame="",bkLast=(()=>{try{return JSON.parse(localStorage.getItem("fa_bk")||"{}")||{}}catch(e){return{}}})();
 function bkRefresh(){const key=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":(BKI[curTh]?curTh:"general");if(key===bkKey&&S.g===bkGame)return;bkKey=key;bkGame=S.g;
  const L=BKI[key];let i=Math.random()*L.length|0;if(L.length>1&&i===bkLast[key])i=(i+1+(Math.random()*(L.length-1)|0))%L.length;bkLast[key]=i;try{localStorage.setItem("fa_bk",JSON.stringify(bkLast))}catch(e){}
- const e0=L[i],src=/^(https?:|data:)/.test(e0)?e0:"https://images.unsplash.com/photo-"+e0+"?auto=format&fit=crop&w=1920&q=70",url='url("'+src+'")',el=bkp.firstChild;
+ const e0=L[i],src=/^(https?:|data:|bk\/)/.test(e0)?e0:"https://images.unsplash.com/photo-"+e0+"?auto=format&fit=crop&w=1920&q=70",url='url("'+src+'")',el=bkp.firstChild;
  if(!el.style.backgroundImage){el.style.backgroundImage=url;return}
  el.classList.add("swp");setTimeout(()=>{el.style.backgroundImage=url;el.classList.remove("swp")},650)}
 

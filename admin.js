@@ -11,7 +11,7 @@ const THK=()=>Object.keys(TH).map(k=>[k,TH[k].n]);
 const BANKS=()=>THK().concat([["bw","Bollywood"],["cu","\u2728 "+CUN+" (yours)"]]);
 const A=()=>ADM.get();
 const arr=(o,f,k)=>{o[f]=o[f]||{};o[f][k]=o[f][k]||[];return o[f][k]};
-const bu=e=>/^(https?:|data:)/.test(e)?e:"https://images.unsplash.com/photo-"+e+"?auto=format&fit=crop&w=420&q=60";
+const bu=e=>/^(https?:|data:|bk\/)/.test(e)?e:"https://images.unsplash.com/photo-"+e+"?auto=format&fit=crop&w=420&q=60";
 let ov=null,body=null,msgEl=null,tries=0,lockUntil=0;
 
 async function hash(pw,salt,fb){const s=salt+"|"+pw;

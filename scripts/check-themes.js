@@ -7,7 +7,7 @@ const fs=require("fs"),vm=require("vm"),path=require("path");
 const root=path.join(__dirname,"..");
 const rd=f=>fs.readFileSync(path.join(root,f),"utf8");
 const app=rd("app.js"),css=rd("style.css"),qsrc=rd("questions.js"),html=rd("index.html");
-const MIN={questions:100,words:50,images:4};
+const MIN={questions:100,words:50,images:1};
 const ctx=vm.createContext({});vm.runInContext(qsrc,ctx);
 const ffsrc=rd("faceoff.js"),fctx=vm.createContext({});vm.runInContext(ffsrc+"\n;this.FF=FF;",fctx);const FFB=fctx.FF||{};
 MIN.boards=10;
@@ -36,7 +36,7 @@ for(const k of Object.keys(TH)){
   const w=t.w||[],wl=new Set(w.map(x=>x.toLowerCase()));
   if(w.length<MIN.words)fail(k,"only "+w.length+" draw words (need "+MIN.words+")");else if(wl.size!==w.length)fail(k,"duplicate draw words");else ok(k,w.length+" draw words");
   // photos
-  const im=BKI[k];if(!im||im.length<MIN.images)fail(k,"BKI needs "+MIN.images+"+ background photos (has "+(im?im.length:0)+")");else if(new Set(im).size!==im.length)fail(k,"duplicate photo ids");else ok(k,im.length+" background photos");
+  const im=BKI[k];if(!im||im.length<MIN.images)fail(k,"BKI needs "+MIN.images+"+ background photos (has "+(im?im.length:0)+")");else if(new Set(im).size!==im.length)fail(k,"duplicate photo ids");else{const miss=im.filter(x=>/^bk\//.test(x)&&!require("fs").existsSync(require("path").join(__dirname,"..",x)));if(miss.length)fail(k,"backdrop file missing: "+miss.join(", "));else ok(k,im.length+" background photo(s)")}
   // music
   if(YTM[k]){if(/^[A-Za-z0-9_-]{11}$/.test(YTM[k]))ok(k,"lounge music: YouTube "+YTM[k]);else fail(k,"YTM id is not a valid 11-char YouTube id")}else{const m=LMT[k];if(!m)fail(k,"lounge music missing: add a YTM YouTube id or an LMT config");else{const need=["bpm","root","sc","ch","lead","p"];const miss=need.filter(f=>m[f]==null);if(miss.length)fail(k,"LMT missing "+miss.join(","));else ok(k,"lounge music ("+m.lead+", "+m.bpm+" bpm)")}}
   // Family Face-Off boards
