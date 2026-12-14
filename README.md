@@ -1,12 +1,13 @@
 # Family Celebration Arcade
 
-A TV + phones party game: Trivia (Christmas, New Year, Diwali, Holi, General, Bollywood), Bingo and Draw & Guess.
+A TV + phones party game: Trivia (Christmas, New Year, Diwali, Holi, General, Bollywood), Bingo, Draw & Guess, Family Face-Off and Emoji Challenge.
 One screen hosts on the TV, everyone else joins from their phone with a 4-letter code. Pure static HTML/CSS/JS, with Supabase Realtime for messaging.
 
 ## Files
 - `index.html` page shell
 - `style.css` look and themes (CSS variables per theme)
 - `config.js` Supabase URL and publishable key
+- `emoji.js` Emoji Challenge puzzles per theme
 - `questions.js` all trivia questions and drawing words (easiest place to contribute)
 - `app.js` game logic, themes (`TH`) and screens
 

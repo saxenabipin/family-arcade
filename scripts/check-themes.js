@@ -11,6 +11,8 @@ const MIN={questions:100,words:50,images:4};
 const ctx=vm.createContext({});vm.runInContext(qsrc,ctx);
 const ffsrc=rd("faceoff.js"),fctx=vm.createContext({});vm.runInContext(ffsrc+"\n;this.FF=FF;",fctx);const FFB=fctx.FF||{};
 MIN.boards=10;
+const emsrc=rd("emoji.js"),ectx=vm.createContext({});vm.runInContext(emsrc+"\n;this.EM=EM;",ectx);const EMB=ectx.EM||{};
+MIN.emoji=30;
 const grab=(start,end)=>{const i=app.indexOf(start);if(i<0)throw new Error("Cannot find "+start);const j=app.indexOf(end,i);return app.slice(i,j)};
 const evalIn=(expr)=>vm.runInContext(expr,ctx);
 const TH=evalIn("("+grab("const TH=","\nlet Q=").replace(/^const TH=/,"").replace(/;\s*$/,"")+")");
@@ -38,6 +40,9 @@ for(const k of Object.keys(TH)){
   // Family Face-Off boards
   const fb=FFB[k]||[];let fbad=0;fb.forEach(b=>{const a=b.a||[];const sum=a.reduce((n,x)=>n+x.p,0);const desc=a.every((x,i)=>!i||a[i-1].p>=x.p);if(!b.q||a.length<4||a.length>8||!desc||sum<85||sum>100||a.some(x=>!x.t||!(x.p>0)))fbad++});
   if(fb.length<MIN.boards)fail(k,"only "+fb.length+" Family Face-Off boards (need "+MIN.boards+" in faceoff.js FF)");else if(fbad)fail(k,fbad+" malformed Face-Off boards (4-8 answers, descending points, total 85-100)");else ok(k,fb.length+" Face-Off boards");
+  // Emoji Challenge puzzles
+  const eb=EMB[k]||[],eseen=new Set();let ebad=0;eb.forEach(x=>{const okc=x&&typeof x.e==="string"&&x.e.length>0&&Array.isArray(x.a)&&x.a.length>0&&x.a.every(a=>typeof a==="string"&&a.trim())&&["M","S","P"].includes(x.c);if(!okc)ebad++;if(x&&x.a)eseen.add(String(x.a[0]).toLowerCase())});
+  if(eb.length<MIN.emoji)fail(k,"only "+eb.length+" Emoji Challenge puzzles (need "+MIN.emoji+" in emoji.js EM)");else if(ebad)fail(k,ebad+" malformed Emoji Challenge puzzles (emoji, answer list, category M/S/P)");else if(eseen.size!==eb.length)fail(k,"duplicate Emoji Challenge answers");else if(!["M","S","P"].every(cc=>eb.some(x=>x.c===cc)))fail(k,"Emoji Challenge needs movies (M), songs (S) and personalities (P)");else ok(k,eb.length+" Emoji Challenge puzzles");
   // lobby ambience animation
   if(FXD[k]&&typeof FXD[k].init==="function"&&typeof FXD[k].draw==="function")ok(k,"lobby ambience animation");else fail(k,"FXD lobby animation missing (add init and draw in app.js FXD)");
   // css variables (general lives on :root)
@@ -54,6 +59,7 @@ for(const a of ks)for(const b of ks)if(a<b){if(TH[a].q===TH[b].q)fail(a,"shares 
 if(!/Object\.keys\(TH\)\.forEach/.test(app))fail("(app)","theme dropdown must be built from Object.keys(TH)");
 if(!/<script src="questions\.js/.test(html))fail("(app)","questions.js not loaded by index.html");
 if(!/<script src="faceoff\.js/.test(html))fail("(app)","faceoff.js not loaded by index.html");
+if(!/<script src="emoji\.js/.test(html))fail("(app)","emoji.js not loaded by index.html");
 console.log("Themes checked: "+Object.keys(TH).join(", "));console.log(rows.join("\n"));
 console.log(bad?"\nFAILED: "+bad+" problem(s). Fix them before pushing (see THEMES.md).":"\nAll themes complete.");
 process.exit(bad?1:0);

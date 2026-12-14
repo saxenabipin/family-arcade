@@ -31,6 +31,9 @@ Every theme needs its own list in `faceoff.js` (`FF.<themeKey>`): at least 10 bo
 
 Answers are matched by meaning (free, offline): synonym groups `FSYN` and extra phrases `PAL` at the bottom of `faceoff.js`. When you add boards for a theme, add any new words (e.g. local dish names, spellings) to `FSYN` and unusual phrasings to `PAL`.
 
+## Emoji Challenge puzzles (per theme)
+Every theme needs its own list in `emoji.js` (`EM.<themeKey>`): at least 30 puzzles, each `E("🦁👑","The Lion King|Lion King","M","hint")`. The category is `M` (movie), `S` (song) or `P` (personality) and each theme must contain all three. List only real alternative answers; case, punctuation, a leading "the", accents and small typos are forgiven automatically. The hint appears after 10 seconds. Keep each theme's puzzles on theme (Christmas films and carols, Bollywood for Diwali and Holi, party songs for New Year); the General theme mixes Hollywood and Bollywood. `node scripts/check-themes.js` enforces this.
+
 ## Things every theme gets automatically (do not break them)
 
 * Random photo backdrop on every load and every new game, never twice in a row.
