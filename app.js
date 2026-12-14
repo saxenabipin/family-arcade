@@ -26,7 +26,7 @@ function theme(k){if(!TH[k])k="general";if(k===curTh)return;curTh=k;const t=TH[k
 theme("general");
 const tsel=h("select","tsel");tsel.setAttribute("aria-label","Theme");
 Object.keys(TH).forEach(k=>{const o=h("option",0,TH[k].e+" "+TH[k].n);o.value=k;tsel.append(o)});
-const tbox=h("label","tbox");tbox.append(h("span",0,"Select Theme:"),tsel);tbox.style.display="none";tsel.onchange=()=>{S.th=tsel.value;up()};document.body.append(tbox);
+const tbox=h("label","tbox");tbox.append(h("span",0,"Select Theme:"),tsel,btn("📖 How to play",()=>openHowTo("host"),"btn alt small"));tbox.style.display="none";tsel.onchange=()=>{S.th=tsel.value;up()};document.body.append(tbox);
 const HEXC=/^#[0-9a-f]{6}$/i;
 const COL=["#ffffff","#ff5a5f","#4ade80","#facc15","#60a5fa"],ERASE="#12233d";
 const L=[];for(let i=0;i<5;i++)L.push([0,1,2,3,4].map(c=>i*5+c),[0,1,2,3,4].map(r=>r*5+i));L.push([0,6,12,18,24],[4,8,12,16,20]);
@@ -236,7 +236,7 @@ function landing(){
  const steps=h("div","steps",null,x=>[["1","Host on the TV"],["2","Scan or enter the code"],["3","Play together"]].forEach(([k,t],i)=>{if(i)x.append(h("span","arr","→"));x.append(h("div","st",null,d=>d.append(h("b",0,k),h("span",0,t))))}));
  const dock=h("div","gdock",null,x=>{x.append(h("div","mut lbl","Included party games"));x.append(h("div","gl",null,l=>gameList().filter(g=>!hiddenGames().includes(g[2])).forEach(([e,t])=>l.append(h("span","gchip",e+" "+t)))))});
  app.className="land";
- app.replaceChildren(h("button","setlnk","\u2699 Settings",b=>{b.type="button";b.setAttribute("aria-label","Admin settings");b.onclick=openAdmin}),h("div","brandrow",null,r=>r.append(logo("l-land"),h("h1","hero","🎉 Family Celebration Arcade"))),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
+ app.replaceChildren(h("button","setlnk howlnk","📖 How to play",b=>{b.type="button";b.onclick=()=>openHowTo(mob?"play":"host")}),h("button","setlnk","\u2699 Settings",b=>{b.type="button";b.setAttribute("aria-label","Admin settings");b.onclick=openAdmin}),h("div","brandrow",null,r=>r.append(logo("l-land"),h("h1","hero","🎉 Family Celebration Arcade"))),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
   h("div","lcs",null,x=>mob?x.append(joinCard,hostCard):x.append(hostCard,joinCard)),steps,dock);
  if(PRE.length===4)n.focus()}
 const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});

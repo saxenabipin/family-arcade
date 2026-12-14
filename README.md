@@ -11,6 +11,7 @@ One screen hosts on the TV, everyone else joins from their phone with a 4-letter
 - `funny.js` Funny Answers prompts per theme
 - `questions.js` all trivia questions and drawing words (easiest place to contribute)
 - `app.js` game logic, themes (`TH`) and screens
+- `howto.js` in-app "How to play" step-through guide (home screen and host lobby links)
 
 ## Run locally
 Needs a Supabase project (free): copy the Project URL and **publishable** key into `config.js`, then serve the folder (`npx serve` or open `index.html`). Never commit a secret key.
