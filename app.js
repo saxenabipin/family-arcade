@@ -240,7 +240,7 @@ const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
 /* ---------- host logic ---------- */
 async function startHost(){host=true;try{chime.c=chime.c||new(window.AudioContext||window.webkitAudioContext)();chime.c.resume();mkMute()}catch(e){}S={g:"lobby",v:0,th:"general",sel:"trivia",pl:{},code:Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz"[Math.random()*23|0]).join("")};
  if(!await conn(S.code))return fail();R.on("a",onA);setInterval(()=>R.emit("st",S).catch(()=>{}),2000);render()}
-const up=()=>{S.v++;R.emit("st",S).catch(()=>{});render();stRefresh()};
+const up=()=>{S.v++;R.emit("st",S).catch(()=>{});render();stRefresh();if(qrEl&&S.g!=="lobby")qrSet(false)};
 const menu=()=>{S.g="lobby";up()};
 function resetScores(){const ids=Object.keys(S.pl);if(!ids.length)return;ids.forEach(id=>S.pl[id].s=0);up()}
 function removePlayer(id){const p=S.pl[id];if(!p||!confirm("Remove "+p.n+" from the game?"))return;
@@ -405,6 +405,18 @@ function tv(){if(S.g==="final")return h("div","tv",null,w=>w.append(finalView())
   w.append(h("div","row",null,r=>r.append(S.ph==="d"?btn("Reveal / skip",()=>{S.ph="r";up()}):btn("Next drawer",drawRound))))}
  if(S.g!=="lobby")w.append(btn("\u2302 Back to menu",menu,"btn alt small"));return w}
 
+/* enlarge the join QR code in a centred modal */
+let qrEl=null,qrCur="";
+const QRI_OUT='<span class="qr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span>';
+const QRI_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></svg>';
+function qrSet(on){if(!on){if(qrEl){qrEl.remove();qrEl=null}return}if(qrEl||!qrCur)return;
+ const url=location.origin+location.pathname;
+ qrEl=h("div","qr-ov",null,o=>{o.onclick=e=>{if(e.target===o)qrSet(false)};
+  o.append(h("div","qr-card glass",null,c=>{c.setAttribute("role","dialog");c.setAttribute("aria-label","Scan to join");
+   c.append(h("button","qr-x",null,b=>{b.type="button";b.title="Shrink back";b.setAttribute("aria-label","Shrink QR code");b.innerHTML=QRI_IN;b.onclick=()=>qrSet(false)}),
+    h("div","qr-big",null,q=>q.innerHTML=qrCur),h("div","qr-code",null,k=>[...S.code.toUpperCase()].forEach(ch=>k.append(h("span","",ch)))),h("div","mut","Scan with your phone camera to join"))}))});
+ document.body.append(qrEl)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&qrEl)qrSet(false)});
 /* standings chart (expand / minimize) and soft reset confirmation */
 let stOpen=false,stEl=null,stKey="";
 const stSet=v=>{stOpen=v;stKey="";stRefresh()};
@@ -443,7 +455,7 @@ function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel=gm[0].id
  const brand=h("div","brand",null,b=>b.append(logo("l-brand"),h("h1","hero",null,x=>{x.append(T().t,h("small",0,"Scan to join. Everyone plays on their phone."))})));
  const left=h("div","col",null,c=>{
   c.append(
-   h("div","join glass",null,j=>{j.append(h("div","qr",null,q=>q.innerHTML=qr),h("div","jt",null,t=>{t.append(h("div","lbl","Room code"),h("div","code",null,k=>[...S.code.toUpperCase()].forEach(ch=>k.append(h("span",0,ch)))),h("div","url",url.replace(/^https?:\/\//,"")))}))}),
+   h("div","join glass",null,j=>{j.append(h("button","qr",null,q=>{q.type="button";q.title="Tap to enlarge";q.setAttribute("aria-label","Enlarge QR code");q.innerHTML=qr+QRI_OUT;qrCur=qr;q.onclick=()=>qrSet(true)}),h("div","jt",null,t=>{t.append(h("div","lbl","Room code"),h("div","code",null,k=>[...S.code.toUpperCase()].forEach(ch=>k.append(h("span",0,ch)))),h("div","url",url.replace(/^https?:\/\//,"")))}))}),
    h("div","dock glass",null,d=>{d.append(h("h3",0,null,t=>t.append(h("span",0,"Players"),h("b",0,n),n?h("div","dk-act",null,a=>a.append(stBtn(),resetCtl())):null)),h("div","pl",null,pl=>{
     if(!n)pl.append(h("div","empty",null,e=>e.append("Waiting for players",h("span","dots"))));
     ids.forEach(id=>{const p=S.pl[id],nw=!seen[id];seen[id]=1;pl.append(h("div","pc"+(nw?" new":""),null,x=>x.append(av(p.a),h("div","nm",p.n),h("div","psc"+(p.s>0?" has":""),(p.s||0)+" pts"),h("span","rdy","Ready \u2713"),h("button","pc-x","\u2715",b=>{b.type="button";b.title="Remove "+p.n;b.setAttribute("aria-label","Remove "+p.n);b.onclick=()=>removePlayer(id)}))))})}))}))});

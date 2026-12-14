@@ -540,3 +540,15 @@ canvas.cwheel{width:min(150px,42vw);height:min(150px,42vw);border-radius:50%;tou
 @keyframes stgrow{from{transform:scaleX(0)}}
 .st-r b{text-align:right;font-size:1.25em}.st-r.lead .st-t i{background:var(--go)}.st-r.lead b,.st-r.lead .st-n{color:var(--go)}
 @media (prefers-reduced-motion:reduce){.st-t i,.st-ov{animation:none}}
+/* enlarge QR */
+button.qr{border:0;cursor:zoom-in;position:relative;font:inherit;display:block}
+.qr-ic{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(20,24,60,.85);color:#fff;display:grid;place-items:center;line-height:0}
+.qr-ic svg{width:16px;height:16px}button.qr:hover .qr-ic,button.qr:focus-visible .qr-ic{background:var(--rd)}
+.qr-ov{position:fixed;inset:0;z-index:60;background:rgba(4,6,18,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:3vh 3vw;animation:stfade .2s}
+.qr-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:1.2vh;padding:clamp(18px,3vh,36px);max-height:94vh}
+.qr-big{background:#fff;border-radius:24px;padding:clamp(14px,2.4vh,28px);width:min(62vh,82vw);line-height:0;box-shadow:0 0 0 8px color-mix(in srgb,var(--go) 40%,transparent)}
+.qr-big svg{width:100%;height:auto;display:block}
+.qr-code{display:flex;gap:.4em}.qr-code span{font-size:clamp(2rem,6vh,4rem);font-weight:800;letter-spacing:.05em;color:var(--go)}
+.qr-x{align-self:flex-end;margin-bottom:4px;width:46px;height:46px;border-radius:50%;border:1px solid var(--ln);background:var(--cd2);color:var(--fg);cursor:pointer;display:grid;place-items:center}
+.qr-x svg{width:24px;height:24px}.qr-x:hover{background:var(--rd)}
+@media (prefers-reduced-motion:reduce){.qr-ov{animation:none}}
