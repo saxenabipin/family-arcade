@@ -92,9 +92,11 @@ function tabG(c){const hd=hiddenGames(),all=gameList(),on=all.filter(g=>!hd.incl
   E("div","adm-list",null,l=>all.forEach(([e,t,id],i)=>{const vis=!hd.includes(id);l.append(E("div","adm-row",null,r=>add(r,E("div","adm-mvs",null,m=>add(m,arrow("\u25b2","Move "+t+" up",i,-1,i===0),arrow("\u25bc","Move "+t+" down",i,1,i===all.length-1))),E("div","adm-q",null,d=>add(d,E("b",0,(i+1)+". "+e+" "+t),E("small","mut",vis?"Shown on the menu":"Hidden"))),
    E("button","swt"+(vis?" on":""),null,x=>{x.type="button";x.setAttribute("role","switch");x.setAttribute("aria-checked",vis?"true":"false");x.setAttribute("aria-label",t);x.append(E("i"));
     x.onclick=()=>{const oo=A(),cur=hiddenGames();if(vis){if(on.length<=1)return note("At least one game must stay on.",1);oo.gh=[...cur,id]}else oo.gh=cur.filter(z=>z!==id);if(put(oo)){note("");show()}}}))))})),
-  E("div","adm-bar",null,x=>add(x,b("Reset to default order",()=>{const oo=A();delete oo.go;if(put(oo)){note("Order reset.");show()}}))),
-  CU.length<CUMIN?E("p","mut","\u2728 Custom Trivia isn\u2019t on the menu yet: "+CU.length+" of "+CUMIN+" questions written (Questions tab > pick \u201cyours\u201d)."):null,
-  E("p","mut",on.length+" of "+GAMES.length+" games shown.")))}
+  E("div","adm-bar",null,x=>add(x,b("Reset to default order",()=>{if(!confirm("Reset the game menu to the default order? Your custom order will be lost. Shown and hidden games are not changed."))return;const oo=A();delete oo.go;if(put(oo)){note("Order reset.");show()}}))),
+  E("p","mut",on.length+" of "+GAMES.length+" games shown.")),
+  sec("\u2728 Custom Trivia (your own game)",
+   E("p",CU.length>=CUMIN?"adm-ok":"mut",CU.length>=CUMIN?"\u2713 Custom Trivia is ready: "+CU.length+" questions. You can show or hide it in the list above.":"Custom Trivia isn\u2019t on the menu yet: "+CU.length+" of "+CUMIN+" questions written."),
+   E("div","adm-bar",null,x=>add(x,b(CU.length>=CUMIN?"Manage my questions \u2192":"Set up Custom Trivia \u2192",()=>{ST.tab="q";ST.bank="cu";note("");show()},"btn")))))}
 
 /* ---------- bulk question import (paste or file) ---------- */
 const TPL_TXT="# Family Arcade question template\n# Lines that start with # are ignored.\n# One question per block. Leave a blank line between questions.\n# Put * in front of the ONE correct option.\n\nQ: What is the capital of France?\nA) Berlin\nB) Madrid\n*C) Paris\nD) Rome\n\nQ: Which planet is known as the Red Planet?\nA) Venus\n*B) Mars\nC) Jupiter\nD) Saturn\n\n# You can also give the answer on its own line instead of using *\nQ: Who is the youngest person in our family?\nA) Asha\nB) Rohan\nC) Mira\nD) Dev\nAnswer: C\n";
