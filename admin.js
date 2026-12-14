@@ -153,9 +153,9 @@ function bulkSec(bank,onDone){const o0=A();let res={items:[],errs:[]};
   E("pre","adm-pre","Question\tOption A\tOption B\tOption C\tOption D\tCorrect\nWhat is the capital of France?\tBerlin\tMadrid\tParis\tRome\tC"),
   E("h4",0,"Good to know"),
   E("ul","adm-tips",null,u=>["Questions already in this bank are skipped, so you can safely import the same list twice.","Questions with a problem are skipped and listed so you can fix them and paste again.","Questions up to 220 characters, options up to 90.","Want help writing questions? Copy the AI prompt below, add your topic, paste it into any AI chat, then paste the answer back here."].forEach(t=>u.append(E("li",0,t))))));
- return sec("Import many questions at once",E("p","mut","Paste a whole list of questions and answers, or load a file, instead of typing them one by one. They are added to: "+(BANKS().find(x=>x[0]===bank)||[0,bank])[1]+". Change the bank in the Trivia questions box below."),guide,
+ return E("div",0,null,d=>add(d,E("p","mut","Paste a whole list of questions and answers, or load a file, instead of typing them one by one. They are added to: "+(BANKS().find(x=>x[0]===bank)||[0,bank])[1]+". Change the bank in the Trivia questions box below."),guide,
   E("div","adm-bar",null,x=>add(x,b("⬇ Text template",()=>dl("family-arcade-questions-template.txt",TPL_TXT)),b("⬇ Spreadsheet template (.csv)",()=>dl("family-arcade-questions-template.csv",TPL_CSV,"text/csv")),b("📋 Copy AI prompt",()=>copy(AI_PROMPT,"AI prompt copied. Replace [YOUR TOPIC] and paste it into an AI chat.")))),
-  ta,st,iss,E("div","adm-bar",null,x=>add(x,b("Choose a file…",()=>fi.click()),fi,go,b("Clear",()=>{ta.value="";check()}))))}
+  ta,st,iss,E("div","adm-bar",null,x=>add(x,b("Choose a file…",()=>fi.click()),fi,go,b("Clear",()=>{ta.value="";check()})))))}
 
 /* ---------- questions ---------- */
 function tabQ(c){const bank=ST.bank,o=A(),base=BASE.q[bank],del=(o.qd&&o.qd[bank])||[],cus=(o.qa&&o.qa[bank])||[];let q="",edit=null;
@@ -168,15 +168,20 @@ function tabQ(c){const bank=ST.bank,o=A(),base=BASE.q[bank],del=(o.qd&&o.qd[bank
   const item=[t,os,F.r],oo=A();
   if(edit){if(edit.cus)arr(oo,"qa",bank)[edit.i]=item;else{arr(oo,"qd",bank).push(edit.q[0]);arr(oo,"qa",bank).push(item)}}else arr(oo,"qa",bank).push(item);
   if(put(oo)){note(edit?"Question updated.":"Question added.");ST.bank=bank;show()}},"btn");
+ const startEdit=(cus,i,it)=>{edit={cus,i,q:it};F.q.value=it[0];it[1].forEach((x,k)=>F.o[k].value=x);F.r=it[2];radios.forEach((r2,k)=>r2.checked=k===it[2]);saveBtn.textContent="Save changes";addSec.scrollIntoView({behavior:"smooth",block:"center"})};
  const row=(it,cus,i)=>E("div","adm-row",null,r=>{r.append(E("div","adm-q",null,d=>{add(d,E("b",0,it[0]),cus?E("span","adm-badge","custom"):null);d.append(E("ol","adm-ops",null,ol=>it[1].forEach((x,k)=>ol.append(E("li",k===it[2]?"ok":"",x)))))}),
-  E("div","adm-act",null,a=>add(a,b("Edit",()=>{edit={cus,i,q:it};F.q.value=it[0];it[1].forEach((x,k)=>F.o[k].value=x);F.r=it[2];radios.forEach((r2,k)=>r2.checked=k===it[2]);saveBtn.textContent="Save changes";fb.scrollIntoView({behavior:"smooth",block:"center"})}),
+  E("div","adm-act",null,a=>add(a,b("Edit",()=>{if(ST.addMode==="many"){ST.addMode="one";ST.pe=[cus,i,it];show()}else startEdit(cus,i,it)}),
    b("Delete",()=>{const oo=A();if(cus)arr(oo,"qa",bank).splice(i,1);else arr(oo,"qd",bank).push(it[0]);if(put(oo))show()},"btn alt small danger"))))});
  const draw=()=>{list.replaceChildren();let n=0;const m=s=>!q||s[0].toLowerCase().includes(q)||s[1].some(x=>x.toLowerCase().includes(q));
   base.forEach(it=>{if(del.includes(it[0]))return;if(m(it)){n++;list.append(row(it,false,0))}});cus.forEach((it,i)=>{if(m(it)){n++;list.append(row(it,true,i))}});count.textContent=n+" question"+(n===1?"":"s")+" shown • "+(base.length-base.filter(x=>del.includes(x[0])).length+cus.length)+" in this bank"};
  const cuHead=bank==="cu"?sec("Custom Trivia (your own game)",E("p","mut","Write or import at least "+CUMIN+" questions of your own. Once you have "+CUMIN+", the game appears on the host\u2019s menu and you can turn it on or off in the Games tab."),
   E("p",CU.length>=CUMIN?"adm-ok":"adm-warn",CU.length>=CUMIN?"\u2713 "+CU.length+" questions. The game is ready.":CU.length+" of "+CUMIN+" questions. Add "+(CUMIN-CU.length)+" more to unlock the game."),
   E("div","adm-bar",null,x=>{const ni=inp("Game name",A().cn||"");ni.maxLength=24;add(x,ni,b("Save name",()=>{const nn=ni.value.trim();if(!nn)return note("Give the game a name.",1);const oo=A();oo.cn=nn.slice(0,24);if(put(oo)){note("Name saved.");show()}}))})):null;
- add(c,cuHead,bulkSec(bank,show),sec("Trivia questions",E("div","adm-bar",null,x=>add(x,sel(BANKS(),bank,v=>{ST.bank=v;show()}),E("input","in",null,i=>{i.type="search";i.placeholder="Search questions";i.oninput=()=>{q=i.value.toLowerCase();draw()}}),del.length?b("Restore "+del.length+" deleted",()=>{const oo=A();oo.qd[bank]=[];if(put(oo))show()}):null)),count,list),sec(null,fb,E("div","adm-bar",null,x=>add(x,saveBtn,b("Clear form",()=>{edit=null;F.q.value="";F.o.forEach(i=>i.value="");saveBtn.textContent="Add question"})))));draw()}
+ const mode=ST.addMode==="many"?"many":"one";
+ const addSec=sec("Add questions",E("div","adm-tabs",null,t=>[["one","\u270f\ufe0f Add one by one"],["many","\ud83d\udccb Import many"]].forEach(([k,n])=>t.append(E("button","adm-tab"+(mode===k?" on":""),n,x=>{x.type="button";x.setAttribute("aria-pressed",mode===k?"true":"false");x.onclick=()=>{if(mode===k)return;ST.addMode=k;note("");show()}})))),
+  mode==="many"?bulkSec(bank,show):E("div",0,null,d=>add(d,fb,E("div","adm-bar",null,x=>add(x,saveBtn,b("Clear form",()=>{edit=null;F.q.value="";F.o.forEach(i=>i.value="");saveBtn.textContent="Add question"}))))));
+ add(c,cuHead,addSec,sec("Trivia questions",E("div","adm-bar",null,x=>add(x,sel(BANKS(),bank,v=>{ST.bank=v;show()}),E("input","in",null,i=>{i.type="search";i.placeholder="Search questions";i.oninput=()=>{q=i.value.toLowerCase();draw()}}),del.length?b("Restore "+del.length+" deleted",()=>{const oo=A();oo.qd[bank]=[];if(put(oo))show()}):null)),count,list));draw();
+ if(ST.pe){const p=ST.pe;ST.pe=null;setTimeout(()=>startEdit(...p),0)}}
 
 /* ---------- draw words ---------- */
 function tabW(c){const k=ST.wth,o=A(),base=BASE.w[k],del=(o.wd&&o.wd[k])||[],cus=(o.wa&&o.wa[k])||[];
