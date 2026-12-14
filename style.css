@@ -634,3 +634,10 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .fut i{animation-duration:inherit}
 .fuph .in{width:100%}
 .fu-pick{width:100%;text-align:left;justify-content:flex-start;white-space:normal;line-height:1.25}
+
+/* Settings > Games: reorder arrows */
+.adm-mvs{display:flex;flex-direction:column;gap:4px;flex:none}
+.adm-mv{width:30px;height:24px;border-radius:8px;border:1px solid var(--ln);background:rgba(255,255,255,.08);color:var(--fg);cursor:pointer;font-size:.7rem;line-height:1;padding:0}
+.adm-mv:hover:not(:disabled){background:var(--go);color:#1a1200}.adm-mv:disabled{opacity:.25;cursor:default}
+.adm-row{align-items:center}
+.adm-list+.adm-bar{margin-top:14px}

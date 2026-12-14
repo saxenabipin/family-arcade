@@ -204,6 +204,9 @@ function lmSync(){const want=host&&S.g==="lobby"&&music&&!muted,id=YTM[curTh];
  if(want&&id&&!ytBad){lmStop();ytOn(id)}else{ytOff();if(want)lmStart();else lmStop()}}
 
 const GAMES=[["🧠","Family Trivia","trivia"],["🎬","Bollywood Trivia","bw"],["🎱","Bingo","bingo"],["🎨","Draw & Guess","draw"],["🎤","Family Face-Off","ff"],["🤔","Emoji Challenge","emoji"],["😂","Funny Answers","fun"]];
+/* the host can reorder games in Settings > Games; ids not in the saved order (new games) keep their default place after it */
+const byOrder=(arr,idf)=>{const o=ADM.get().go,ox=Array.isArray(o)?o:[],ix=x=>{const i=ox.indexOf(idf(x));return i<0?1e3:i};return arr.map((x,k)=>[x,k]).sort((p,q)=>ix(p[0])-ix(q[0])||p[1]-q[1]).map(x=>x[0])};
+const gameList=()=>byOrder(GAMES,g=>g[2]);
 const hiddenGames=()=>{const gh=(ADM.get().gh||[]).filter(x=>GAMES.some(g=>g[2]===x));return gh.length>=GAMES.length?[]:gh};
 function landing(){
  const mob=PRE.length===4||matchMedia("(pointer:coarse)").matches||innerWidth<760;
@@ -231,7 +234,7 @@ function landing(){
   if(SAVED&&PRE.length!==4)x.append(btn("↩ Rejoin "+SAVED.code.toUpperCase()+" as "+SAVED.n,()=>{myName=SAVED.n;myAv=avv(SAVED.a);doJoin(SAVED.code)},"btn alt small"));
   x.append(pk,phBtn,fi,pv,n,c,btn("Join the game",go,"btn big alt"))});
  const steps=h("div","steps",null,x=>[["1","Host on the TV"],["2","Scan or enter the code"],["3","Play together"]].forEach(([k,t],i)=>{if(i)x.append(h("span","arr","→"));x.append(h("div","st",null,d=>d.append(h("b",0,k),h("span",0,t))))}));
- const dock=h("div","gdock",null,x=>{x.append(h("div","mut lbl","Included party games"));x.append(h("div","gl",null,l=>GAMES.filter(g=>!hiddenGames().includes(g[2])).forEach(([e,t])=>l.append(h("span","gchip",e+" "+t)))))});
+ const dock=h("div","gdock",null,x=>{x.append(h("div","mut lbl","Included party games"));x.append(h("div","gl",null,l=>gameList().filter(g=>!hiddenGames().includes(g[2])).forEach(([e,t])=>l.append(h("span","gchip",e+" "+t)))))});
  app.className="land";
  app.replaceChildren(h("button","setlnk","\u2699 Settings",b=>{b.type="button";b.setAttribute("aria-label","Admin settings");b.onclick=openAdmin}),h("div","brandrow",null,r=>r.append(logo("l-land"),h("h1","hero","🎉 Family Celebration Arcade"))),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
   h("div","lcs",null,x=>mob?x.append(joinCard,hostCard):x.append(hostCard,joinCard)),steps,dock);
@@ -601,7 +604,7 @@ const GM0=()=>[
  {id:"ff",n:"Family Face-Off",tg:"Families battle to name the top survey answers on the big board.",d:"~20 min",p:"4+ players",c:"#ff9f43",ic:'<rect x="24" y="8" width="16" height="30" rx="8"/><path d="M16 30a16 16 0 0 0 32 0M32 46v10M22 56h20"/>',go:ffStart},
  {id:"emoji",n:"Emoji Challenge",tg:"Decode emoji clues for movies, songs and famous people before the hints run out.",d:"~15 min",p:"2+ players",c:"#5ec8ff",ic:'<circle cx="32" cy="32" r="24"/><path d="M22 38a12 12 0 0 0 20 0"/><circle cx="24" cy="26" r="2.500" fill="currentColor"/><circle cx="40" cy="26" r="2.500" fill="currentColor"/>',go:emStart},
  {id:"fun",n:"Funny Answers",tg:"Everyone writes a funny answer to the same question, then votes for the best one.",d:"~12 min",p:"3+ players",c:"#b8f15b",ic:'<path d="M10 12h44a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30l-12 10V44h-8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path d="M22 27h.5M42 27h.5M22 32a10 10 0 0 0 20 0"/>',go:fuStart}].concat(CU.length>=CUMIN?[{id:"cu",n:CUN,tg:"Your own questions, written by the host. "+CU.length+" in the bank.",d:"~15 min",p:"2+ players",c:"#ffb347",ic:'<path d="M32 8l6 14 15 1-11.500 10 3.500 15L32 40.500 18.500 48 22 33 10.500 23l15-1z"/>',go:()=>pickQ("cu")}]:[]);
-const GM=()=>{const hd=hiddenGames(),l=GM0().filter(g=>!hd.includes(g.id));return l.length?l:GM0()};
+const GM=()=>{const hd=hiddenGames(),l=byOrder(GM0(),g=>g.id).filter(g=>!hd.includes(g.id));return l.length?l:byOrder(GM0(),g=>g.id)};
 function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel=gm[0].id;const g0=gm.find(g=>g.id===S.sel);
  const url=location.origin+location.pathname+"?join="+S.code.toUpperCase();
  let qr="";try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){console.error(e)}

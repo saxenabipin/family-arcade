@@ -85,11 +85,14 @@ function show(){body.replaceChildren();
  const c=E("div","adm-body");body.append(c);({g:tabG,q:tabQ,w:tabW,m:tabM,p:tabP,v:tabV,b:tabB,s:tabS})[ST.tab](c)}
 
 /* ---------- games ---------- */
-function tabG(c){const hd=hiddenGames(),on=GAMES.filter(g=>!hd.includes(g[2]));
- add(c,sec("Games on the menu",E("p","mut","Turn games on or off. A hidden game disappears from the host\u2019s game menu and from the list on the first page. At least one game must stay on."),
-  E("div","adm-list",null,l=>GAMES.forEach(([e,t,id])=>{const vis=!hd.includes(id);l.append(E("div","adm-row",null,r=>add(r,E("div","adm-q",null,d=>add(d,E("b",0,e+" "+t),E("small","mut",vis?"Shown on the menu":"Hidden"))),
+function tabG(c){const hd=hiddenGames(),all=gameList(),on=all.filter(g=>!hd.includes(g[2])),ids=all.map(g=>g[2]);
+ const move=(i,d)=>{const j=i+d;if(j<0||j>=ids.length)return;const n=ids.slice();[n[i],n[j]]=[n[j],n[i]];const oo=A();oo.go=n;if(put(oo)){note("");show()}};
+ const arrow=(t,lbl,i,d,off)=>E("button","adm-mv",t,x=>{x.type="button";x.setAttribute("aria-label",lbl);x.title=lbl;x.disabled=off;x.onclick=()=>move(i,d)});
+ add(c,sec("Games on the menu",E("p","mut","Turn games on or off, and use the arrows to choose the order they appear on the host\u2019s game menu (the first one is top left). A hidden game disappears from the menu and from the list on the first page. At least one game must stay on."),
+  E("div","adm-list",null,l=>all.forEach(([e,t,id],i)=>{const vis=!hd.includes(id);l.append(E("div","adm-row",null,r=>add(r,E("div","adm-mvs",null,m=>add(m,arrow("\u25b2","Move "+t+" up",i,-1,i===0),arrow("\u25bc","Move "+t+" down",i,1,i===all.length-1))),E("div","adm-q",null,d=>add(d,E("b",0,(i+1)+". "+e+" "+t),E("small","mut",vis?"Shown on the menu":"Hidden"))),
    E("button","swt"+(vis?" on":""),null,x=>{x.type="button";x.setAttribute("role","switch");x.setAttribute("aria-checked",vis?"true":"false");x.setAttribute("aria-label",t);x.append(E("i"));
     x.onclick=()=>{const oo=A(),cur=hiddenGames();if(vis){if(on.length<=1)return note("At least one game must stay on.",1);oo.gh=[...cur,id]}else oo.gh=cur.filter(z=>z!==id);if(put(oo)){note("");show()}}}))))})),
+  E("div","adm-bar",null,x=>add(x,b("Reset to default order",()=>{const oo=A();delete oo.go;if(put(oo)){note("Order reset.");show()}}))),
   CU.length<CUMIN?E("p","mut","\u2728 Custom Trivia isn\u2019t on the menu yet: "+CU.length+" of "+CUMIN+" questions written (Questions tab > pick \u201cyours\u201d)."):null,
   E("p","mut",on.length+" of "+GAMES.length+" games shown.")))}
 
@@ -172,7 +175,7 @@ function tabS(c){const cu=E("input","in",null,i=>{i.type="password";i.placeholde
     return E("div",0,null,d=>add(d,pc,b(A().rk?"Make a new recovery key":"Create recovery key",async()=>{const oo=A();if(!(await chkpw(pc.value,oo.pw)))return note("The current password isn\u2019t right.",1);const k=await newKey(oo);if(put(oo))keyScreen(k,show,"Your new recovery key")},"btn")))})()))}
 
 /* ---------- open / close ---------- */
-function close(){if(ov){ov.remove();ov=null}const gl=document.querySelector(".gl");if(gl)gl.replaceChildren(...GAMES.filter(g=>!hiddenGames().includes(g[2])).map(([e,t])=>E("span","gchip",e+" "+t)));document.body.style.overflow="";document.removeEventListener("keydown",esc)}
+function close(){if(ov){ov.remove();ov=null}const gl=document.querySelector(".gl");if(gl)gl.replaceChildren(...gameList().filter(g=>!hiddenGames().includes(g[2])).map(([e,t])=>E("span","gchip",e+" "+t)));document.body.style.overflow="";document.removeEventListener("keydown",esc)}
 const esc=e=>{if(e.key==="Escape")close()};
 window.faAdmin=function(){if(ov)return;ov=E("div","adm");msgEl=E("div","adm-msg");body=E("div","adm-main");
  add(ov,E("div","adm-top",null,t=>add(t,E("h2",0,"⚙ Admin settings"),E("button","adm-x","✕ Close",x=>{x.type="button";x.onclick=close}))),msgEl,body);
