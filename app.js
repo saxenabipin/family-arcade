@@ -241,8 +241,23 @@ const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
 async function startHost(){host=true;try{chime.c=chime.c||new(window.AudioContext||window.webkitAudioContext)();chime.c.resume();mkMute()}catch(e){}S={g:"lobby",v:0,th:"general",sel:"trivia",pl:{},code:Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz"[Math.random()*23|0]).join("")};
  if(!await conn(S.code))return fail();R.on("a",onA);setInterval(()=>R.emit("st",S).catch(()=>{}),2000);render()}
 const up=()=>{S.v++;R.emit("st",S).catch(()=>{});render();stRefresh();if(qrEl&&S.g!=="lobby")qrSet(false)};
-const menu=()=>{S.g="lobby";up()};
-function resetScores(){const ids=Object.keys(S.pl);if(!ids.length)return;ids.forEach(id=>S.pl[id].s=0);up()}
+/* scores earned in a game are only kept if the game finishes; leaving mid-game restores the scores from when it started */
+let SBASE=null,exitAsk="",exitT;
+const snap=()=>{SBASE={};Object.entries(S.pl).forEach(([id,p])=>SBASE[id]=p.s||0)};
+const launch=f=>()=>{snap();f()};
+const rollback=()=>{if(SBASE)Object.entries(S.pl).forEach(([id,p])=>p.s=SBASE[id]||0)};
+const finished=()=>S.g==="final"||(S.g==="bingo"&&S.done);
+const inPlay=()=>S.g==="bingo"?(S.ph==="play"&&!S.done&&S.called.length>0):S.g==="trivia"||S.g==="draw"?true:S.g==="ff"?S.ph!=="setup":false;
+const menu=()=>{if(!finished())rollback();SBASE=null;exitAsk="";S.g="lobby";up()};
+function exitBar(){const ask=exitAsk;
+ const set=v=>{exitAsk=v;clearTimeout(exitT);if(v)exitT=setTimeout(()=>{exitAsk="";render()},8000);render()};
+ const run=k=>{exitAsk="";if(k==="end"){rollback();S.done=true;S.msg="Game ended by the host. Points from this game were removed.";up()}else if(k==="finish")finish();else menu()};
+ const click=k=>inPlay()?set(k):run(k);
+ const xb=(t,k)=>h("button","xb",t,b=>{b.type="button";b.onclick=()=>click(k)});
+ const Q={end:["End this game? Points earned in it will be removed.","Yes, end game"],menu:["Leave to the menu? Points earned in this game will be removed.","Yes, leave"],finish:["Finish the game and show the results?","Yes, finish"]};
+ return h("div","xbar",null,b=>{if(ask&&Q[ask]){b.append(h("span","xq",Q[ask][0]),h("button","xy",Q[ask][1],x=>{x.type="button";x.onclick=()=>run(ask)}),h("button","xn","Keep playing",x=>{x.type="button";x.onclick=()=>set("")}))}
+  else{if(S.g==="bingo"&&!S.done)b.append(xb("End game","end"));if(S.g==="draw")b.append(xb("\ud83c\udfc1 Finish game","finish"));b.append(xb("\u2302 Back to menu","menu"))}})}
+function resetScores(){const ids=Object.keys(S.pl);if(!ids.length)return;if(SBASE)Object.keys(SBASE).forEach(k=>SBASE[k]=0);ids.forEach(id=>S.pl[id].s=0);up()}
 function removePlayer(id){const p=S.pl[id];if(!p||!confirm("Remove "+p.n+" from the game?"))return;
  const wasDrawer=S.g==="draw"&&S.ph==="d"&&S.dr===id;delete S.pl[id];S.kk=(S.kk||[]).concat(id);
  if(A[id]){delete A[id];S.na=Object.keys(A).length;S.an=Object.keys(A)}
@@ -403,7 +418,7 @@ function tv(){if(S.g==="final")return h("div","tv",null,w=>w.append(finalView())
   h("div","gs",null,g=>(S.gl||[]).forEach(x=>g.append(h("div",0,x.n+": "+x.t)))));
   if(S.ph==="r")w.append(h("div","win","The word was \u201c"+S.w+"\u201d"+(S.by?" \u00b7 "+S.by+" got it! \ud83c\udf89":"")));
   w.append(h("div","row",null,r=>r.append(S.ph==="d"?btn("Reveal / skip",()=>{S.ph="r";up()}):btn("Next drawer",drawRound))))}
- if(S.g!=="lobby")w.append(btn("\u2302 Back to menu",menu,"btn alt small"));return w}
+ if(S.g!=="lobby"&&S.g!=="final")w.append(exitBar());return w}
 
 /* enlarge the join QR code in a centred modal */
 let qrEl=null,qrCur="";
@@ -463,7 +478,7 @@ function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel=gm[0].id
   c.append(h("div","bento",null,b=>gm.forEach(g=>b.append(h("button","gt"+(g.id===S.sel?" sel":""),null,t=>{t.style.setProperty("--tc",g.c);t.onclick=()=>{S.sel=g.id;up()};
    t.append(h("span","ic",null,i=>i.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'+g.ic+"</svg>"),h("div","gn",g.n),h("div","tg",g.tg),h("div","bd",null,d=>d.append(h("i",0,g.p),h("i",0,g.d))),h("span","ck","\u2713"))})))),
    h("div","prev glass",null,p=>p.append(h("div","pt",null,t=>t.append(h("h2",0,g0.n),h("p",0,n>=2?n+" players are ready.":n===1?"One player so far. Games are better with 2 or more.":"Waiting for the first player to scan the code."))),
-    btn(n>=2?"\u25b6  Start game":"Waiting for at least 2 players",g0.go,"btn cta"),n===1?btn("Start anyway",g0.go,"btn alt small"):"")))});
+    btn(n>=2?"\u25b6  Start game":"Waiting for at least 2 players",launch(g0.go),"btn cta"),n===1?btn("Start anyway",launch(g0.go),"btn alt small"):"")))});
  const b=right.querySelector(".cta");if(b)b.disabled=n<2;
  return h("div","lobv",null,v=>v.append(brand,h("div","stage",null,s=>s.append(left,right))))}
 
@@ -526,7 +541,7 @@ function bingoPick(){const n=S.pat.length;
 function bingoPlay(){return h("div",0,null,w=>w.append(h("div","bhead",null,t=>{t.append(h("div","ball"+(S.last?"":" idle"),null,b=>{b.append(h("small",0,S.last?"BINGO"[(S.last-1)/15|0]:"🎱"),h("b",0,S.last||"Ready?"))}),h("div","rec",null,r=>S.called.slice(-6,-1).reverse().forEach(n=>r.append(h("div","bn on",n)))),pwall())}),
   h("div",S.done?"win":"mut",S.msg||"Called "+S.called.length+" of 75"),
   h("div","bb",null,g=>{for(let r=0;r<5;r++){g.append(h("div","bl","BINGO"[r]));for(let c=1;c<=15;c++){const n=r*15+c;g.append(h("div","bn"+(S.called.includes(n)?" on":"")+(n===S.last?" cur":""),n))}}}),
-  h("div","row",null,r=>{if(S.done)r.append(btn("New game",bingo,"btn alt"));else r.append(btn("Draw a number",drawNum),btn("End game",()=>{S.done=true;S.msg="Game ended by the host.";up()},"btn alt small"))})))}
+  h("div","row",null,r=>{if(S.done)r.append(btn("New game",launch(bingo),"btn alt"));else r.append(btn("Draw a number",drawNum))})))}
 function mk(){const c=Array(25).fill(0);for(let k=0;k<5;k++)Array.from({length:15},(_,i)=>k*15+i+1).sort(()=>Math.random()-.5).slice(0,5).forEach((n,r)=>c[r*5+k]=n);c[12]=0;return c}
 const GI=h("input","in");GI.placeholder="Type your guess";GI.maxLength=30;
 let myGuess="",myGuessRd=-1;

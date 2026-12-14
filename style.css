@@ -561,3 +561,9 @@ button.cell.on:disabled:not(.star){background:var(--rd);color:#fff}
 button.cell.nope{background:#ff1f3d!important;color:#fff!important;border-color:#ffb3bd;box-shadow:0 0 22px #ff1f3d;animation:cshake .5s}
 @keyframes cshake{0%,100%{transform:translateX(0)}15%{transform:translateX(-9px)}30%{transform:translateX(9px)}45%{transform:translateX(-7px)}60%{transform:translateX(7px)}75%{transform:translateX(-3px)}90%{transform:translateX(3px)}}
 @media (prefers-reduced-motion:reduce){button.cell.nope{animation:none}}
+/* host exit controls: small, quiet, kept away from the main action */
+.xbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:10px;border-top:1px solid var(--ln)}
+.xb,.xy,.xn{font:inherit;font-size:.74em;border-radius:99px;padding:5px 12px;cursor:pointer;border:1px solid var(--ln);background:transparent;color:var(--mu);opacity:.8}
+.xb:hover,.xb:focus-visible,.xn:hover{opacity:1;background:var(--cd)}
+.xq{font-size:.8em;color:var(--fg)}
+.xy{border-color:rgba(255,120,140,.6);background:rgba(255,100,130,.18);color:#ffc2cd;opacity:1}.xy:hover{background:rgba(255,100,130,.32)}
