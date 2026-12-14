@@ -670,3 +670,10 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .setlnk.howlnk{right:auto;left:14px}
 @media(max-width:640px){.ht-step{grid-template-columns:1fr;text-align:center;min-height:0}.ht-big{margin:0 auto;width:88px;font-size:3rem;border-radius:22px}.ht-nav{flex-wrap:wrap}.ht-dots{order:3;flex-basis:100%}.ht-nav .btn{flex:1}.ht-ov{padding:2vh 3vw}}
 @media(prefers-reduced-motion:reduce){.ht-step{animation:none}}
+
+/* join card hidden until a room code is known */
+.lcs.solo{grid-template-columns:minmax(0,560px);justify-content:center}
+.joinlnk{display:block;margin:14px auto 0;background:none;border:0;color:var(--fg);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;opacity:.85;cursor:pointer;padding:10px 14px}
+.joinlnk:hover,.joinlnk:focus-visible{opacity:1}
+.joinlnk[hidden]{display:none}
+@media(min-width:761px){.lcs.solo .lc .btn.sq{width:min(100%,360px);height:110px;aspect-ratio:auto}}

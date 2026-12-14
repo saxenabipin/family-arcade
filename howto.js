@@ -14,7 +14,7 @@ const TR=[
  ["🏆","Crown the champion","Tap Standings at any time to see who leads, overall and game by game. Reset scores gives everyone a fresh start for round two.","Cheer loudly for last place too. It is a family party."]
 ]},
 {id:"play",tab:"📱 Join & play",lead:"Your phone is your controller. Six steps to get in and start winning.",steps:[
- ["📷","Find the door","Point your phone camera at the QR code on the TV and tap the link that appears. Or open "+HOST+" and type the 4-letter room code by hand.","No code on the screen yet? The host needs to tap Start the party first."],
+ ["📷","Find the door","Point your phone camera at the QR code on the TV and tap the link that appears. Or open "+HOST+", tap Joining a game? and type the 4-letter room code. A laptop works the same way.","No code on the screen yet? The host needs to tap Start the party first."],
  ["✨","Make yourself known","Type a nickname and pick an avatar, or tap Use my photo for a headshot. The app removes the photo background on your own phone, and the photo is only used for this game.","Short and funny nicknames get the biggest cheers."],
  ["🚪","Walk in","Tap Join the game. Your name lands on the TV with a Ready tick. Now wait for the host to pick a game.","Most phones give a little buzz when you are in."],
  ["🎯","Play from your phone","Your phone turns into the controller: pick answers, draw with your finger, vote for the funniest answer, tap numbers on your bingo card. The big screen shows all the action.","Keep one eye on the TV. The best moments happen there."],

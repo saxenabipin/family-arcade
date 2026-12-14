@@ -78,7 +78,7 @@ async function doJoin(code){
  const leave=()=>{LS.del();location.href=location.pathname};
  const removed=()=>{LS.del();S={g:"lobby",v:99999,pl:{}};app.className="";app.replaceChildren(h("h2","hero","\ud83d\udc4b You\u2019ve been removed"),h("p","mut","The host removed you from this game."),btn("Back to the start",leave,"btn"))};
  app.replaceChildren(h("p","mut","Connecting… waiting for the TV."),btn("Cancel",leave,"btn alt small"));
- setTimeout(()=>{if(S.v<0)app.insertBefore(h("p","mut","Still looking. Check the code, and make sure the TV page is open on its lobby screen."),app.lastChild)},8000)}
+ setTimeout(()=>{if(S.v<0)app.insertBefore(h("p","mut","Room "+code.toUpperCase()+" isn\u2019t open yet. Check the code, and ask the host to tap Start the party on the TV."),app.lastChild)},5000)}
 /* ---------- lobby ambience: a subtle themed canvas animation behind the game menu (host lobby only) ---------- */
 const FX={cv:null,x:null,raf:0,th:"",on:false,st:null,last:0,t:0},rnd=(a,b)=>a+Math.random()*(b-a);
 const glow=(x,X,Y,R,c,al)=>{const g=x.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,"rgba("+c+","+al+")");g.addColorStop(1,"rgba("+c+",0)");x.fillStyle=g;x.beginPath();x.arc(X,Y,R,0,7);x.fill()};
@@ -235,9 +235,13 @@ function landing(){
   x.append(pk,phBtn,fi,pv,n,c,btn("Join the game",go,"btn big alt"))});
  const steps=h("div","steps",null,x=>[["1","Host on the TV"],["2","Scan or enter the code"],["3","Play together"]].forEach(([k,t],i)=>{if(i)x.append(h("span","arr","→"));x.append(h("div","st",null,d=>d.append(h("b",0,k),h("span",0,t))))}));
  const dock=h("div","gdock",null,x=>{x.append(h("div","mut lbl","Included party games"));x.append(h("div","gl",null,l=>gameList().filter(g=>!hiddenGames().includes(g[2])).forEach(([e,t])=>l.append(h("span","gchip",e+" "+t)))))});
+ /* the Join card stays hidden until someone has a room code (QR link) or taps "Joining a game?" */
+ let showJ=PRE.length===4||!!SAVED;const lcs=h("div","lcs"+(showJ?"":" solo")),jl=h("button","joinlnk",null,b=>{b.type="button"});
+ const drawL=()=>{lcs.className="lcs"+(showJ?"":" solo");lcs.replaceChildren(...(!showJ?[hostCard]:mob?[joinCard,hostCard]:[hostCard,joinCard]));jl.hidden=showJ;jl.textContent="Joining a game? Enter your room code";jl.setAttribute("aria-label","Joining a game? Show the join form")};
+ jl.onclick=()=>{showJ=true;drawL();c.focus()};drawL();
  app.className="land";
  app.replaceChildren(h("button","setlnk howlnk","📖 How to play",b=>{b.type="button";b.onclick=()=>openHowTo(mob?"play":"host")}),h("button","setlnk","\u2699 Settings",b=>{b.type="button";b.setAttribute("aria-label","Admin settings");b.onclick=openAdmin}),h("div","brandrow",null,r=>r.append(logo("l-land"),h("h1","hero","🎉 Family Celebration Arcade"))),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
-  h("div","lcs",null,x=>mob?x.append(joinCard,hostCard):x.append(hostCard,joinCard)),steps,dock);
+  lcs,jl,steps,dock);
  if(PRE.length===4)n.focus()}
 const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
 
