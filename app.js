@@ -3,7 +3,7 @@ const logo=c=>h("img","logo "+(c||""),null,i=>{i.src="logo.webp";i.alt="Family A
 const h=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(f)f(e);return e};
 const btn=(x,f,c="btn")=>h("button",c,x,e=>e.onclick=f);
 const sh=b=>b.map(q=>{const o=q[1].map((t,i)=>[t,i===q[2]]).sort(()=>Math.random()-.5);return[q[0],o.map(x=>x[0]),o.findIndex(x=>x[1])]}).sort(()=>Math.random()-.5);
-const TH={christmas:{n:"Christmas",e:"\ud83c\udf84",f:"\u2744\ufe0f",t:"Family Christmas Arcade",g:"🎄🎁⛄🔔🦌⭐",q:QC,w:WC},newyear:{n:"New Year",e:"\ud83c\udf86",f:"\u2728",t:"New Year Party Arcade",g:"🥂🎆🎊🎇🍾✨",q:QN,w:WN},diwali:{n:"Diwali",e:"\ud83e\ude94",f:"\ud83e\ude94",t:"Diwali Family Arcade",g:"🪔🎇🪷🍬🪔✨",q:QD,w:WD},holi:{n:"Holi",e:"\ud83c\udfa8",f:"\ud83c\udf38",t:"Holi Party Arcade",g:"🎨🌸💦🌈🎉🌺",q:QH,w:WH},general:{n:"General",e:"\ud83c\udf89",f:"\u2b50",t:"Family Game Night",g:"🎉🎈🎲🎯🃏🎵",q:QG,w:WG}};
+const TH={christmas:{n:"Christmas",e:"\ud83c\udf84",f:"\u2744\ufe0f",t:"Family Christmas Arcade",g:"🎄🎁⛄🔔🦌⭐",q:QC,w:WC},newyear:{n:"New Year",e:"\ud83c\udf86",f:"\u2728",t:"New Year Party Arcade",g:"🥂🎆🎊🎇🍾✨",q:QN,w:WN},diwali:{n:"Diwali",e:"\ud83e\ude94",f:"\ud83e\ude94",t:"Diwali Family Arcade",g:"🪔🎇🪷🍬🪔✨",q:QD,w:WD},holi:{n:"Holi",e:"\ud83c\udfa8",f:"\ud83c\udf38",t:"Holi Party Arcade",g:"🎨🌸💦🌈🎉🌺",q:QH,w:WH},general:{n:"General",e:"\ud83c\udf89",f:"\u2b50",t:"Family Arcade",g:"🎉🎈🎲🎯🃏🎵",q:QG,w:WG}};
 let Q=QG,W=WG,curTh="";
 const T=()=>TH[S.th]||TH.general;
 const fl=h("div","fl"),gar=h("div","gar"),bkp=h("div","bkp");bkp.append(h("i","bk-img"),h("i","bk-beam"),h("i","bk-fx"));document.body.prepend(bkp);document.body.append(h("footer","cpy","Copyright "+new Date().getFullYear()+" LexingtonFam. All rights reserved"));document.body.prepend(fl);document.body.append(gar);
@@ -240,9 +240,9 @@ const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
 /* ---------- host logic ---------- */
 async function startHost(){host=true;try{chime.c=chime.c||new(window.AudioContext||window.webkitAudioContext)();chime.c.resume();mkMute()}catch(e){}S={g:"lobby",v:0,th:"general",sel:"trivia",pl:{},code:Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz"[Math.random()*23|0]).join("")};
  if(!await conn(S.code))return fail();R.on("a",onA);setInterval(()=>R.emit("st",S).catch(()=>{}),2000);render()}
-const up=()=>{S.v++;R.emit("st",S).catch(()=>{});render()};
+const up=()=>{S.v++;R.emit("st",S).catch(()=>{});render();stRefresh()};
 const menu=()=>{S.g="lobby";up()};
-function resetScores(){const ids=Object.keys(S.pl);if(!ids.length||!confirm("Reset everyone\u2019s score to zero?"))return;ids.forEach(id=>S.pl[id].s=0);up()}
+function resetScores(){const ids=Object.keys(S.pl);if(!ids.length)return;ids.forEach(id=>S.pl[id].s=0);up()}
 function removePlayer(id){const p=S.pl[id];if(!p||!confirm("Remove "+p.n+" from the game?"))return;
  const wasDrawer=S.g==="draw"&&S.ph==="d"&&S.dr===id;delete S.pl[id];S.kk=(S.kk||[]).concat(id);
  if(A[id]){delete A[id];S.na=Object.keys(A).length;S.an=Object.keys(A)}
@@ -405,11 +405,29 @@ function tv(){if(S.g==="final")return h("div","tv",null,w=>w.append(finalView())
   w.append(h("div","row",null,r=>r.append(S.ph==="d"?btn("Reveal / skip",()=>{S.ph="r";up()}):btn("Next drawer",drawRound))))}
  if(S.g!=="lobby")w.append(btn("\u2302 Back to menu",menu,"btn alt small"));return w}
 
+/* standings chart (expand / minimize) and soft reset confirmation */
+let stOpen=false,stEl=null,stKey="";
+const stSet=v=>{stOpen=v;stKey="";stRefresh()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&stOpen)stSet(false)});
+const stBtn=()=>h("button","btn alt small st-btn","📊 Standings",b=>{b.type="button";b.title="Show standings as a chart";b.onclick=()=>stSet(true)});
+function stRefresh(){if(!stOpen){if(stEl){stEl.remove();stEl=null}return}
+ const ps=Object.values(S.pl).sort((x,y)=>y.s-x.s),key=ps.map(p=>p.n+":"+p.s+":"+p.a).join("|");
+ if(stEl&&key===stKey)return;stKey=key;
+ const mx=Math.max(1,...ps.map(p=>p.s)),top=ps.length&&ps[0].s>0?ps[0].s:-1;
+ if(!stEl){stEl=h("div","st-ov");stEl.onclick=e=>{if(e.target===stEl)stSet(false)};document.body.append(stEl)}
+ stEl.replaceChildren(h("div","st-card glass",null,c=>{c.setAttribute("role","dialog");c.setAttribute("aria-label","Standings");
+  c.append(h("div","st-h",null,t=>t.append(h("h2","","Standings"),btn("↘ Minimize",()=>stSet(false),"btn alt small"))),
+   ps.length?h("div","st-bars",null,b=>ps.forEach((p,i)=>b.append(h("div","st-r"+(p.s===top?" lead":""),null,r=>r.append(h("span","st-n",i+1+""),av(p.a,40),h("em","",p.n),h("div","st-t",null,t=>t.append(h("i","",null,f=>f.style.width=(p.s>0?Math.max(p.s/mx*100,3):0)+"%"))),h("b","",p.s+"")))))):h("p","mut","No players yet."),
+   top<0&&ps.length?h("p","mut","No points yet. Bars grow as players score."):"")}))}
+function resetCtl(){return h("span","rsc",null,w=>{let t;
+ const idle=()=>{clearTimeout(t);w.replaceChildren(h("button","rs-link","↺ Reset scores",b=>{b.type="button";b.onclick=ask}))},
+ ask=()=>{w.replaceChildren(h("span","rs-q","Reset all scores to 0?"),h("button","rs-y","Yes, reset",b=>{b.type="button";b.onclick=()=>{idle();resetScores()}}),h("button","rs-n","Cancel",b=>{b.type="button";b.onclick=idle}));t=setTimeout(idle,7000)};
+ idle()})}
 let lbEl=null;
 function lbUpdate(on){if(!on){if(lbEl){lbEl.remove();lbEl=null}return}
  if(!lbEl){lbEl=h("aside","lb glass");lbEl.setAttribute("aria-label","Scoreboard");document.body.append(lbEl)}
  const ps=Object.values(S.pl).sort((x,y)=>y.s-x.s),top=ps.length&&ps[0].s>0?ps[0].s:-1;
- lbEl.replaceChildren(h("h3",0,"Scores"),h("ol",0,null,l=>ps.forEach((p,i)=>l.append(h("li",p.s===top?"lead":"",null,r=>r.append(h("span",0,i+1),av(p.a,34),h("em",0,p.n),h("b",0,p.s)))))),ps.length?h("button","btn alt small lb-rs","\u21ba Reset scores",b=>{b.type="button";b.onclick=resetScores}):null)}
+ lbEl.replaceChildren(h("h3",0,"Scores"),h("ol",0,null,l=>ps.forEach((p,i)=>l.append(h("li",p.s===top?"lead":"",null,r=>r.append(h("span",0,i+1),av(p.a,34),h("em",0,p.n),h("b",0,p.s)))))),ps.length?h("div","lb-act",null,a=>a.append(stBtn(),resetCtl())):null)}
 const seen={};
 const GM0=()=>[
  {id:"trivia",n:"Family Trivia",tg:T().n+" questions for every age. Faster answers score more.",d:"~15 min",p:"2+ players",c:"var(--go)",ic:'<path d="M10 12h44a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30l-12 10V44h-8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path d="M26 26a6 6 0 1 1 8 5.6c-1.4.7-2 1.6-2 3.4"/><path d="M32 39v.5"/>',go:()=>pickQ("trivia")},
@@ -426,7 +444,7 @@ function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel=gm[0].id
  const left=h("div","col",null,c=>{
   c.append(
    h("div","join glass",null,j=>{j.append(h("div","qr",null,q=>q.innerHTML=qr),h("div","jt",null,t=>{t.append(h("div","lbl","Room code"),h("div","code",null,k=>[...S.code.toUpperCase()].forEach(ch=>k.append(h("span",0,ch)))),h("div","url",url.replace(/^https?:\/\//,"")))}))}),
-   h("div","dock glass",null,d=>{d.append(h("h3",0,null,t=>t.append(h("span",0,"Players"),h("b",0,n),n?h("button","btn alt small dk-rs","\u21ba Reset scores",b=>{b.type="button";b.onclick=resetScores}):null)),h("div","pl",null,pl=>{
+   h("div","dock glass",null,d=>{d.append(h("h3",0,null,t=>t.append(h("span",0,"Players"),h("b",0,n),n?h("div","dk-act",null,a=>a.append(stBtn(),resetCtl())):null)),h("div","pl",null,pl=>{
     if(!n)pl.append(h("div","empty",null,e=>e.append("Waiting for players",h("span","dots"))));
     ids.forEach(id=>{const p=S.pl[id],nw=!seen[id];seen[id]=1;pl.append(h("div","pc"+(nw?" new":""),null,x=>x.append(av(p.a),h("div","nm",p.n),h("div","psc"+(p.s>0?" has":""),(p.s||0)+" pts"),h("span","rdy","Ready \u2713"),h("button","pc-x","\u2715",b=>{b.type="button";b.title="Remove "+p.n;b.setAttribute("aria-label","Remove "+p.n);b.onclick=()=>removePlayer(id)}))))})}))}))});
  const right=h("div","col",null,c=>{
