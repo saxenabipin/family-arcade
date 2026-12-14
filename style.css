@@ -711,3 +711,12 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .ball{flex:0 0 auto;min-width:clamp(110px,19vh,260px)}
 .rec{flex:0 0 auto}.rec .bn{flex:0 0 auto}
 @media(max-width:900px){#app.inl .tv>.gbar{position:static;max-width:none;justify-content:center}#app.inl .tv:not(.kbc)::before{display:none}#app.inl .bhead .pwall{position:static;max-width:none}}
+
+/* bulk question import */
+.adm-help{background:rgba(0,0,0,.2);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;margin:8px 0}
+.adm-help summary{cursor:pointer;font-weight:700}
+.adm-pre{background:rgba(0,0,0,.35);border-radius:10px;padding:10px 12px;margin:6px 0 10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-x:auto;color:var(--fg)}
+.adm-tips{margin:4px 0 10px;padding-left:1.3em;color:var(--mu);font-size:.92em;line-height:1.5}
+.adm-issues{margin:4px 0 8px;padding-left:1.2em;color:#ffb347;font-size:.88em;line-height:1.5}
+.adm-bulk{max-width:none;width:100%;text-align:left;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}
+.adm-help{text-align:left}.adm-pre{text-align:left}

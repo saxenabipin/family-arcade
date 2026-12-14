@@ -96,6 +96,67 @@ function tabG(c){const hd=hiddenGames(),all=gameList(),on=all.filter(g=>!hd.incl
   CU.length<CUMIN?E("p","mut","\u2728 Custom Trivia isn\u2019t on the menu yet: "+CU.length+" of "+CUMIN+" questions written (Questions tab > pick \u201cyours\u201d)."):null,
   E("p","mut",on.length+" of "+GAMES.length+" games shown.")))}
 
+/* ---------- bulk question import (paste or file) ---------- */
+const TPL_TXT="# Family Arcade question template\n# Lines that start with # are ignored.\n# One question per block. Leave a blank line between questions.\n# Put * in front of the ONE correct option.\n\nQ: What is the capital of France?\nA) Berlin\nB) Madrid\n*C) Paris\nD) Rome\n\nQ: Which planet is known as the Red Planet?\nA) Venus\n*B) Mars\nC) Jupiter\nD) Saturn\n\n# You can also give the answer on its own line instead of using *\nQ: Who is the youngest person in our family?\nA) Asha\nB) Rohan\nC) Mira\nD) Dev\nAnswer: C\n";
+const TPL_CSV="Question,Option A,Option B,Option C,Option D,Correct\nWhat is the capital of France?,Berlin,Madrid,Paris,Rome,C\nWhich planet is known as the Red Planet?,Venus,Mars,Jupiter,Saturn,B\n\"Which year did we move to the new house, and who helped?\",2015,2017,2019,2021,B\n";
+const AI_PROMPT="Write 25 multiple-choice trivia questions about [YOUR TOPIC] for a family game night.\nFollow this format exactly. Put one blank line between questions. Give exactly four options labelled A) to D). Put * in front of the one correct option. Do not add numbering, notes or any other text.\n\nQ: What is the capital of France?\nA) Berlin\nB) Madrid\n*C) Paris\nD) Rome\n";
+function csvRows(t,d){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"'&&!f)q=true;else if(c===d){r.push(f);f=""}else if(c==="\n"){r.push(f);rows.push(r);r=[];f=""}else f+=c}r.push(f);rows.push(r);return rows.map(x=>x.map(y=>y.trim())).filter(x=>x.some(Boolean))}
+function parseQs(text){text=String(text||"").replace(/^﻿/,"").replace(/\r\n?/g,"\n");const items=[],errs=[];
+ const lines=text.split("\n").filter(l=>!/^\s*#/.test(l));text=lines.join("\n").trim();if(!text)return{items,errs};
+ const L=text.split("\n"),optRe=/^\s*\*?\s*\(?[A-Da-d][\).:]\s/;
+ const ok=(n,q,os,c)=>{const sn=q.length>48?q.slice(0,48)+"…":q;
+  if(q.length<5)return errs.push({n,sn,m:"The question is too short."});if(q.length>220)return errs.push({n,sn,m:"The question is over 220 characters."});
+  if(os.length!==4)return errs.push({n,sn,m:"Needs exactly 4 options, found "+os.length+"."});
+  if(os.some(x=>!x||x.length>90))return errs.push({n,sn,m:"Each option must be 1 to 90 characters."});
+  if(new Set(os.map(x=>x.toLowerCase())).size<4)return errs.push({n,sn,m:"The four options must all be different."});
+  if(c<0||c>3)return errs.push({n,sn,m:"Mark the correct option (put * in front of it, or add an Answer: line)."});
+  items.push([q,os,c])};
+ const tok=(s,os)=>{s=String(s||"").trim().replace(/^\(?([A-Da-d])[\).]?$/,"$1");if(/^[A-Da-d]$/.test(s))return s.toUpperCase().charCodeAt(0)-65;if(/^[1-4]$/.test(s))return +s-1;const i=os.findIndex(x=>x.toLowerCase()===s.toLowerCase());return i};
+ const table=/\t/.test(L[0])||(L[0].split(",").length>=6&&!optRe.test(L[1]||""));
+ if(table){const d=/\t/.test(L[0])?"\t":",";let rows=csvRows(text,d);
+  if(rows.length&&/^question$/i.test(rows[0][0])&&/correct|answer/i.test(rows[0][rows[0].length-1]))rows=rows.slice(1);
+  rows.forEach((r,i)=>{const n=i+1;if(r.length<6)return errs.push({n,sn:(r[0]||"").slice(0,48),m:"Needs 6 columns: question, four options, correct answer (found "+r.length+")."});
+   const os=r.slice(1,5);ok(n,r[0],os,tok(r[5],os))});return{items,errs}}
+ text.split(/\n\s*\n/).forEach((blk,i)=>{const n=i+1,ls=blk.split("\n").map(x=>x.trim()).filter(Boolean),ql=[],os=[];let c=-1,multi=false,ans="";
+  ls.forEach(l=>{const m=l.match(/^(\*|✓|✔)?\s*\(?([A-Da-d])[\).:\-]\s+(.+?)\s*(\*|✓|✔)?$/),am=l.match(/^(answer|ans|correct)\s*[:=\-]\s*(.+)$/i);
+   if(m&&(os.length||ql.length)){os.push(m[3].trim());if(m[1]||m[4]){if(c>=0)multi=true;c=os.length-1}}
+   else if(am&&os.length)ans=am[2];
+   else if(!os.length)ql.push(l)});
+  let q=ql.join(" ").replace(/^(q(uestion)?\s*\d*\s*[:.)\-]\s*|\d+\s*[.)]\s*)/i,"").trim();
+  if(multi)return errs.push({n,sn:q.slice(0,48),m:"More than one option is marked correct."});
+  if(ans){const t=tok(ans,os);if(t<0||t>3)return errs.push({n,sn:q.slice(0,48),m:"The Answer: line doesn’t match any option."});c=t}
+  ok(n,q,os,c)});
+ return{items,errs}}
+window.FA_parseQs=parseQs;
+function dl(name,txt,type){const u=URL.createObjectURL(new Blob([txt],{type:type||"text/plain"})),a=E("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function bulkSec(bank,onDone){const o0=A();let res={items:[],errs:[]};
+ const ta=E("textarea","in adm-ta adm-bulk",null,t=>{t.rows=8;t.placeholder="Paste your questions here, or choose a file below.\n\nQ: What is the capital of France?\nA) Berlin\nB) Madrid\n*C) Paris\nD) Rome"}),
+  st=E("p","mut"),iss=E("ul","adm-issues"),go=b("Import 0 questions",()=>{},"btn");go.disabled=true;
+ const check=()=>{res=parseQs(ta.value);const n=res.items.length,e=res.errs.length;
+  st.textContent=!ta.value.trim()?"Nothing pasted yet.":n+" question"+(n===1?"":"s")+" ready"+(e?" • "+e+" with problems (these will be skipped)":" • no problems found");
+  st.className=!ta.value.trim()?"mut":e?"adm-warn":"adm-ok";
+  iss.replaceChildren(...res.errs.slice(0,12).map(x=>E("li",0,"Question "+x.n+(x.sn?" (“"+x.sn+"”)":"")+": "+x.m)));if(res.errs.length>12)iss.append(E("li",0,"…and "+(res.errs.length-12)+" more."));
+  go.textContent="Import "+n+" question"+(n===1?"":"s");go.disabled=!n};
+ ta.oninput=check;
+ go.onclick=()=>{const oo=A(),base=BASE.q[bank],del=(oo.qd&&oo.qd[bank])||[],cur=arr(oo,"qa",bank),seen=new Set([...base.filter(x=>!del.includes(x[0])),...cur].map(x=>x[0].trim().toLowerCase()));let add1=0,dup=0;
+  res.items.forEach(it=>{const k=it[0].toLowerCase();if(seen.has(k)){dup++;return}seen.add(k);cur.push(it);add1++});
+  if(!put(oo))return;ST.bank=bank;note("Imported "+add1+" question"+(add1===1?"":"s")+(dup?" ("+dup+" duplicate"+(dup===1?"":"s")+" skipped)":"")+(res.errs.length?", "+res.errs.length+" skipped with problems":"")+".");onDone()};
+ const fi=E("input",0,null,i=>{i.type="file";i.accept=".txt,.csv,.tsv,.md,text/plain,text/csv";i.hidden=true;i.onchange=()=>{const f=i.files&&i.files[0];i.value="";if(!f)return;if(f.size>1e6)return note("That file is too big (max 1 MB).",1);const r=new FileReader();r.onload=()=>{ta.value=String(r.result||"");check();note("Loaded "+f.name+". Check the summary, then press Import.")};r.onerror=()=>note("Couldn’t read that file.",1);r.readAsText(f)}});
+ const copy=(t,msg)=>{try{navigator.clipboard.writeText(t).then(()=>note(msg),()=>note("Couldn’t copy. Select the text and copy it by hand.",1))}catch(e){note("Couldn’t copy. Select the text and copy it by hand.",1)}};
+ const guide=E("details","adm-help",null,d=>add(d,E("summary",0,"How to format your questions"),
+  E("p","mut","Pick whichever is easier. Both can be pasted straight in or loaded from a file."),
+  E("h4",0,"Option 1: plain text"),
+  E("pre","adm-pre","Q: What is the capital of France?\nA) Berlin\nB) Madrid\n*C) Paris\nD) Rome\n\nQ: Which planet is known as the Red Planet?\nA) Venus\nB) Mars\nC) Jupiter\nD) Saturn\nAnswer: B"),
+  E("ul","adm-tips",null,u=>["One question per block, with a blank line between blocks.","Exactly four options, starting with A) B) C) D).","Mark the correct one with * in front of it, or add an Answer: line (a letter A to D) under the options.","Lines that start with # are ignored, so you can leave notes to yourself."].forEach(t=>u.append(E("li",0,t)))),
+  E("h4",0,"Option 2: spreadsheet (Google Sheets, Excel)"),
+  E("p","mut","Use six columns, one question per row: Question, Option A, Option B, Option C, Option D, Correct (the letter A to D). Select the cells, copy and paste them here. Or save the sheet as a .csv file and choose it with the button below."),
+  E("pre","adm-pre","Question\tOption A\tOption B\tOption C\tOption D\tCorrect\nWhat is the capital of France?\tBerlin\tMadrid\tParis\tRome\tC"),
+  E("h4",0,"Good to know"),
+  E("ul","adm-tips",null,u=>["Questions already in this bank are skipped, so you can safely import the same list twice.","Questions with a problem are skipped and listed so you can fix them and paste again.","Questions up to 220 characters, options up to 90.","Want help writing questions? Copy the AI prompt below, add your topic, paste it into any AI chat, then paste the answer back here."].forEach(t=>u.append(E("li",0,t))))));
+ return sec("Import many questions at once",E("p","mut","Paste a whole list of questions and answers, or load a file, instead of typing them one by one. They are added to: "+(BANKS().find(x=>x[0]===bank)||[0,bank])[1]+". Change the bank in the Trivia questions box below."),guide,
+  E("div","adm-bar",null,x=>add(x,b("⬇ Text template",()=>dl("family-arcade-questions-template.txt",TPL_TXT)),b("⬇ Spreadsheet template (.csv)",()=>dl("family-arcade-questions-template.csv",TPL_CSV,"text/csv")),b("📋 Copy AI prompt",()=>copy(AI_PROMPT,"AI prompt copied. Replace [YOUR TOPIC] and paste it into an AI chat.")))),
+  ta,st,iss,E("div","adm-bar",null,x=>add(x,b("Choose a file…",()=>fi.click()),fi,go,b("Clear",()=>{ta.value="";check()}))))}
+
 /* ---------- questions ---------- */
 function tabQ(c){const bank=ST.bank,o=A(),base=BASE.q[bank],del=(o.qd&&o.qd[bank])||[],cus=(o.qa&&o.qa[bank])||[];let q="",edit=null;
  const list=E("div","adm-list"),count=E("p","mut");
@@ -112,10 +173,10 @@ function tabQ(c){const bank=ST.bank,o=A(),base=BASE.q[bank],del=(o.qd&&o.qd[bank
    b("Delete",()=>{const oo=A();if(cus)arr(oo,"qa",bank).splice(i,1);else arr(oo,"qd",bank).push(it[0]);if(put(oo))show()},"btn alt small danger"))))});
  const draw=()=>{list.replaceChildren();let n=0;const m=s=>!q||s[0].toLowerCase().includes(q)||s[1].some(x=>x.toLowerCase().includes(q));
   base.forEach(it=>{if(del.includes(it[0]))return;if(m(it)){n++;list.append(row(it,false,0))}});cus.forEach((it,i)=>{if(m(it)){n++;list.append(row(it,true,i))}});count.textContent=n+" question"+(n===1?"":"s")+" shown • "+(base.length-base.filter(x=>del.includes(x[0])).length+cus.length)+" in this bank"};
- const cuHead=bank==="cu"?sec("Custom Trivia (your own game)",E("p","mut","Write at least "+CUMIN+" questions of your own. Once you have "+CUMIN+", the game appears on the host\u2019s menu and you can turn it on or off in the Games tab."),
+ const cuHead=bank==="cu"?sec("Custom Trivia (your own game)",E("p","mut","Write or import at least "+CUMIN+" questions of your own. Once you have "+CUMIN+", the game appears on the host\u2019s menu and you can turn it on or off in the Games tab."),
   E("p",CU.length>=CUMIN?"adm-ok":"adm-warn",CU.length>=CUMIN?"\u2713 "+CU.length+" questions. The game is ready.":CU.length+" of "+CUMIN+" questions. Add "+(CUMIN-CU.length)+" more to unlock the game."),
   E("div","adm-bar",null,x=>{const ni=inp("Game name",A().cn||"");ni.maxLength=24;add(x,ni,b("Save name",()=>{const nn=ni.value.trim();if(!nn)return note("Give the game a name.",1);const oo=A();oo.cn=nn.slice(0,24);if(put(oo)){note("Name saved.");show()}}))})):null;
- add(c,cuHead,sec("Trivia questions",E("div","adm-bar",null,x=>add(x,sel(BANKS(),bank,v=>{ST.bank=v;show()}),E("input","in",null,i=>{i.type="search";i.placeholder="Search questions";i.oninput=()=>{q=i.value.toLowerCase();draw()}}),del.length?b("Restore "+del.length+" deleted",()=>{const oo=A();oo.qd[bank]=[];if(put(oo))show()}):null)),count,list),sec(null,fb,E("div","adm-bar",null,x=>add(x,saveBtn,b("Clear form",()=>{edit=null;F.q.value="";F.o.forEach(i=>i.value="");saveBtn.textContent="Add question"})))));draw()}
+ add(c,cuHead,bulkSec(bank,show),sec("Trivia questions",E("div","adm-bar",null,x=>add(x,sel(BANKS(),bank,v=>{ST.bank=v;show()}),E("input","in",null,i=>{i.type="search";i.placeholder="Search questions";i.oninput=()=>{q=i.value.toLowerCase();draw()}}),del.length?b("Restore "+del.length+" deleted",()=>{const oo=A();oo.qd[bank]=[];if(put(oo))show()}):null)),count,list),sec(null,fb,E("div","adm-bar",null,x=>add(x,saveBtn,b("Clear form",()=>{edit=null;F.q.value="";F.o.forEach(i=>i.value="");saveBtn.textContent="Add question"})))));draw()}
 
 /* ---------- draw words ---------- */
 function tabW(c){const k=ST.wth,o=A(),base=BASE.w[k],del=(o.wd&&o.wd[k])||[],cus=(o.wa&&o.wa[k])||[];
