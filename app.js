@@ -653,7 +653,7 @@ const gOf=v=>FEM.test(v.name)?"Female":MAL.test(v.name)?"Male":"";
 const enVoices=()=>window.speechSynthesis?speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)||inLang(v)):[];
 const vscore=v=>(/natural|neural|online/i.test(v.name)?6:0)+(/premium|enhanced|siri/i.test(v.name)?5:0)+(/google/i.test(v.name)?3:0)+(/en[-_]US/i.test(v.lang)?1:0)-(/espeak|compact/i.test(v.name)?5:0);
 function pickVoice(){const vs=enVoices();if(!vs.length)return null;const nm=VP.name&&vs.find(v=>v.name===VP.name);if(nm)return nm;
- let c=vs.filter(v=>(!VP.acc||VP.acc==="any"?/^en/i.test(v.lang):accOf(v)===VP.acc)&&(!VP.gen||VP.gen==="any"||gOf(v)===VP.gen));if(!c.length)c=vs.filter(v=>/^en/i.test(v.lang));if(!c.length)c=vs;
+ let c=vs.filter(v=>/^en/i.test(v.lang)&&(!VP.gen||VP.gen==="any"||gOf(v)===VP.gen));if(!c.length)c=vs.filter(v=>/^en/i.test(v.lang));if(!c.length)c=vs;
  return c.reduce((x,y)=>vscore(y)>vscore(x)?y:x)}
 if(window.speechSynthesis){speechSynthesis.onvoiceschanged=()=>{VOICE=pickVoice()};VOICE=pickVoice()}
 const LW={B:"Bee",I:"Eye",N:"En",G:"Gee",O:"Oh"};
@@ -668,9 +668,8 @@ function mkMute(){if(document.querySelector(".mute"))return;
  const chips=(list,cur,fn,off)=>h("div","vcs",null,c=>list.forEach(x=>{const dis=off&&off.includes(x);c.append(h("button","vc"+(cur===x?" on":""),(x==="any"?"Any":x)+(dis?" (n/a)":""),e=>{e.disabled=!!dis;e.onclick=()=>fn(x)}))}));
  const seg=(list,cur,fn)=>h("div","seg",null,c=>list.forEach(x=>c.append(h("button",cur===x?"on":"",x==="any"?"Any":x,e=>{e.onclick=()=>fn(x)}))));
  const apply=()=>{VOICE=pickVoice();saveVP();draw();if(!muted)speak("Bee. 7. Welcome to bingo.")};
- function draw(){const vs=enVoices(),have=[...new Set(vs.map(accOf))];
-  const accs=["any",...CORE,...have.filter(a=>!CORE.includes(a)&&a!=="Other")],offA=CORE.filter(a=>!have.includes(a));
-  let list=vs.filter(v=>(VP.acc==="any"||!VP.acc||accOf(v)===VP.acc)&&(VP.gen==="any"||!VP.gen||gOf(v)===VP.gen));if(!list.length)list=vs;
+ function draw(){const vs=enVoices();
+  let list=vs.filter(v=>VP.gen==="any"||!VP.gen||gOf(v)===VP.gen);if(!list.length)list=vs;
   const vol=h("span","mvv",mvol+"%");
   panel.replaceChildren(
    h("div","vh",null,x=>x.append(h("h3",0,"Sound & voice"),h("button","vx","✕",c=>{c.setAttribute("aria-label","Close");c.onclick=close}))),
@@ -679,7 +678,7 @@ function mkMute(){if(document.querySelector(".mute"))return;
     sw("🎵","Lounge music","Soft background music while players join",music,()=>{music=!music;saveVP();lmSync();draw()}),
     h("div","vol"+(music?"":" dim"),null,v=>v.append(h("span","vi","🔈"),h("input","mvr",null,i=>{i.type="range";i.min=0;i.max=100;i.step=1;i.value=mvol;i.disabled=!music;i.setAttribute("aria-label","Music volume");i.oninput=()=>{mvol=+i.value;vol.textContent=mvol+"%";mvApply()};i.onchange=()=>saveVP()}),h("span","vi","🔊"),vol)))),
    h("section","vs"+(muted?" dim":""),null,s=>{s.append(h("div","vt","Bingo number caller"),sw("🎙️","Read numbers aloud","The TV calls each ball out loud",talk,()=>{talk=!talk;if(!talk&&window.speechSynthesis)speechSynthesis.cancel();saveVP();draw()}));
-    s.append(h("div","vopt"+(talk?"":" dim"),null,o=>{o.append(h("div","vl","Voice type"),seg(["any","Female","Male"],VP.gen||"any",g=>{VP.gen=g;VP.name="";apply()}),h("div","vl","Accent"),chips(accs,VP.acc||"any",a=>{VP.acc=a;VP.name="";apply()},offA),have.includes("Indian")?"":h("p","mut vnote","No Indian voice is installed on this device. In Edge, the online voices Neerja and Prabhat are free. On a Mac, add Rishi or Veena under System Settings, Accessibility, Spoken Content, Manage Voices. On Windows, add English (India) under Settings, Time & language, Speech."),h("div","vl","Voice"),
+    s.append(h("div","vopt"+(talk?"":" dim"),null,o=>{o.append(h("div","vl","Voice type"),seg(["any","Female","Male"],VP.gen||"any",g=>{VP.gen=g;VP.name="";apply()}),h("div","vl","Voice"),
      vs.length?h("select","vsel",null,s2=>{list.forEach(v=>{const op=h("option",0,v.name.replace(/^(Microsoft|Google)\s+/,"")+" · "+accOf(v)+(inLang(v)?" ("+INL[inLang(v)]+")":"")+(gOf(v)?" · "+gOf(v):""));op.value=v.name;if(VOICE&&v.name===VOICE.name)op.selected=true;s2.append(op)});s2.onchange=()=>{VP.name=s2.value;apply()}}):h("p","mut","No English voices found on this device."),
      btn("▶ Test voice",()=>speak("Bee. 7. Welcome to bingo."),"btn alt small"))}))}),
    h("p","mut vnote","Voices come from this device’s browser. Edge or Chrome have the most natural ones."))}
