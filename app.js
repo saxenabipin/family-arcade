@@ -616,8 +616,8 @@ function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel=gm[0].id
  const brand=h("div","brand",null,b=>b.append(logo("l-brand"),h("h1","hero",null,x=>{x.append(T().t,h("small",0,"Scan to join. Everyone plays on their phone."))})));
  const left=h("div","col",null,c=>{
   c.append(
-   h("div","join glass",null,j=>{j.append(h("button","qr",null,q=>{q.type="button";q.title="Tap to enlarge";q.setAttribute("aria-label","Enlarge QR code");q.innerHTML=qr+QRI_OUT;qrCur=qr;q.onclick=()=>qrSet(true)}),h("div","jt",null,t=>{t.append(h("div","lbl","Room code"),h("div","code",null,k=>[...S.code.toUpperCase()].forEach(ch=>k.append(h("span",0,ch)))),h("div","url",url.replace(/^https?:\/\//,"")))}))}),
-   h("div","dock glass",null,d=>{d.append(h("h3",0,null,t=>t.append(h("span",0,"Players"),h("b",0,n),n?h("div","dk-act",null,a=>a.append(stBtn(),resetCtl())):null)),h("div","pl",null,pl=>{
+   h("div","join glass",null,j=>{j.append(h("button","qr",null,q=>{q.type="button";q.title="Tap to enlarge";q.setAttribute("aria-label","Enlarge QR code");q.innerHTML=qr+QRI_OUT;qrCur=qr;q.onclick=()=>qrSet(true)}),h("div","jt",null,t=>{t.append(h("div","lbl","Room code"),h("div","code",null,k=>[...S.code.toUpperCase()].forEach(ch=>k.append(h("span",0,ch)))),h("div","url","Or go to "+location.host+" and enter the code"))}))}),
+   h("div","dock glass",null,d=>{d.append(h("h3",0,null,t=>t.append(h("span",0,"Players"),h("b",0,n),n?h("div","dk-act",null,a=>a.append(stBtn(),resetCtl())):"")),h("div","pl",null,pl=>{
     if(!n)pl.append(h("div","empty",null,e=>e.append("Waiting for players",h("span","dots"))));
     ids.forEach(id=>{const p=S.pl[id],nw=!seen[id];seen[id]=1;pl.append(h("div","pc"+(nw?" new":""),null,x=>x.append(av(p.a),h("div","nm",p.n),h("div","psc"+(p.s>0?" has":""),(p.s||0)+" pts"),h("span","rdy","Ready \u2713"),h("button","pc-x","\u2715",b=>{b.type="button";b.title="Remove "+p.n;b.setAttribute("aria-label","Remove "+p.n);b.onclick=()=>removePlayer(id)}))))})}))}))});
  const right=h("div","col",null,c=>{
