@@ -182,7 +182,7 @@ function tabQ(c){const bank=ST.bank,o=A(),base=BASE.q[bank],del=(o.qd&&o.qd[bank
  const mode=ST.addMode==="many"?"many":"one";
  const addSec=sec("Add questions",E("div","adm-tabs",null,t=>[["one","\u270f\ufe0f Add one by one"],["many","\ud83d\udccb Import many"]].forEach(([k,n])=>t.append(E("button","adm-tab"+(mode===k?" on":""),n,x=>{x.type="button";x.setAttribute("aria-pressed",mode===k?"true":"false");x.onclick=()=>{if(mode===k)return;ST.addMode=k;note("");show()}})))),
   mode==="many"?bulkSec(bank,show):E("div",0,null,d=>add(d,fb,E("div","adm-bar",null,x=>add(x,saveBtn,b("Clear form",()=>{edit=null;F.q.value="";F.o.forEach(i=>i.value="");saveBtn.textContent="Add question"}))))));
- add(c,cuHead,addSec,sec("Trivia questions",E("div","adm-bar",null,x=>add(x,sel(BANKS(),bank,v=>{ST.bank=v;show()}),E("input","in",null,i=>{i.type="search";i.placeholder="Search questions";i.oninput=()=>{q=i.value.toLowerCase();draw()}}),del.length?b("Restore "+del.length+" deleted",()=>{const oo=A();oo.qd[bank]=[];if(put(oo))show()}):null)),count,list));draw();
+ add(c,cuHead,sec("Trivia questions",E("div","adm-bar",null,x=>add(x,sel(BANKS(),bank,v=>{ST.bank=v;show()}),E("input","in",null,i=>{i.type="search";i.placeholder="Search questions";i.oninput=()=>{q=i.value.toLowerCase();draw()}}),del.length?b("Restore "+del.length+" deleted",()=>{const oo=A();oo.qd[bank]=[];if(put(oo))show()}):null)),count,list),addSec);draw();
  if(ST.pe){const p=ST.pe;ST.pe=null;setTimeout(()=>startEdit(...p),0)}}
 
 /* ---------- draw words ---------- */
