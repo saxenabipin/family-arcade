@@ -138,13 +138,61 @@ function pkSnd(k){if(!host)return;const c=ac();if(!c)return;const t=c.currentTim
 const PKCOL=["#17171c","#c8102e","#c8102e","#17171c"];
 let pkDefsOk=false;
 function pkDefs(){if(pkDefsOk||document.getElementById("pkdefs"))return;pkDefsOk=true;
- const half=t=>{const sk="#f3d2ac",gd="#e6b422",ln="#3b2a1a";
-  const robe='<path d="M12 130C12 98 40 86 80 86s68 12 68 44Z" fill="currentColor" stroke="'+ln+'" stroke-width="2.5"/><path d="M80 86v44M50 92l-12 38M110 92l12 38" stroke="'+gd+'" stroke-width="5" fill="none"/><path d="M54 88c8 12 44 12 52 0" fill="#fff" stroke="'+ln+'" stroke-width="2"/>';
-  const face='<circle cx="80" cy="60" r="23" fill="'+sk+'" stroke="'+ln+'" stroke-width="2.5"/><circle cx="72" cy="58" r="2.6" fill="'+ln+'"/><circle cx="88" cy="58" r="2.6" fill="'+ln+'"/><path d="M73 69q7 5 14 0" stroke="'+ln+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
-  if(t===2)return robe+'<path d="M60 66c4 30 36 30 40 0c-6 10-34 10-40 0Z" fill="#bdb6a8" stroke="'+ln+'" stroke-width="2"/>'+face+'<path d="M57 42L61 14 72 30 80 8 88 30 99 14 103 42Z" fill="'+gd+'" stroke="'+ln+'" stroke-width="2.5"/><circle cx="61" cy="14" r="3.5" fill="#d33"/><circle cx="80" cy="8" r="3.5" fill="#d33"/><circle cx="99" cy="14" r="3.5" fill="#d33"/>';
-  if(t===1)return'<path d="M52 56c-14 26-6 50 6 60l6-48ZM108 56c14 26 6 50-6 60l-6-48Z" fill="#8a4b1f" stroke="'+ln+'" stroke-width="2"/>'+robe+face+'<path d="M56 44C60 20 100 20 104 44 96 34 64 34 56 44Z" fill="#8a4b1f"/><path d="M57 40Q80 14 103 40Z" fill="'+gd+'" stroke="'+ln+'" stroke-width="2.5"/><circle cx="80" cy="22" r="4" fill="#fff" stroke="'+ln+'" stroke-width="1.5"/><circle cx="64" cy="31" r="3" fill="#fff"/><circle cx="96" cy="31" r="3" fill="#fff"/>';
-  return robe+face+'<path d="M56 50C54 18 106 18 104 50 100 34 60 34 56 50Z" fill="#7a4a1c" stroke="'+ln+'" stroke-width="2"/><path d="M54 52H110Q104 56 98 56H62Q56 56 54 52Z" fill="currentColor" stroke="'+ln+'" stroke-width="2"/><path d="M100 30C124 4 144 26 120 42" stroke="'+gd+'" stroke-width="5" fill="none" stroke-linecap="round"/>'};
- const fig=t=>'<symbol id="pkf'+t+'" viewBox="0 0 160 260"><rect x="3" y="3" width="154" height="254" rx="6" fill="url(#pkcr)" stroke="currentColor" stroke-width="5"/><rect x="11" y="11" width="138" height="238" rx="3" fill="none" stroke="#e6b422" stroke-width="2"/><g transform="translate(0 6)">'+half(t)+'</g><g transform="rotate(180 80 130) translate(0 6)">'+half(t)+'</g><path d="M3 130H157" stroke="currentColor" stroke-width="3" opacity=".5"/></symbol>';
+ const INK="#1d1713",SK="#f4d3b0",SKD="#d9a77c",GD="#efbd2c",GDD="#a87a12",BL="#24509c",RD="#c8232c",ER="#f8f4ea",GR="#e6e1d4";
+ const hat=(x,y,w,n)=>{let o="";for(let i=0;i<n;i++)o+='<path d="M'+(x+i*w/n)+' '+y+'l'+(w/n*.6)+' '+(w*.9)+'" />';return o};
+ const eye=(x,y,fl)=>'<path d="M'+(x-5)+' '+y+'q5-4 10 0q-5 3-10 0Z" fill="#fff" stroke="'+INK+'" stroke-width="1.2"/><circle cx="'+(x+(fl||0))+'" cy="'+y+'" r="1.9" fill="#2b1b10"/><path d="M'+(x-6)+' '+(y-4)+'q6-4 12 0" stroke="'+INK+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+ const nose='<path d="M81 56q-3 8 1.5 11q-3 1.5-6-.5" stroke="'+SKD+'" stroke-width="2" fill="none" stroke-linecap="round"/>';
+ const gem=(x,y,c)=>'<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="'+c+'" stroke="'+INK+'" stroke-width="1"/>';
+ const ermine=(x,y)=>'<path d="M'+x+' '+y+'v5M'+(x-2)+' '+(y+2)+'h4" stroke="'+INK+'" stroke-width="1.4"/>';
+ const half=(t,M,A)=>{const st=' stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"';
+  const hatch=(d)=>'<path d="'+d+'" stroke="'+INK+'" stroke-width=".9" opacity=".45" fill="none"/>';
+  const body='<path d="M16 130V114C16 102 34 92 56 88H104C126 92 144 102 144 114V130Z" fill="'+M+'"'+st+'/>'
+   +'<path d="M80 96V130" stroke="'+GD+'" stroke-width="6"/><path d="M80 96V130" stroke="'+INK+'" stroke-width=".8" stroke-dasharray="2 4"/>'
+   +'<path d="M26 124L42 100M38 130L54 104M134 124L118 100M122 130L106 104" stroke="'+A+'" stroke-width="5" opacity=".9"/>'
+   +hatch("M22 126Q32 110 46 104M138 126Q128 110 114 104M32 130Q48 114 62 108");
+  if(t===2){ // King
+   return '<path d="M126 128L130 52" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/><path d="M126 128L130 52" stroke="#cfd6df" stroke-width="3.6" stroke-linecap="round"/><path d="M120 80H140" stroke="'+GDD+'" stroke-width="6" stroke-linecap="round"/><circle cx="130" cy="48" r="4.5" fill="'+GD+'"'+st+'/>'
+   +body
+   +'<path d="M26 102C48 90 112 90 134 102L128 118C104 106 56 106 32 118Z" fill="'+ER+'"'+st+'/>'+ermine(48,104)+ermine(66,101)+ermine(94,101)+ermine(112,104)+ermine(40,110)+ermine(120,110)
+   +'<path d="M54 56C50 84 60 114 80 120C100 114 110 84 106 56C98 76 62 76 54 56Z" fill="'+GR+'"'+st+'/>'
+   +'<path d="M58 80Q64 98 76 108M66 84Q72 100 80 112M102 80Q96 98 84 108M94 84Q88 100 80 112" stroke="'+INK+'" stroke-width="1" opacity=".5" fill="none"/>'
+   +'<ellipse cx="80" cy="56" rx="20" ry="23" fill="'+SK+'"'+st+'/>'
+   +'<path d="M62 50C62 44 66 40 70 40M98 50C98 44 94 40 90 40" stroke="'+GR+'" stroke-width="6" stroke-linecap="round"/>'
+   +eye(71,54,1)+eye(89,54,-1)+nose
+   +'<path d="M62 66Q71 60 80 66Q89 60 98 66Q90 74 80 69Q70 74 62 66Z" fill="'+GR+'" stroke="'+INK+'" stroke-width="1.6"/>'
+   +'<path d="M74 72q6 3 12 0" stroke="'+INK+'" stroke-width="1.6" fill="none"/>'
+   +'<path d="M56 44L55 24L67 34L80 18L93 34L105 24L104 44Z" fill="'+GD+'"'+st+'/><path d="M56 44H104V52H56Z" fill="'+M+'"'+st+'/>'
+   +gem(64,48,"#fff")+gem(80,48,GD)+gem(96,48,"#fff")+gem(80,31,RD)+'<path d="M80 18V8M75 12H85" stroke="'+INK+'" stroke-width="4.2" stroke-linecap="round"/><path d="M80 18V8M75 12H85" stroke="'+GD+'" stroke-width="2" stroke-linecap="round"/>'
+   +'<circle cx="124" cy="110" r="7" fill="'+SK+'"'+st+'/>';}
+  if(t===1){ // Queen
+   return '<path d="M52 48C38 76 42 108 58 124L102 124C118 108 122 76 108 48Z" fill="#b9732a"'+st+'/>'
+   +'<path d="M50 70C46 90 52 106 60 114M110 70C114 90 108 106 100 114" stroke="#7a4410" stroke-width="1.2" opacity=".7" fill="none"/>'
+   +body
+   +'<path d="M54 92L80 118L106 92C96 88 64 88 54 92Z" fill="'+SK+'"'+st+'/>'
+   +'<path d="M50 90C64 112 96 112 110 90" stroke="'+GD+'" stroke-width="6" fill="none"/><path d="M52 94C66 116 94 116 108 94" stroke="'+INK+'" stroke-width="1" fill="none"/>'
+   +[62,69,76,84,91,98].map((x,i)=>'<circle cx="'+x+'" cy="'+(103+[0,4,6,6,4,0][i])+'" r="2.8" fill="#fff" stroke="'+INK+'" stroke-width=".9"/>').join("")
+   +'<ellipse cx="80" cy="60" rx="19" ry="23" fill="'+SK+'"'+st+'/>'
+   +'<path d="M61 56C60 38 100 38 99 56C92 46 68 46 61 56Z" fill="#b9732a"'+st+'/>'
+   +eye(72,58,1)+eye(88,58,-1)+nose
+   +'<path d="M72 72q8 5 16 0q-8-3-16 0Z" fill="#c0343c" stroke="'+INK+'" stroke-width="1.3"/>'
+   +'<circle cx="67" cy="68" r="3.4" fill="#e89a8c" opacity=".6"/><circle cx="93" cy="68" r="3.4" fill="#e89a8c" opacity=".6"/>'
+   +'<path d="M58 44L58 28L68 36L80 20L92 36L102 28L102 44Z" fill="'+GD+'"'+st+'/><path d="M58 44H102V50H58Z" fill="'+A+'"'+st+'/>'+gem(80,34,RD)+gem(66,47,"#fff")+gem(94,47,"#fff")+gem(80,47,BL)
+   +'<path d="M124 128L120 98" stroke="#3a7a2a" stroke-width="4" stroke-linecap="round"/><path d="M122 112q-12-2-14 6q10 4 14-6ZM122 106q12-4 16 4q-12 4-16-4Z" fill="#4a9a3a"'+' stroke="'+INK+'" stroke-width="1.2"/>'
+   +'<circle cx="119" cy="94" r="10" fill="'+RD+'"'+st+'/><path d="M113 94q6-7 12 0q-6 7-12 0ZM119 88q-3 6 0 12" stroke="#7d1018" stroke-width="1.6" fill="none"/>'
+   +'<circle cx="112" cy="124" r="6" fill="'+SK+'"'+st+'/>';}
+  // Jack
+  return '<path d="M118 128L124 46" stroke="'+INK+'" stroke-width="6" stroke-linecap="round"/><path d="M118 128L124 46" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/><path d="M124 46L136 56L124 66L112 56Z" fill="#cfd6df"'+st+'/><path d="M124 46V30L130 40Z" fill="#cfd6df"'+st+'/>'
+   +'<path d="M54 46C42 70 46 96 58 106L102 106C114 96 118 70 106 46Z" fill="#8a4a1a"'+st+'/>'
+   +body
+   +'<path d="M56 96L80 124L104 96C94 90 66 90 56 96Z" fill="'+ER+'"'+st+'/>'+'<path d="M70 96L80 108L90 96" stroke="'+GD+'" stroke-width="4" fill="none"/>'
+   +'<ellipse cx="80" cy="62" rx="18" ry="22" fill="'+SK+'"'+st+'/>'
+   +'<path d="M62 54C64 42 96 42 98 54C92 48 68 48 62 54Z" fill="#8a4a1a"'+st+'/>'
+   +eye(72,60,1)+eye(88,60,-1)+nose
+   +'<path d="M74 73q6 3 12 0" stroke="'+INK+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+   +'<path d="M54 52C50 22 108 14 112 40C104 30 70 28 54 52Z" fill="'+M+'"'+st+'/><path d="M54 52Q82 40 110 46L112 52Q82 46 56 58Z" fill="'+ER+'"'+st+'/>'
+   +'<path d="M100 28C132 4 156 30 132 56C144 34 126 24 104 36Z" fill="'+A+'"'+st+'/><path d="M106 32C124 20 138 28 136 40" stroke="'+INK+'" stroke-width=".9" fill="none"/>'+gem(84,38,GD)
+   +'<circle cx="122" cy="110" r="6.5" fill="'+SK+'"'+st+'/>'};
+ const fig=(t,k)=>{const M=k?RD:BL,A=k?BL:RD;return '<symbol id="pkf'+t+k+'" viewBox="0 0 160 260"><rect x="3" y="3" width="154" height="254" rx="6" fill="url(#pkcr)" stroke="'+INK+'" stroke-width="2.4"/><rect x="9" y="9" width="142" height="242" rx="3" fill="none" stroke="'+GDD+'" stroke-width="1.6"/><g clip-path="url(#pkclip)"><g transform="translate(0 4)">'+half(t,M,A)+'</g><g transform="rotate(180 80 130) translate(0 4)">'+half(t,M,A)+'</g></g><path d="M3 130H157" stroke="'+INK+'" stroke-width="1.6"/></symbol>'};
  const d=document.createElement("div");d.id="pkdefs";d.setAttribute("aria-hidden","true");d.style.cssText="position:absolute;width:0;height:0;overflow:hidden";
  d.innerHTML='<svg width="0" height="0"><defs>'
  +'<linearGradient id="pkcr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#f1e4bd"/></linearGradient>'
@@ -154,7 +202,7 @@ function pkDefs(){if(pkDefsOk||document.getElementById("pkdefs"))return;pkDefsOk
  +'<symbol id="pks2" viewBox="0 0 100 100"><path d="M50 2C58 26 76 42 95 50C76 58 58 74 50 98C42 74 24 58 5 50C24 42 42 26 50 2Z"/></symbol>'
  +'<symbol id="pks3" viewBox="0 0 100 100"><circle cx="50" cy="27" r="23"/><circle cx="25" cy="62" r="23"/><circle cx="75" cy="62" r="23"/><path d="M50 50C50 76 46 90 35 98H65C54 90 50 76 50 50Z"/><circle cx="50" cy="56" r="14"/></symbol>'
  +'<symbol id="pkback" viewBox="0 0 250 350"><rect width="250" height="350" rx="18" fill="#fbf7ee"/><rect x="12" y="12" width="226" height="326" rx="10" fill="url(#pkpat)"/><rect x="24" y="24" width="202" height="302" rx="5" fill="none" stroke="#f3e3c3" stroke-width="3"/><g transform="translate(125 175)"><circle r="50" fill="#7d1523" stroke="#f3e3c3" stroke-width="4"/><circle r="40" fill="none" stroke="#f3e3c3" stroke-width="1.5" stroke-dasharray="3 5"/><use href="#pks0" x="-26" y="-28" width="52" height="52" fill="#f3e3c3"/></g></symbol>'
- +fig(0)+fig(1)+fig(2)+'</defs></svg>';document.body.append(d)}
+ +'<clipPath id="pkclip"><rect x="11" y="11" width="138" height="238" rx="3"/></clipPath>'+[0,1,2].map(t=>fig(t,0)+fig(t,1)).join("")+'</defs></svg>';document.body.append(d)}
 const PKBACK='<svg viewBox="0 0 250 350" aria-hidden="true"><use href="#pkback" width="250" height="350"/></svg>';
 const PKPIPS={2:[[1,78],[1,272,1]],3:[[1,78],[1,175],[1,272,1]],4:[[0,78],[2,78],[0,272,1],[2,272,1]],5:[[0,78],[2,78],[1,175],[0,272,1],[2,272,1]],
  6:[[0,78],[2,78],[0,175],[2,175],[0,272,1],[2,272,1]],7:[[0,78],[2,78],[1,126],[0,175],[2,175],[0,272,1],[2,272,1]],
@@ -165,7 +213,7 @@ function pkFace(c){const r=pkRank(c),s=pkSuit(c),col=PKCOL[s],t=PKRN[r],XS=[88,1
  let o='<svg viewBox="0 0 250 350" aria-hidden="true">'+ix(36,64,0)+ix(214,286,180);
  const pip=(x,y,z,f)=>'<use href="#pks'+s+'" x="'+(x-z/2)+'" y="'+(y-z/2)+'" width="'+z+'" height="'+z+'" fill="'+col+'"'+(f?' transform="rotate(180 '+x+' '+y+')"':"")+'/>';
  if(r===12)o+=pip(125,175,118);
- else if(r>=9)o+='<use href="#pkf'+(r-9)+'" x="53" y="58" width="144" height="234" style="color:'+col+'"/>';
+ else if(r>=9)o+='<use href="#pkf'+(r-9)+(s===1||s===2?1:0)+'" x="53" y="58" width="144" height="234"/>';
  else PKPIPS[r+2].forEach(q=>{o+=pip(XS[q[0]],q[1],52,q[2])});
  return o+"</svg>"}
 const pkCardEl=(c,cls)=>h("div","pkc"+(c==null?" bk":"")+(cls?" "+cls:""),null,e=>{e.innerHTML=c==null?PKBACK:pkFace(c)});
