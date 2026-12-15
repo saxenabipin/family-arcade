@@ -139,22 +139,24 @@
 @media(max-width:900px){.pkw{--pkw:100%}.pkset-g{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.pkc.new,.pks.turn .pkpl,.pkwin,.pkres{animation:none}}
 
-/* poker results table */
-.pkres{width:min(94%,900px);margin:10px auto 14px;padding:12px 16px;border-radius:18px;background:rgba(10,12,28,.62);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);text-align:left}
-.pkres-t{font-weight:800;font-size:1.05rem;margin-bottom:6px;letter-spacing:.3px}
-.pkrt{width:100%;border-collapse:collapse;font-size:.95rem}
-.pkrt th{font-size:.7rem;text-transform:uppercase;letter-spacing:.8px;opacity:.65;font-weight:700;padding:4px 8px;text-align:left}
-.pkrt td{padding:6px 8px;border-top:1px solid rgba(255,255,255,.09)}
+/* poker results table: sized from the screen so it reads from across the room */
+.pkres{--rz:min(1.55vw,2.75vh);font-size:var(--rz);width:min(96%,1500px);margin:.4em auto .6em;padding:.6em 1em;border-radius:.8em;background:rgba(10,12,28,.66);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);text-align:left}
+.pkres.pkfew{--rz:min(2vw,3.7vh)}
+.pkres-t{font-weight:800;font-size:1.15em;margin-bottom:.3em;letter-spacing:.3px;text-align:center}
+.pkrt{width:100%;border-collapse:collapse;font-size:1em}
+.pkrt th,.pkrt td{white-space:nowrap}
+.pkrt th{font-size:.62em;text-transform:uppercase;letter-spacing:.08em;opacity:.7;font-weight:700;padding:.3em .6em;text-align:left}
+.pkres .pkrt td{font-size:1em;padding:.3em .6em;border-top:1px solid rgba(255,255,255,.1)}
 .pkrt .pkrn{text-align:right;font-variant-numeric:tabular-nums}
-.pkrt .pkrtn{display:flex;align-items:center;gap:12px;font-weight:700}
-.pkres .pkrt td{font-size:1.1rem}
-.pkres .pkrtn>span:last-child{font-size:1.2rem;font-weight:700;line-height:1.2}
+.pkrt .pkrtn{display:flex;align-items:center;gap:.6em;font-weight:700}
+.pkres .pkrtn>span:last-child{font-size:1.12em;font-weight:800;line-height:1.2}
 .pkres .pkrtn .av{flex:none}
 .pkrt tr.pkup .pkwl{color:#6bf3a4;font-weight:800}
 .pkrt tr.pkdn td{color:#ff6b6b}
 .pkrt tr.pkdn .pkwl{font-weight:800}
-.pkrt tr.pkzz .pkwl{opacity:.8}
-@media(max-width:520px){.pkres{padding:10px 8px}.pkrt{font-size:.78rem}.pkrt th:nth-child(4),.pkrt td:nth-child(4),.pkrt th:nth-child(3),.pkrt td:nth-child(3){display:none}}
+.pkrt tr.pkzz .pkwl{opacity:.85}
+.pkrt tr.pkup .pkwl,.pkrt .pkwl{font-size:1.08em}
+@media(max-width:520px){.pkres{--rz:3.4vw;padding:.5em .4em}.pkrt th:nth-child(4),.pkrt td:nth-child(4),.pkrt th:nth-child(3),.pkrt td:nth-child(3){display:none}}
 
 /* poker setup: join QR */
 .pkjoin{display:flex;align-items:center;gap:18px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);text-align:left}
@@ -169,3 +171,10 @@
 .pkfan2{width:5.6em}.pkfan4{width:7.2em}
 .pkmc{position:absolute;width:2.6em;aspect-ratio:5/7;transform:translate(var(--x),var(--y)) rotate(var(--r));transform-origin:50% 120%;filter:drop-shadow(0 .25em .35em rgba(0,0,0,.5))}
 .pkmc svg{width:100%;height:100%;display:block;border-radius:.35em;background:#fbf7ee}
+
+/* poker results: compact header so the big table and the button fit on one TV screen */
+.final.pkfin{gap:0}
+.final.pkfin img.logo{height:clamp(44px,8vh,72px);width:auto}
+.final.pkfin .fin-t{font-size:clamp(1.7rem,3.4vw,3rem);margin:.1em 0}
+.final.pkfin>.mut{display:none}
+.final.pkfin .btn.big{margin-top:.2em}
