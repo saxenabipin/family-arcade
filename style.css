@@ -720,3 +720,6 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .adm-issues{margin:4px 0 8px;padding-left:1.2em;color:#ffb347;font-size:.88em;line-height:1.5}
 .adm-bulk{max-width:none;width:100%;text-align:left;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}
 .adm-help{text-align:left}.adm-pre{text-align:left}
+/* Settings is just a gear icon everywhere */
+.setlnk.gear{width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:1.4rem;line-height:1;border-radius:50%}
+.btn.gear{width:2.4em;height:2.4em;padding:0;display:inline-grid;place-items:center;font-size:1.15rem;line-height:1;border-radius:50%}
