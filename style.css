@@ -600,16 +600,19 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 @media (prefers-reduced-motion:reduce){.gt,.gtback{transition:none}}
 
 /* Emoji Challenge */
-.emv,.emph{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,18px);text-align:center;width:100%}
-.em-cat{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:clamp(.8rem,1.1vw,1.1rem);padding:6px 18px;border-radius:99px;border:1px solid var(--ln);background:var(--cd)}
+.emv,.emph{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.2vh,14px);text-align:center;width:100%}
+.em-cat{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:clamp(1.3rem,3vw,3.4rem);padding:.2em .9em;border-width:2px;border-radius:99px;border:1px solid var(--ln);background:var(--cd)}
 .em-cat.M{color:#ff8fb1;border-color:#ff8fb1}.em-cat.S{color:#6fd8ff;border-color:#6fd8ff}.em-cat.P{color:#ffd166;border-color:#ffd166}
-.em-big{font-size:clamp(4rem,11vw,10rem);line-height:1.1;letter-spacing:.08em;filter:drop-shadow(0 6px 24px rgba(0,0,0,.35))}
+.em-big{font-size:clamp(3.4rem,min(8.5vw,14vh),9rem);line-height:1.1;letter-spacing:.08em;filter:drop-shadow(0 6px 24px rgba(0,0,0,.35))}
 .em-big.pop{animation:emin .5s cubic-bezier(.3,1.4,.5,1)}
 .em-big.sm{font-size:clamp(3.2rem,16vw,5.5rem)}
 @keyframes emin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
-.em-pat{white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:clamp(1.3rem,2.6vw,2.6rem);letter-spacing:.12em;color:var(--go);min-height:1.3em;max-width:100%;white-space:pre-wrap}
-.emph .em-pat{font-size:clamp(1.1rem,5.4vw,1.6rem)}
-.em-hint{font-size:clamp(1rem,1.5vw,1.5rem);color:var(--fg);background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:8px 18px}
+.em-pat{display:flex;flex-wrap:wrap;justify-content:center;column-gap:.9em;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:clamp(1.4rem,min(5.4vw,calc(150vw/(var(--emL,12)*1.5 + 6))),5.4rem);letter-spacing:.12em;color:var(--go);min-height:1.3em;max-width:100%;line-height:1.15;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+.em-pat .em-w{white-space:nowrap}
+.emph .em-pat{font-size:clamp(1.2rem,min(8vw,calc(170vw/(var(--emL,12)*1.5 + 6))),2.4rem)}
+.em-hint{font-size:clamp(1.4rem,2.5vw,2.9rem);font-weight:700;line-height:1.2;color:var(--fg);background:var(--cd);border:1px solid var(--ln);border-radius:.45em;padding:.3em 1em;max-width:94%}
+.emph .em-hint,.emph p.mut{font-size:clamp(1.2rem,5.2vw,1.7rem);line-height:1.25}
+.emph .em-cat{font-size:clamp(1.1rem,5vw,1.6rem)}
 .em-ans{font-size:clamp(1.4rem,3vw,3rem);font-weight:700;color:var(--mu)}.em-ans b{color:var(--go);font-weight:900}
 .emt i{animation-duration:30s}
 .emph .in{width:100%;margin-top:6px}

@@ -400,6 +400,7 @@ function emGuess(id,t){if(S.g!=="emoji"||S.ph!=="play"||!S.pl[id]||!t.trim())ret
   if(Object.keys(S.pl).every(k=>S.es.some(x=>x.id===k))){emEnd();return}up();return}
  S.ex[id]={q,m:r===1?"close":"no"};if(r!==1)buzz();up()}
 const emPat=(a,lv)=>a.split(" ").map(w=>[...w].map((c,i)=>/[A-Za-z0-9]/.test(c)?(lv>=2&&i===0?c.toUpperCase():"_"):c).join("\u00a0")).join("   ");
+const emPatEl=(a,lv)=>h("div","em-pat",null,e=>{e.style.setProperty("--emL",a.length);a.split(" ").forEach(w=>e.append(h("span","em-w",[...w].map((c,i)=>/[A-Za-z0-9]/.test(c)?(lv>=2&&i===0?c.toUpperCase():"_"):c).join("\u00a0"))))});
 function emPick(){const n=emBank().length,o=[5,8,10,15,20].filter(x=>x<=n);if(!o.includes(S.enr))S.enr=o.includes(10)?10:o[o.length-1];
  return h("div","qp",null,q=>q.append(h("div","qp-t hero","How many rounds?"),h("div","mut","Decode the emojis: movies, songs and famous people. About 45 seconds per round."),
   h("div","opts kb qn-g",null,g=>o.forEach(n=>g.append(h("button","opt hx qn"+(n===S.enr?" sel":""),null,b=>{b.append(h("b","ol",n),h("span",0,"~"+Math.max(1,Math.round(n*.75))+" min"));b.onclick=()=>{S.enr=n;up()}})))),
@@ -407,7 +408,7 @@ function emPick(){const n=emBank().length,o=[5,8,10,15,20].filter(x=>x<=n);if(!o
 function emTV(){const b=S.eb[S.ei],rv=S.ph==="reveal",ans=b.a[0],el=rv?0:Math.max(0,Date.now()-S.et0),sv=S.es||[];
  return h("div","emv",null,w=>{
   const pop=emAK!==S.ei+"";emAK=S.ei+"";w.append(h("div","em-cat "+b.c,EMC[b.c]),h("div","em-big"+(pop?" pop":""),b.e),
-   rv?h("div","em-ans",null,a=>a.append("It was ",h("b","",ans))):h("div","em-pat",emPat(ans,S.eh)),
+   rv?h("div","em-ans",null,a=>a.append("It was ",h("b","",ans))):emPatEl(ans,S.eh),
    !rv&&S.eh>=1&&b.h?h("div","em-hint","💡 "+b.h):"",
    !rv&&!S.ew?h("div","tmr emt",null,t=>t.append(h("i",0,null,i=>i.style.animationDelay="-"+el+"ms"))):"",
    !rv&&S.ew===1?h("div","mut em-open","No time limit now. Keep guessing! The answer stays hidden until someone gets it or you reveal it."):"",
@@ -422,7 +423,7 @@ function emPhone(){if(S.ph==="pick"||!S.eb)return h("div","",null,w=>w.append(h(
  const b=S.eb[S.ei],rv=S.ph==="reveal",me=(S.es||[]).find(x=>x.id===myId),ex=S.ex&&S.ex[myId];
  return h("div","emph",null,w=>{const pop=emPK!==S.ei+"";emPK=S.ei+"";w.append(h("div","em-cat "+b.c,EMC[b.c]),h("div","em-big sm"+(pop?" pop":""),b.e));
   if(rv)w.append(h("p","win","It was “"+b.a[0]+"”"),h("p","mut",me?"You got it! +"+me.p+" pts":"Nobody can win them all. Next one!"));
-  else{w.append(h("div","em-pat",emPat(b.a[0],S.eh)));if(S.eh>=1&&b.h)w.append(h("p","mut","💡 "+b.h));if(S.ew===1)w.append(h("p","mut","No time limit now. Keep trying!"));
+  else{w.append(emPatEl(b.a[0],S.eh));if(S.eh>=1&&b.h)w.append(h("p","mut","💡 "+b.h));if(S.ew===1)w.append(h("p","mut","No time limit now. Keep trying!"));
    if(me)w.append(h("p","win","✅ Correct! +"+me.p),h("p","mut","Waiting for the others…"));
    else{if(ex&&ex.m==="close")w.append(h("p","bad","So close! Try again."));else if(ex&&ex.m==="no")w.append(h("p","bad","Not it. Try again."));w.append(EI,btn("Answer",emSend,"btn big"));if(ex)setTimeout(()=>{try{EI.focus()}catch(e){}},40)}}})}
 
