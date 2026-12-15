@@ -243,7 +243,7 @@ function tabS(c){const cu=E("input","in",null,i=>{i.type="password";i.placeholde
     return E("div",0,null,d=>add(d,pc,b(A().rk?"Make a new recovery key":"Create recovery key",async()=>{const oo=A();if(!(await chkpw(pc.value,oo.pw)))return note("The current password isn\u2019t right.",1);const k=await newKey(oo);if(put(oo))keyScreen(k,show,"Your new recovery key")},"btn")))})()))}
 
 /* ---------- open / close ---------- */
-function close(){if(ov){ov.remove();ov=null}const gl=document.querySelector(".gl");if(gl)gl.replaceChildren(...gameList().filter(g=>!hiddenGames().includes(g[2])).map(([e,t])=>E("span","gchip",e+" "+t)));document.body.style.overflow="";document.removeEventListener("keydown",esc)}
+function close(){if(ov){ov.remove();ov=null}const gl=document.querySelector(".gl");if(gl)gl.replaceChildren(...gameList().filter(g=>!hiddenGames().includes(g[2])).map(([e,t])=>E("span","gchip",e+" "+t)));document.body.style.overflow="";document.removeEventListener("keydown",esc);if(typeof host!=="undefined"&&host&&S&&S.g){bkKey="";render()}}
 const esc=e=>{if(e.key==="Escape")close()};
 window.faAdmin=function(){if(ov)return;ov=E("div","adm");msgEl=E("div","adm-msg");body=E("div","adm-main");
  add(ov,E("div","adm-top",null,t=>add(t,E("h2",0,"⚙ Admin settings"),E("button","adm-x","✕ Close",x=>{x.type="button";x.onclick=close}))),msgEl,body);

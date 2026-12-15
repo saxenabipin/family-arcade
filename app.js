@@ -26,7 +26,7 @@ function theme(k){if(!TH[k])k="general";if(k===curTh)return;curTh=k;const t=TH[k
 theme("general");
 const tsel=h("select","tsel");tsel.setAttribute("aria-label","Theme");
 Object.keys(TH).forEach(k=>{const o=h("option",0,TH[k].e+" "+TH[k].n);o.value=k;tsel.append(o)});
-const tbox=h("label","tbox");tbox.append(h("span",0,"Select Theme:"),tsel,btn("📖 How to play",()=>openHowTo("host"),"btn alt small"));tbox.style.display="none";tsel.onchange=()=>{S.th=tsel.value;up()};document.body.append(tbox);
+const tbox=h("label","tbox");tbox.append(h("span",0,"Select Theme:"),tsel,btn("📖 How to play",()=>openHowTo("host"),"btn alt small"),btn("\u2699 Settings",()=>openAdmin(),"btn alt small"));tbox.style.display="none";tsel.onchange=()=>{S.th=tsel.value;up()};document.body.append(tbox);
 const HEXC=/^#[0-9a-f]{6}$/i;
 const COL=["#ffffff","#ff5a5f","#4ade80","#facc15","#60a5fa"],ERASE="#12233d";
 const L=[];for(let i=0;i<5;i++)L.push([0,1,2,3,4].map(c=>i*5+c),[0,1,2,3,4].map(r=>r*5+i));L.push([0,6,12,18,24],[4,8,12,16,20]);
@@ -790,7 +790,7 @@ function applyAdmin(){const A=ADM.get(),ks=Object.keys(TH),g=(f,k)=>(A[f]&&A[f][
  Object.keys(BASE.bki).forEach(k=>{const l=BASE.bki[k].filter(x=>!g("bd",k).includes(x)).concat(g("ba",k));BKI[k]=l.length?l:BASE.bki[k]});
  const v=BASE.bkv.filter(x=>!(A.vd||[]).includes(x)).concat(A.va||[]);BKV.length=0;BKV.push(...(v.length?v:BASE.bkv));
  ks.forEach(k=>{if(A.yt&&A.yt[k])YTM[k]=A.yt[k];else if(BASE.yt[k])YTM[k]=BASE.yt[k];else delete YTM[k]});
- if(typeof curTh!=="undefined"&&TH[curTh]){Q=TH[curTh].q;W=TH[curTh].w}}
+ if(typeof curTh!=="undefined"&&TH[curTh]){/* a trivia game in progress keeps its own question list */if(!(host&&S&&(S.g==="trivia"||S.g==="qpick")))Q=TH[curTh].q;W=TH[curTh].w}}
 function openAdmin(){if(window.faAdmin)return window.faAdmin();const s=document.createElement("script");s.src="admin.js?t="+Date.now();s.onload=()=>window.faAdmin&&window.faAdmin();s.onerror=()=>alert("Couldn’t load the settings page.");document.head.append(s)}
 applyAdmin();
 landing();
