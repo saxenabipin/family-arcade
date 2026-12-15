@@ -192,9 +192,9 @@ function ytFade(to,done){clearInterval(ytIv);ytIv=setInterval(()=>{if(!ytp||!ytp
 function ytBox(){let b=document.getElementById("ytm");if(!b){b=document.createElement("div");b.id="ytm";b.innerHTML='<div id="ytm-p"></div>';document.body.append(b)}return b}
 function ytOn(id){ytWant=true;const b=ytBox();b.classList.add("on");
  if(ytp&&ytId===id&&ytp.playVideo){try{ytp.playVideo();ytFade(ytVol())}catch(e){}return}
- if(ytp&&ytp.loadPlaylist&&ytId!==id){ytId=id;try{ytp.setVolume(0);ytp.loadPlaylist([id]);ytp.setLoop(true);ytFade(ytVol())}catch(e){}return}
- if(ytLoad)return;ytLoad=1;ytId=id;
- const mk=()=>{ytp=new YT_.Player("ytm-p",{width:200,height:113,videoId:id,playerVars:{autoplay:1,loop:1,playlist:id,controls:0,rel:0,playsinline:1,modestbranding:1},events:{onReady:e=>{e.target.setVolume(0);try{e.target.setLoop(true)}catch(x){}ytWatch();if(ytWant){e.target.playVideo();ytFade(ytVol())}},onStateChange:e=>{if(e.data===0&&ytWant){try{e.target.seekTo(0,true)}catch(x){}e.target.playVideo()}},onError:()=>{ytBox().classList.remove("on");ytBad=1;lmSync()}}})};
+ if(ytp&&ytp.loadVideoById&&ytId!==id){ytId=id;try{ytp.setVolume(0);ytp.loadVideoById(id);ytFade(ytVol())}catch(e){}return}
+ if(ytLoad){ytId=id;return}ytLoad=1;ytId=id;const first=id;
+ const mk=()=>{ytp=new YT_.Player("ytm-p",{width:200,height:113,videoId:id,playerVars:{autoplay:1,controls:0,rel:0,playsinline:1,modestbranding:1},events:{onReady:e=>{e.target.setVolume(0);ytWatch();if(ytId!==first){try{e.target.loadVideoById(ytId)}catch(x){}}if(ytWant){e.target.playVideo();ytFade(ytVol())}},onStateChange:e=>{if(e.data===0&&ytWant){try{e.target.seekTo(0,true)}catch(x){}e.target.playVideo()}},onError:()=>{ytBox().classList.remove("on");ytBad=1;lmSync()}}})};
  if(window.YT&&window.YT.Player){YT_=window.YT;mk()}else{window.onYouTubeIframeAPIReady=()=>{YT_=window.YT;mk()};const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{ytBad=1;ytLoad=0;lmSync()};document.head.append(s)}}
 let YT_=null,ytBad=0;
 function ytWatch(){if(ytWd)return;ytWd=setInterval(()=>{if(!ytWant||!ytp||!ytp.getPlayerState)return;try{const s=ytp.getPlayerState();if(s===0){ytp.seekTo(0,true);ytp.playVideo()}else if(s===5||s===-1||s===2){ytp.playVideo()}}catch(e){}},4000)}
