@@ -308,12 +308,13 @@ function qpickView(){const bank=qbank().length,o=NQ.filter(n=>n<=bank);if(!o.inc
  return h("div","qp",null,q=>q.append(h("div","qp-t hero","How many questions?"),h("div","mut","Pick the length of the game. About 45 seconds per question."),
   h("div","opts kb qn-g",null,g=>o.forEach(n=>g.append(h("button","opt hx qn"+(n===S.nq?" sel":""),null,b=>{b.append(h("b","ol",n),h("span",0,"~"+Math.max(1,Math.round(n*.75))+" min"));b.onclick=()=>{S.nq=n;up()}})))),
   h("div","row",null,r=>r.append(btn("▶  Start with "+S.nq+" questions",startTrivia,"btn big cta")))))}
-function finish(){emClr();fuClr();pkClr();if(S.g==="poker"&&S.pk)pkScore();bank();S.fin=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:p.s})).sort((x,y)=>y.s-x.s);S.fgame=gmeta().n;S.ffin=S.g==="poker"?pkFin():S.g==="ff"&&S.fs?S.fg.map((g,i)=>({n:g.n,s:S.fs[i],c:FFC[i%FFC.length]})).sort((a,b)=>b.s-a.s):null;S.g="final";applause();up()}
+function finish(){emClr();fuClr();pkClr();if(S.g==="poker"&&S.pk)pkScore();bank();S.fin=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:p.s})).sort((x,y)=>y.s-x.s);S.fgame=gmeta().n;S.pkt=S.g==="poker"&&S.pk&&S.pk.fin?S.pk.fin:null;S.ffin=S.g==="poker"?null:S.g==="ff"&&S.fs?S.fg.map((g,i)=>({n:g.n,s:S.fs[i],c:FFC[i%FFC.length]})).sort((a,b)=>b.s-a.s):null;S.g="final";applause();up()}
 const rankd=ps=>{let rk=0,pv=null;return ps.map((p,i)=>{if(p.s!==pv){rk=i+1;pv=p.s}return{...p,r:rk}})};
 function finalView(){const R=rankd(S.fin||[]),top=R.slice(0,3),order=[1,0,2].filter(i=>top[i]),dl=[.9,.5,.15];
  return h("div","final",null,f=>f.append(logo("l-fin"),h("div","fin-t hero","🏆 Final Standings"),h("div","mut",S.fgame||""),S.ffin?h("div","ffin",null,l=>S.ffin.forEach((g,i)=>l.append(h("span","ffin-i"+(i===0?" win":""),null,x=>{x.style.setProperty("--fc",g.c);x.append((i===0?"\ud83c\udfc6 ":"")+g.n+": "+g.s)})))):"",
-  h("div","podium",null,p=>order.forEach(i=>{const x=top[i];p.append(h("div","pod pos"+(i+1),null,d=>{d.style.animationDelay=dl[i]+"s";d.append(h("div","crown",i===0?"👑":""),av(x.a,i===0?120:96),h("div","pn",x.n),h("div","ps",x.s+" pts"),h("div","step",x.r))}))})),
-  R.length>3?h("div","frest",null,l=>R.slice(3).forEach(x=>l.append(h("div","fr",null,r=>r.append(h("span",0,x.r),av(x.a,30),h("em",0,x.n),h("b",0,x.s)))))):"",
+  S.pkt?"":h("div","podium",null,p=>order.forEach(i=>{const x=top[i];p.append(h("div","pod pos"+(i+1),null,d=>{d.style.animationDelay=dl[i]+"s";d.append(h("div","crown",i===0?"👑":""),av(x.a,i===0?120:96),h("div","pn",x.n),h("div","ps",x.s+" pts"),h("div","step",x.r))}))})),
+  S.pkt?pkTable2(S.pkt):"",
+  R.length>3&&!S.pkt?h("div","frest",null,l=>R.slice(3).forEach(x=>l.append(h("div","fr",null,r=>r.append(h("span",0,x.r),av(x.a,30),h("em",0,x.n),h("b",0,x.s)))))):"",
   btn("⌂  Back to main page",menu,"btn big cta")))}
 /* ---------- Family Face-Off ---------- */
 const FFC=["#ff6b81","#4dabf7","#ffd43b","#69db7c"],ffBank=()=>FF[S.th]||FF.general,shf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);

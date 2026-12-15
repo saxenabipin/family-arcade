@@ -119,7 +119,13 @@ function pkScore(){const K=S.pk;if(!K||!K.seats.length)return;
  if(K.ph==="play")K.seats.forEach(i=>{const p=K.P[i];if(p.in){p.c+=p.tot;p.tot=0;p.bet=0}});
  const rows=K.seats.filter(id=>!K.P[id].gone).map(id=>{const p=K.P[id],net=p.c-PKBUY*(1+p.rb);return{id,n:p.n,net,p}}).sort((a,b)=>b.net-a.net);
  rows.forEach(r=>{if(S.pl[r.id])S.pl[r.id].s=(S.pl[r.id].s||0)+Math.max(0,r.net)*10});
- K.fin=rows.map(r=>({n:r.n,net:r.net,rb:r.p.rb,c:r.p.c}))}
+ K.fin=rows.map(r=>({n:r.n,a:(S.pl[r.id]||{}).a||0,net:r.net,rb:r.p.rb,c:r.p.c}))}
+const pkTable2=rows=>h("div","pkres",null,w=>{w.append(h("div","pkres-t","Poker results"));
+ const t=h("table","pkrt");t.append(h("thead",0,null,th=>th.append(h("tr",0,null,r=>["#","Player","Rebuys","Invested","Final chips","Win / Loss","Points"].forEach((x,i)=>r.append(h("th",i>1?"pkrn":"",x)))))));
+ const tb=h("tbody");rows.forEach((r,i)=>{const inv=PKBUY*(1+r.rb),cls=r.net>0?"pkup":r.net<0?"pkdn":"pkzz";
+  tb.append(h("tr",cls,null,tr=>tr.append(h("td","",String(i+1)),h("td","",null,d=>d.append(h("div","pkrtn",null,x=>x.append(av(r.a,26),h("span",0,r.n))))),h("td","pkrn",String(r.rb)),h("td","pkrn",inv+" chips"),h("td","pkrn",r.c+" chips"),
+   h("td","pkrn pkwl",pkSign(r.net)+" chips ("+(r.net<0?"−":r.net>0?"+":"")+pkUsd(Math.abs(r.net))+")"),h("td","pkrn",String(Math.max(0,r.net)*10)))))});
+ t.append(tb);w.append(t)});
 const pkFin=()=>{const K=S.pk;if(!K||!K.fin)return null;const col=["#f5b942","#5ec8ff","#ff6fa8","#9b8cff","#22c7b8","#ff9f43","#b8f15b","#ff5d5d"];
  return K.fin.map((r,i)=>({n:r.n,s:pkSign(r.net)+" chips ("+(r.net<0?"−":r.net>0?"+":"")+pkUsd(Math.abs(r.net))+")"+(r.rb?" · "+r.rb+" rebuy"+(r.rb>1?"s":""):""),c:col[i%col.length]}))};
 
