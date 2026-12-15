@@ -723,3 +723,7 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 /* Settings is just a gear icon everywhere */
 .setlnk.gear{width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:1.4rem;line-height:1;border-radius:50%}
 .btn.gear{width:2.4em;height:2.4em;padding:0;display:inline-grid;place-items:center;font-size:1.15rem;line-height:1;border-radius:50%}
+/* the gear inside the host lobby matches the glass gear on the launch page */
+.tbox .btn.gear{width:42px;height:42px;padding:0;border-radius:50%;font-size:1.4rem;background:var(--cd);background-image:none;border:1px solid var(--ln);color:var(--mu);box-shadow:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tbox .btn.gear:hover{color:var(--fg);background:var(--cd2)}
+.tbox .btn.gear:active{transform:none}
