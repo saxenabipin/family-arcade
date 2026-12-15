@@ -61,7 +61,7 @@ function pkDeal(){clearTimeout(pkT);const K=S.pk;if(!K||S.g!=="poker")return;con
  post(sb,bl[0]);post(bb,bl[1]);P[sb].act="Small blind "+P[sb].bet;P[bb].act="Big blind "+P[bb].bet;K.sb=sb;K.bb=bb;
  K.cur=Math.max(P[sb].bet,P[bb].bet);K.mr=bl[1];
  const d=pkDeck(),per=K.v==="omaha"?4:2;PKH.hole={};inn.forEach(i=>PKH.hole[i]=[]);for(let r=0;r<per;r++)inn.forEach(i=>PKH.hole[i].push(d.pop()));PKH.deck=d;
- K.lg="Hand "+K.hn+": blinds "+bl[0]+"/"+bl[1];pkSnd("deal");pkSend();pkAfter(K.seats.indexOf(bb))}
+ K.lg="Hand "+K.hn+": blinds "+bl[0]+"/"+bl[1];pkSnd("shuffle");pkSend();pkAfter(K.seats.indexOf(bb))}
 /* who acts next after seat index `from`: someone who still owes chips, or has not yet had a turn (only while 2+ players can still bet) */
 function pkNextAct(from){const K=S.pk,P=K.P,n=K.seats.length,can=K.seats.filter(pkCan).length;
  for(let j=1;j<=n;j++){const id=K.seats[(from+j)%n],p=P[id];if(pkCan(id)&&(p.bet<K.cur||(!p.ac&&can>=2)))return id}return""}
@@ -82,10 +82,10 @@ function pkPay(p,x){p.c-=x;p.bet+=x;p.tot+=x;if(p.c===0)p.ai=true}
 function pkAct(id,k,amt){const K=S.pk;if(!K||K.ph!=="play"||K.tn!==id)return;const p=K.P[id],need=Math.max(0,K.cur-p.bet);let lab;
  if(k==="r"&&p.bet+p.c<=K.cur)k="c";
  if(k==="f"){p.f=true;lab="Fold";pkSnd("fold")}
- else if(k==="c"){const x=Math.min(need,p.c);pkPay(p,x);lab=need===0?"Check":p.ai?"All-in "+p.bet:"Call "+x;pkSnd(need===0?"check":"chip")}
+ else if(k==="c"){const x=Math.min(need,p.c);pkPay(p,x);lab=need===0?"Check":p.ai?"All-in "+p.bet:"Call "+x;pkSnd(need===0?"check":p.ai?"allin":"chip",x)}
  else if(k==="r"){const max=p.bet+p.c,min=Math.min(K.cur+K.mr,max);let to=Math.floor(+amt)||0;if(to>=max)to=max;else if(to<min)to=min;
-  const bet0=K.cur===0;pkPay(p,to-p.bet);const inc=to-K.cur;if(inc>=K.mr){K.mr=inc;K.seats.forEach(i=>{if(i!==id)K.P[i].ac=false})}K.cur=to;
-  lab=p.ai?"All-in "+to:(bet0?"Bet ":"Raise to ")+to;pkSnd("chip")}
+  const bet0=K.cur===0,add=to-p.bet;pkPay(p,add);const inc=to-K.cur;if(inc>=K.mr){K.mr=inc;K.seats.forEach(i=>{if(i!==id)K.P[i].ac=false})}K.cur=to;
+  lab=p.ai?"All-in "+to:(bet0?"Bet ":"Raise to ")+to;pkSnd(p.ai?"allin":"chip",add)}
  else return;
  p.ac=true;p.act=lab;K.lg=pkNm(id)+": "+lab;pkAfter(K.seats.indexOf(id))}
 function pkWin1(id){const K=S.pk,P=K.P,amt=K.pot=K.seats.reduce((a,i)=>a+P[i].tot,0);P[id].c+=amt;P[id].w=amt;
@@ -129,14 +129,42 @@ const pkFin=()=>{const K=S.pk;if(!K||!K.fin)return null;const col=["#f5b942","#5
  return K.fin.map((r,i)=>({n:r.n,s:pkSign(r.net)+" chips"+(r.rb?" · "+r.rb+" rebuy"+(r.rb>1?"s":""):""),c:col[i%col.length]}))};
 
 /* ---------- sounds (TV only, honours the speaker mute) ---------- */
-function pkNz(c,t,d,f,v){const sr=c.sampleRate,b=c.createBuffer(1,Math.max(1,sr*d|0),sr),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);
- const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=b;fl.type="bandpass";fl.frequency.value=f;fl.Q.value=1.2;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(c.destination);s.start(t)}
-function pkSnd(k){if(!host)return;const c=ac();if(!c)return;const t=c.currentTime;
- if(k==="deal"){[0,.09,.18].forEach(o=>pkNz(c,t+o,.07,3200,.5))}
- else if(k==="chip"){[0,.05,.1].forEach((o,i)=>{tone(c,2400+i*300,t+o,.07,"triangle",.07);pkNz(c,t+o,.04,5000,.3)})}
- else if(k==="check"){tone(c,150,t,.12,"sine",.25,90);pkNz(c,t,.05,900,.35)}
- else if(k==="fold")pkNz(c,t,.18,1800,.35)
- else if(k==="win"){[523,659,784,1047].forEach((f,i)=>tone(c,f,t+i*.1,.35,"triangle",.1))}}
+/* ---------- sounds: all synthesized in the browser (no audio files, nothing to download or license) ----------
+   Real card and chip noises are short broadband clicks that ring through a few resonances, so each sound below
+   is a burst of noise pushed through band-pass filters, with random pitch and timing so no two clacks match. */
+const pkNb=new WeakMap();
+function pkNoise(c){let b=pkNb.get(c);if(!b){const sr=c.sampleRate;b=c.createBuffer(1,sr,sr);const a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;pkNb.set(c,b)}return b}
+/* one resonant click: noise burst -> band-pass filters -> exponential decay */
+function pkRing(c,out,t,fs,q,dec,vol){const src=c.createBufferSource();src.buffer=pkNoise(c);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.0008);g.gain.exponentialRampToValueAtTime(.0001,t+dec);
+ fs.forEach(f=>{const bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.value=f;bp.Q.value=q;const m=c.createGain();m.gain.value=1/fs.length*1.8;src.connect(bp);bp.connect(m);m.connect(g)});
+ g.connect(out);src.start(t,Math.random()*.5,dec+.02)}
+/* a soft filtered-noise swish, used for card slides and the riffle */
+function pkSwish(c,out,t,dur,f0,f1,vol,q){const src=c.createBufferSource();src.buffer=pkNoise(c);const bp=c.createBiquadFilter();bp.type="bandpass";bp.Q.value=q||1.1;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+dur*.25);g.gain.exponentialRampToValueAtTime(.0001,t+dur);src.connect(bp);bp.connect(g);g.connect(out);src.start(t,Math.random()*.5,dur+.02)}
+/* one ceramic poker chip landing on the chips below it */
+function pkClack(c,out,t,v){const r=()=>.94+Math.random()*.12;pkRing(c,out,t,[2900*r(),4300*r(),6200*r()],9,.05,.9*v);pkRing(c,out,t,[1400*r(),1900*r()],6,.035,.5*v);
+ const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(620*r(),t);o.frequency.exponentialRampToValueAtTime(330,t+.04);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.22*v,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g);g.connect(out);o.start(t);o.stop(t+.06)}
+/* chips pushed into the pot: a short run of clacks, longer for bigger bets, plus a slide for all-in */
+function pkChipsSnd(c,out,t,amt,allin){const n=allin?9:Math.max(2,Math.min(6,2+Math.floor(Math.sqrt(Math.max(0,amt||0))/2.2)));let x=t;
+ for(let i=0;i<n;i++){pkClack(c,out,x,(.55+Math.random()*.45)*(1-i*.04));x+=.028+Math.random()*.045}
+ if(allin)pkSwish(c,out,t,.35,3500,1200,.25,.8)}
+/* riffle shuffle: two halves of the deck interleaving, faster and faster, then a bridge and a tap on the felt */
+function pkShuffleSnd(c,out,t){let x=t,gap=.042;const n=30;
+ pkSwish(c,out,t-.01,.08,2000,5000,.18);
+ for(let i=0;i<n;i++){pkRing(c,out,x,[2600+Math.random()*1800,5200+Math.random()*1500],4,.012+Math.random()*.008,.34+Math.random()*.22);x+=gap;gap=Math.max(.011,gap*.94)}
+ x+=.07;pkSwish(c,out,x,.22,1600,5200,.3,.9);
+ for(let i=0;i<9;i++){pkRing(c,out,x+.03+i*.016,[3000+Math.random()*1500,5600],4,.012,.26)}
+ x+=.3;pkRing(c,out,x,[900,1500,2400],5,.05,.55);pkRing(c,out,x+.012,[500,800],3,.07,.35);return x+.1-t}
+function pkSnd(k,amt){if(!host)return;const c=ac();if(!c)return;pkSndOn(c,c.destination,c.currentTime,k,amt)}
+function pkSndOn(c,out,t,k,amt){
+ const m=c.createGain();m.gain.value=2;m.connect(out);out=m;
+ if(k==="shuffle")pkShuffleSnd(c,out,t+.02);
+ else if(k==="deal"){pkSwish(c,out,t,.12,5200,2200,.32,1.2);pkRing(c,out,t+.1,[2400,4800],5,.02,.3)}
+ else if(k==="chip")pkChipsSnd(c,out,t,amt,false);
+ else if(k==="allin")pkChipsSnd(c,out,t,amt,true);
+ else if(k==="check"){pkRing(c,out,t,[700,1300],5,.05,.5);pkRing(c,out,t+.12,[700,1300],5,.05,.4)}
+ else if(k==="fold")pkSwish(c,out,t,.22,4200,1500,.3,.9)
+ else if(k==="win"){[523,659,784,1047].forEach((f,i)=>tone(c,f,t+i*.1,.35,"triangle",.1));pkChipsSnd(c,out,t+.05,24,false)}}
 
 /* ---------- graphics: cards, chips (all drawn with SVG and CSS, no image files) ---------- */
 const PKCOL=["#17171c","#c8102e","#c8102e","#17171c"];
