@@ -732,3 +732,7 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .setlnk.gear:hover,.tbox .btn.gear:hover{background:rgba(255,255,255,.2);color:var(--fg)}
 .tbox .btn.gear:active{transform:none}
 .tbox{gap:10px}
+
+/* QR join view: keep the help icon clear of the logo */
+#app.qrj .brandrow{margin-top:56px}
+@media(min-width:760px){#app.qrj .brandrow{margin-top:0}}

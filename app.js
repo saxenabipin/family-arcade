@@ -239,12 +239,12 @@ function landing(){
  const steps=h("div","steps",null,x=>[["1","Host on the TV"],["2","Scan or enter the code"],["3","Play together"]].forEach(([k,t],i)=>{if(i)x.append(h("span","arr","→"));x.append(h("div","st",null,d=>d.append(h("b",0,k),h("span",0,t))))}));
  const dock=h("div","gdock",null,x=>{x.append(h("div","mut lbl","Included party games"));x.append(h("div","gl",null,l=>GM().forEach(g=>l.append(h("span","gchip",null,c=>{c.style.setProperty("--tc",g.c);c.append(h("span","gci",null,i=>i.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+g.ic+"</svg>"),h("b",0,g.n))})))))});
  /* the Join card stays hidden until someone has a room code (QR link) or taps "Joining a game?" */
- let showJ=PRE.length===4||!!SAVED;const lcs=h("div","lcs"+(showJ?"":" solo")),jl=h("button","joinlnk",null,b=>{b.type="button"});
- const drawL=()=>{lcs.className="lcs"+(showJ?"":" solo");lcs.replaceChildren(...(!showJ?[hostCard]:mob?[joinCard,hostCard]:[hostCard,joinCard]));jl.hidden=showJ;jl.textContent="Joining a game? Enter your room code";jl.setAttribute("aria-label","Joining a game? Show the join form")};
+ const QRJ=PRE.length===4;let showJ=QRJ||!!SAVED;const lcs=h("div","lcs"+(showJ?"":" solo")),jl=h("button","joinlnk",null,b=>{b.type="button"});
+ const drawL=()=>{lcs.className="lcs"+(showJ?"":" solo");lcs.replaceChildren(...(QRJ?[joinCard]:!showJ?[hostCard]:mob?[joinCard,hostCard]:[hostCard,joinCard]));jl.hidden=showJ;jl.textContent="Joining a game? Enter your room code";jl.setAttribute("aria-label","Joining a game? Show the join form")};
  jl.onclick=()=>{showJ=true;drawL();c.focus()};drawL();
- app.className="land";
- app.replaceChildren(h("button","setlnk howlnk gear","📖",b=>{b.type="button";b.title="How to play";b.setAttribute("aria-label","How to play");b.onclick=()=>openHowTo(mob?"play":"host")}),h("button","setlnk gear","\u2699",b=>{b.type="button";b.title="Settings";b.setAttribute("aria-label","Settings");b.onclick=openAdmin}),h("div","brandrow",null,r=>r.append(logo("l-land"),h("h1","hero","Family Arcade"))),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
-  lcs,jl,steps,dock);
+ app.className="land"+(QRJ?" qrj":"");
+ app.replaceChildren(h("button","setlnk howlnk gear","📖",b=>{b.type="button";b.title="How to play";b.setAttribute("aria-label","How to play");b.onclick=()=>openHowTo(mob?"play":"host")}),QRJ?"":h("button","setlnk gear","\u2699",b=>{b.type="button";b.title="Settings";b.setAttribute("aria-label","Settings");b.onclick=openAdmin}),h("div","brandrow",null,r=>r.append(logo("l-land"),h("h1","hero","Family Arcade"))),QRJ?"":h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
+  lcs,QRJ?"":jl,QRJ?"":steps,QRJ?"":dock);
  if(PRE.length===4)n.focus()}
 const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
 
