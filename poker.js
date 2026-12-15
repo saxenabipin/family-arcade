@@ -1,12 +1,11 @@
 /* Family Arcade: Poker (Texas Hold'em and Omaha). Play chips only, no real money.
    Public table state lives in S.pk (broadcast to everyone). Hole cards stay in PKH on the TV
    and are sent to each phone privately with the "pv" event. */
-const PKBUY=50,PKCENT=10; /* 50 chips per buy-in, each chip is worth 10 cents (display value only) */
+const PKBUY=50; /* 50 chips per buy-in. Play chips only, no money values are shown anywhere */
 const PKRN=["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
 const PKRW=["Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Jack","Queen","King","Ace"];
 const PKRP=["Twos","Threes","Fours","Fives","Sixes","Sevens","Eights","Nines","Tens","Jacks","Queens","Kings","Aces"];
 const pkRank=c=>c%13,pkSuit=c=>(c/13)|0;
-const pkUsd=n=>"$"+(n*PKCENT/100).toFixed(2);
 const pkSign=n=>(n>0?"+":n<0?"−":"")+Math.abs(n);
 
 /* ---------- engine: hand evaluation ---------- */
@@ -124,10 +123,10 @@ const pkTable2=rows=>h("div","pkres",null,w=>{w.append(h("div","pkres-t","Poker 
  const t=h("table","pkrt");t.append(h("thead",0,null,th=>th.append(h("tr",0,null,r=>["#","Player","Rebuys","Invested","Final chips","Win / Loss","Points"].forEach((x,i)=>r.append(h("th",i>1?"pkrn":"",x)))))));
  const tb=h("tbody");rows.forEach((r,i)=>{const inv=PKBUY*(1+r.rb),cls=r.net>0?"pkup":r.net<0?"pkdn":"pkzz";
   tb.append(h("tr",cls,null,tr=>tr.append(h("td","",String(i+1)),h("td","",null,d=>d.append(h("div","pkrtn",null,x=>x.append(av(r.a,26),h("span",0,r.n))))),h("td","pkrn",String(r.rb)),h("td","pkrn",inv+" chips"),h("td","pkrn",r.c+" chips"),
-   h("td","pkrn pkwl",pkSign(r.net)+" chips ("+(r.net<0?"−":r.net>0?"+":"")+pkUsd(Math.abs(r.net))+")"),h("td","pkrn",String(Math.max(0,r.net)*10)))))});
+   h("td","pkrn pkwl",pkSign(r.net)+" chips"),h("td","pkrn",String(Math.max(0,r.net)*10)))))});
  t.append(tb);w.append(t)});
 const pkFin=()=>{const K=S.pk;if(!K||!K.fin)return null;const col=["#f5b942","#5ec8ff","#ff6fa8","#9b8cff","#22c7b8","#ff9f43","#b8f15b","#ff5d5d"];
- return K.fin.map((r,i)=>({n:r.n,s:pkSign(r.net)+" chips ("+(r.net<0?"−":r.net>0?"+":"")+pkUsd(Math.abs(r.net))+")"+(r.rb?" · "+r.rb+" rebuy"+(r.rb>1?"s":""):""),c:col[i%col.length]}))};
+ return K.fin.map((r,i)=>({n:r.n,s:pkSign(r.net)+" chips"+(r.rb?" · "+r.rb+" rebuy"+(r.rb>1?"s":""):""),c:col[i%col.length]}))};
 
 /* ---------- sounds (TV only, honours the speaker mute) ---------- */
 function pkNz(c,t,d,f,v){const sr=c.sampleRate,b=c.createBuffer(1,Math.max(1,sr*d|0),sr),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);
@@ -238,7 +237,7 @@ function pkSetup(){const K=S.pk,ids=Object.keys(S.pl);if(!K.kn)K.kn=ids.slice();
  const fan=cs=>h("div","pkfan pkfan"+cs.length,null,f=>cs.forEach((c,i)=>{const e=h("div","pkmc");e.innerHTML=pkFace(c);const m=(cs.length-1)/2,o=i-m;e.style.setProperty("--r",(o*(cs.length>2?9:12))+"deg");e.style.setProperty("--x",(o*(cs.length>2?21:25))+"px");e.style.setProperty("--y",(Math.abs(o)*(cs.length>2?2:3))+"px");f.append(e)}));
  const opt=(v,t,d)=>h("button","pkopt"+(K.v===v?" pksel":""),null,b=>{b.type="button";b.append(fan(v==="omaha"?[12,24,36,48]:[12,24]),h("div","pkot",null,x=>x.append(h("b",0,t),h("span",0,d))));b.onclick=()=>{K.v=v;up()}});
  return h("div","pkset",null,w=>w.append(
-  h("div","pkset-h",null,x=>x.append(h("div","pkset-t hero","♠️ Poker"),h("p","mut","Play chips only. No real money. Everyone buys in for "+PKBUY+" chips and each chip is worth 10 cents ("+pkUsd(PKBUY)+" of play money). Run out of chips and you can rebuy for another "+PKBUY+". The game keeps count of everyone’s rebuys."))),
+  h("div","pkset-h",null,x=>x.append(h("div","pkset-t hero","♠️ Poker"),h("p","mut","Play chips only. No real money. Everyone buys in for "+PKBUY+" chips. Run out of chips and you can rebuy for another "+PKBUY+". The game keeps count of everyone’s rebuys."))),
   h("div","pkset-g",null,g=>g.append(
    h("section","glass pkset-c",null,c=>c.append(h("h3",0,"1. Game"),h("div","pkopts",null,o=>o.append(opt("holdem","Texas Hold’em","2 private cards. Make the best five from 7."),opt("omaha","Omaha","4 private cards. Use exactly 2 of them plus 3 on the table."))))),
    h("section","glass pkset-c",null,c=>c.append(h("h3",0,"2. How long?"),h("p","mut pksm","No set number of hands. Play as long as you like, and the host ends the game from the table when the group is ready."),h("p","mut pksm","Blinds stay at 1 and 2 chips for every hand."),pkJoin())),
@@ -254,7 +253,7 @@ const pkNew=k=>{if(pkSeenA.has(k))return"";pkSeenA.add(k);return"new "};
 function pkSeat(K,id,i,n){const p=K.P[id],pl=S.pl[id]||{n:p.n,a:0},[x,y]=pkPos(i,n,46,45),per=K.v==="omaha"?4:2,turn=K.tn===id&&K.ph==="play",res=K.res,win=res&&res.w.some(w=>w.id===id),hl=res&&res.hl&&res.hl.length?new Set(res.hl):null,out=!p.in&&p.c===0&&!p.gone,wn=win&&res.w.find(w=>w.id===id);
  return h("div","pks"+(turn?" turn":"")+(p.f?" fold":"")+(win?" pkwon":"")+(out||p.gone?" out":"")+(K.ph==="between"&&p.in&&!p.f&&!win&&res&&res.show&&res.show.length?" lose":""),null,s=>{s.style.left=x+"%";s.style.top=y+"%";
   if(p.in&&!p.f&&PKH.hole&&(PKH.hole[id]||p.sh)){s.append(h("div","pkh n"+per,null,hc=>{const cs=p.sh||Array(per).fill(null);cs.forEach((c,j)=>hc.append(pkCardEl(c,pkNew(K.hn+"h"+id+j)+(c!=null&&hl&&!hl.has(c)?"dim":""))))}))}
-  s.append(h("div","pkpl",null,pl2=>{pl2.append(av(pl.a,44),h("div","pkni",null,d=>{d.append(h("b","pknm",pl.n),h("span","pkcc",null,c=>c.append(h("b",0,p.c),h("small",0," chips · "+pkUsd(p.c)))))}));
+  s.append(h("div","pkpl",null,pl2=>{pl2.append(av(pl.a,44),h("div","pkni",null,d=>{d.append(h("b","pknm",pl.n),h("span","pkcc",null,c=>c.append(h("b",0,p.c),h("small",0," chips"))))}));
    const tg=[];if(K.ph!=="wait"&&K.sb===id)tg.push("SB");if(K.ph!=="wait"&&K.bb===id)tg.push("BB");
    if(tg.length)pl2.append(h("span","pktag",tg.join(" ")));
    if(p.rb)pl2.append(h("span","pkrb","↻"+p.rb))}));
@@ -263,7 +262,7 @@ function pkSeat(K,id,i,n){const p=K.P[id],pl=S.pl[id]||{n:p.n,a:0},[x,y]=pkPos(i
   if(wn)s.append(h("div","pkwin","+"+wn.amt))})}
 function pkCenter(K,potC,hl){const res=K.res;
  return h("div","pkctr",null,c=>{
-  c.append(h("div","pkpot"+(potC?"":" pkmt"),null,p2=>p2.append(pkChips(potC),h("div","pkpt",null,l=>l.append(h("b",0,"Pot "+potC),h("small",0,pkUsd(potC)))))));
+  c.append(h("div","pkpot"+(potC?"":" pkmt"),null,p2=>p2.append(pkChips(potC),h("div","pkpt",null,l=>l.append(h("b",0,"Pot "+potC))))));
   c.append(h("div","pkbd",null,b=>{for(let i=0;i<5;i++){const c0=K.b[i];b.append(c0==null?h("div","pkc slot"):pkCardEl(c0,pkNew(K.hn+"b"+i)+(hl&&!hl.has(c0)?"dim":"")))}}));
   if(res)c.append(h("div","pkres",null,r=>{r.append(h("b",0,"\ud83c\udfc6 "+res.w.map(x=>pkNm(x.id)).join(" & ")));res.w.forEach(x=>r.append(h("span",0,pkNm(x.id)+" wins "+x.amt+" chips"+(x.h?" \u00b7 "+x.h:""))))}));
   else c.append(h("div","pkmsg",K.lg||""))})}
@@ -275,7 +274,7 @@ function pkTable(K){const n=K.seats.length,col=Object.values(K.P).reduce((a,p)=>
   if(K.btn===i&&K.ph!=="wait"&&p.in){const[dx,dy]=pkToward(x,y,.2);t.append(h("div","pkd","D",d=>{d.style.left=(dx+(x<50?6:-6))+"%";d.style.top=(dy+(Math.abs(x-50)<20?(y<50?7:-7):0))+"%"}))}});
  return h("div","pkw",null,w=>w.append(t))}
 function pkStrip(K){return h("div","pkstrip",null,s=>K.seats.forEach(id=>{const p=K.P[id],pl=S.pl[id]||{n:p.n,a:0},net=p.c-PKBUY*(1+p.rb)+((K.ph==="play"&&p.in)?p.tot:0);
- s.append(h("div","pksc"+(p.gone?" out":""),null,d=>d.append(av(pl.a,30),h("b",0,pl.n),h("span","c",p.c+" chips"),h("span","rb",p.rb?"↻ "+p.rb+(p.rb>1?" rebuys":" rebuy"):"no rebuys"),h("span","pknet "+(net>0?"up":net<0?"dn":""),pkSign(net)+" ("+(net<0?"−":net>0?"+":"")+pkUsd(Math.abs(net))+")"))))}))}
+ s.append(h("div","pksc"+(p.gone?" out":""),null,d=>d.append(av(pl.a,30),h("b",0,pl.n),h("span","c",p.c+" chips"),h("span","rb",p.rb?"↻ "+p.rb+(p.rb>1?" rebuys":" rebuy"):"no rebuys"),h("span","pknet "+(net>0?"up":net<0?"dn":""),pkSign(net)+" chips"))))}))}
 function pkCtl(K){return h("div","pkctl",null,c=>{
  if(K.ph==="play"&&K.tn){const nm=pkNm(K.tn);c.append(h("span","mut",nm+" is thinking…"),btn("⏭ Fold for "+nm+" (host)",pkHostFold,"btn alt small"))}
  else if(K.ph==="between"){const end=btn("🏁 End game",finish,"btn alt small");if(K.pz)c.append(h("span","mut","⏸ Paused. Rebuys still work."),btn("▶ Resume and deal next hand",pkNow,"btn small"),end);
@@ -284,18 +283,18 @@ function pkCtl(K){return h("div","pkctl",null,c=>{
  else c.append(h("span","mut"," "))})}
 function pkTV(){const K=S.pk;pkDefs();if(!K||K.ph==="setup")return pkSetup();
  clearInterval(pkCdI);pkCdI=null;if(K.ph==="between"&&host)pkCdI=setInterval(()=>{const e=document.querySelector(".pkcd");if(!e||!S.pk||S.pk.ph!=="between"){clearInterval(pkCdI);pkCdI=null;return}e.textContent=Math.max(0,Math.ceil((S.pk.nx-Date.now())/1000))+"s"},500);
- return h("div","pkv",null,v=>v.append(h("div","pkhud",null,x=>x.append(h("span",0,K.v==="omaha"?"Omaha":"Texas Hold’em"),h("span",0,"Blinds "+K.bl[0]+"/"+K.bl[1]),h("span",0,"Buy-in "+PKBUY+" chips = "+pkUsd(PKBUY)))),pkTable(K),pkStrip(K),pkCtl(K)))}
+ return h("div","pkv",null,v=>v.append(h("div","pkhud",null,x=>x.append(h("span",0,K.v==="omaha"?"Omaha":"Texas Hold’em"),h("span",0,"Blinds "+K.bl[0]+"/"+K.bl[1]),h("span",0,"Buy-in "+PKBUY+" chips"))),pkTable(K),pkStrip(K),pkCtl(K)))}
 
 /* ---------- phone ---------- */
 let PKME=null,pkRz=0,pkRk=-1,pkRzOpen=false,pkHide=false,pkSentK=-1,pkWasTurn=false;
 function pkPv(d){if(!d||!Array.isArray(d.h)||d.h.length>4||!d.h.every(c=>Number.isInteger(c)&&c>=0&&c<52))return;const j=d.hn+":"+d.h.join();if(PKME&&PKME.j===j)return;PKME={hn:d.hn,h:d.h,j};lastSig="";render()}
 const pkSend2=(a,x)=>{const K=S.pk;pkSentK=K.k;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}R.emit("a",{k:"pk",id:myId,n:myName,a,x}).catch(()=>{});lastSig="";render()};
 function pkPhone(){const K=S.pk;pkDefs();const w=h("div","pkph");
- if(!K||K.ph==="setup"){const on=K&&K.sel.includes(myId);w.append(h("h3",0,"♠️ The host is setting up Poker"),h("p",on?"win":"mut",on?"You’re in the game. Get ready!":"You’re not picked yet. You can watch the table on the TV."),h("p","mut pksm","Play chips only. "+PKBUY+" chips per buy-in, each chip is 10 cents."));return w}
+ if(!K||K.ph==="setup"){const on=K&&K.sel.includes(myId);w.append(h("h3",0,"♠️ The host is setting up Poker"),h("p",on?"win":"mut",on?"You’re in the game. Get ready!":"You’re not picked yet. You can watch the table on the TV."),h("p","mut pksm","Play chips only. "+PKBUY+" chips per buy-in."));return w}
  const me=K.P[myId],per=K.v==="omaha"?4:2,res=K.res;
  w.append(h("div","pkphh",null,x=>x.append(h("span",0,"Hand "+K.hn),h("span",0,"Blinds "+K.bl[0]+"/"+K.bl[1]),h("span",0,K.v==="omaha"?"Omaha":"Hold’em"))));
  const col=Object.values(K.P).reduce((a,p)=>a+(p.bet||0),0);
- w.append(h("div","pkphb",null,b=>{b.append(h("div","pkbd sm",null,d=>{for(let i=0;i<5;i++){const c=K.b[i];d.append(c==null?h("div","pkc slot"):pkCardEl(c))}}),h("div","pkphpot",null,p=>p.append(pkChips(Math.max(0,K.pot-col)),h("b",0,"Pot "+K.pot),h("small",0,pkUsd(K.pot)))))}));
+ w.append(h("div","pkphb",null,b=>{b.append(h("div","pkbd sm",null,d=>{for(let i=0;i<5;i++){const c=K.b[i];d.append(c==null?h("div","pkc slot"):pkCardEl(c))}}),h("div","pkphpot",null,p=>p.append(pkChips(Math.max(0,K.pot-col)),h("b",0,"Pot "+K.pot))))}));
  w.append(h("div","pkopp",null,o=>K.seats.forEach(id=>{if(id===myId)return;const p=K.P[id],pl=S.pl[id]||{n:p.n,a:0};o.append(h("div","pko"+(K.tn===id?" turn":"")+(p.f||!p.in?" fold":""),null,d=>d.append(av(pl.a,26),h("b",0,pl.n),h("span",0,p.c+(p.ai&&p.in&&!p.f?" ALL-IN":p.f?" fold":p.bet?" · bet "+p.bet:"")))))}) ));
  if(!me){w.append(h("p","mut","You’re watching this game. Ask the host to include you next time."));if(res)w.append(pkPhRes(K));return w}
  const mine=PKME&&PKME.hn===K.hn&&me.in?PKME.h:null,my=K.ph==="play"||K.ph==="between";
@@ -305,7 +304,7 @@ function pkPhone(){const K=S.pk;pkDefs();const w=h("div","pkph");
    const b=K.b.length>=3?pkBest(mine,K.b,K.v==="omaha"):null;x.textContent=b?pkName(b.s):(K.v==="omaha"?"Tap your cards to hide them":pkPre(mine))}))}
  else if(!me.in&&me.c>0)w.append(h("p","mut","Sitting out this hand."));
  const net=me.c-PKBUY*(1+me.rb)+(K.ph==="play"&&me.in?me.tot:0);
- w.append(h("div","pkme",null,m=>m.append(pkChips(me.c,"sm"),h("div","pkmi",null,d=>d.append(h("b",0,me.c+" chips"),h("small",0,pkUsd(me.c)+" · "+(me.rb?me.rb+(me.rb>1?" rebuys":" rebuy"):"no rebuys")+" · "+(net>0?"up ":net<0?"down ":"even ")+(net?Math.abs(net):"")))))));
+ w.append(h("div","pkme",null,m=>m.append(pkChips(me.c,"sm"),h("div","pkmi",null,d=>d.append(h("b",0,me.c+" chips"),h("small",0,(me.rb?me.rb+(me.rb>1?" rebuys":" rebuy"):"no rebuys")+" · "+(net>0?"up ":net<0?"down ":"even ")+(net?Math.abs(net):"")))))));
  const myTurn=K.ph==="play"&&K.tn===myId;if(myTurn&&!pkWasTurn){try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}pkWasTurn=myTurn;
  if(myTurn){const need=Math.max(0,K.cur-me.bet),sent=pkSentK===K.k;if(pkRk!==K.k){pkRk=K.k;pkRzOpen=false;pkRz=0}
   w.append(h("div","pkdock",null,dk=>{dk.append(h("div","pkturn","Your turn"+(need?" \u00b7 "+need+" to call":"")));
@@ -314,7 +313,7 @@ function pkPhone(){const K=S.pk;pkDefs();const w=h("div","pkph");
     const f=btn("Fold",()=>pkSend2("f"),"btn pkb fold"),c=btn(need===0?"Check":need>=me.c?"All-in "+me.c:"Call "+need,()=>pkSend2("c"),"btn pkb call");f.disabled=c.disabled=sent;a.append(f,c);
     if(me.c>need){const r=btn(K.cur===0?"Bet":"Raise",()=>{pkRzOpen=true;lastSig="";render()},"btn pkb raise");r.disabled=sent;a.append(r)}}))}))}
  else if(K.ph==="play"&&me.in&&!me.f)w.append(h("p","mut pkwt",K.tn?"Waiting for "+pkNm(K.tn)+"…":"Dealing…"));
- if(me.c===0&&!(K.ph==="play"&&me.in))w.append(h("div","pkrbx",null,x=>x.append(h("b",0,"You’re out of chips"),btn("Rebuy "+PKBUY+" chips ("+pkUsd(PKBUY)+")",()=>pkSend2("rb"),"btn pkb call"),h("small","mut","Rebuy #"+(me.rb+1)+". It joins you from the next hand."))));
+ if(me.c===0&&!(K.ph==="play"&&me.in))w.append(h("div","pkrbx",null,x=>x.append(h("b",0,"You’re out of chips"),btn("Rebuy "+PKBUY+" chips",()=>pkSend2("rb"),"btn pkb call"),h("small","mut","Rebuy #"+(me.rb+1)+". It joins you from the next hand."))));
  if(res)w.append(pkPhRes(K));
  return w}
 function pkPhRes(K){const res=K.res;return h("div","pkphres",null,r=>{r.append(h("b",0,"🏆 "+res.msg));if(res.show&&res.show.length>1)res.show.forEach(x=>{const p=K.P[x.id];r.append(h("div","pkshw",null,d=>d.append(h("span",0,pkNm(x.id)),h("span","cs",null,c=>(p.sh||[]).forEach(cd=>c.append(pkCardEl(cd)))),h("small",0,x.h))))})})}
