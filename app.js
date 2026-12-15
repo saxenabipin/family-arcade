@@ -384,8 +384,8 @@ let emT=[],emLast={},emAK="",emPK="";const emClr=()=>{emT.forEach(clearTimeout);
 const emBank=()=>EM[S.th]||EM.general;
 function emStart(){S.g="emoji";S.ph="pick";S.eb=null;S.es=[];S.ex={};const n=emBank().length,o=[5,8,10,15,20].filter(x=>x<=n);if(!o.includes(S.enr))S.enr=o.includes(10)?10:o[o.length-1];up()}
 function emGo(){S.eb=shf(emBank()).slice(0,S.enr);emRound(0)}
-function emRound(i){emClr();emLast={};emAK="";S.ei=i;S.ph="play";S.eh=0;S.es=[];S.ex={};S.et0=Date.now();
- emT=[setTimeout(()=>{if(S.g==="emoji"&&S.ph==="play"&&S.ei===i){S.eh=1;up()}},EMH[0]*1000),setTimeout(()=>{if(S.g==="emoji"&&S.ph==="play"&&S.ei===i){S.eh=2;up()}},EMH[1]*1000),setTimeout(()=>{if(S.g==="emoji"&&S.ph==="play"&&S.ei===i)emEnd()},EMT*1000)];up()}
+function emRound(i){emClr();emLast={};emAK="";S.ei=i;S.ph="play";S.eh=0;S.ew=0;S.es=[];S.ex={};S.et0=Date.now();
+ emT=[setTimeout(()=>{if(S.g==="emoji"&&S.ph==="play"&&S.ei===i){S.eh=1;up()}},EMH[0]*1000),setTimeout(()=>{if(S.g==="emoji"&&S.ph==="play"&&S.ei===i){S.eh=2;up()}},EMH[1]*1000),setTimeout(()=>{if(S.g!=="emoji"||S.ph!=="play"||S.ei!==i)return;if((S.es||[]).length)emEnd();else{S.ew=1;up()}},EMT*1000)];up()}
 function emEnd(){if(S.g!=="emoji"||S.ph!=="play")return;emClr();S.ph="reveal";up()}
 const emNext=()=>S.ei+1<S.eb.length?emRound(S.ei+1):finish();
 const emNorm=x=>x.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim().replace(/^(the|a|an) /,"");
@@ -396,6 +396,7 @@ function emGuess(id,t){if(S.g!=="emoji"||S.ph!=="play"||!S.pl[id]||!t.trim())ret
  const now=Date.now();if(now-(emLast[id]||0)<600)return;emLast[id]=now;
  const r=emJudge(S.eb[S.ei],t),q=(S.ex[id]?S.ex[id].q:0)+1;
  if(r===2){const p=EMP[S.eh]+(S.es.length?0:25);S.pl[id].s+=p;S.es.push({id,p});S.ex[id]={q,m:"ok"};chime();
+  if(S.ew&&S.es.length===1){const i=S.ei;S.ew=2;emT.push(setTimeout(()=>{if(S.g==="emoji"&&S.ph==="play"&&S.ei===i)emEnd()},12000))}
   if(Object.keys(S.pl).every(k=>S.es.some(x=>x.id===k))){emEnd();return}up();return}
  S.ex[id]={q,m:r===1?"close":"no"};if(r!==1)buzz();up()}
 const emPat=(a,lv)=>a.split(" ").map(w=>[...w].map((c,i)=>/[A-Za-z0-9]/.test(c)?(lv>=2&&i===0?c.toUpperCase():"_"):c).join("\u00a0")).join("   ");
@@ -408,7 +409,9 @@ function emTV(){const b=S.eb[S.ei],rv=S.ph==="reveal",ans=b.a[0],el=rv?0:Math.ma
   const pop=emAK!==S.ei+"";emAK=S.ei+"";w.append(h("div","em-cat "+b.c,EMC[b.c]),h("div","em-big"+(pop?" pop":""),b.e),
    rv?h("div","em-ans",null,a=>a.append("It was ",h("b","",ans))):h("div","em-pat",emPat(ans,S.eh)),
    !rv&&S.eh>=1&&b.h?h("div","em-hint","💡 "+b.h):"",
-   !rv?h("div","tmr emt",null,t=>t.append(h("i",0,null,i=>i.style.animationDelay="-"+el+"ms"))):"",
+   !rv&&!S.ew?h("div","tmr emt",null,t=>t.append(h("i",0,null,i=>i.style.animationDelay="-"+el+"ms"))):"",
+   !rv&&S.ew===1?h("div","mut em-open","No time limit now. Keep guessing! The answer stays hidden until someone gets it or you reveal it."):"",
+   !rv&&S.ew===2?h("div","mut em-open","Someone got it! Last chance for everyone else…"):"",
    h("div","ans-strip",null,d=>Object.keys(S.pl).forEach(id=>{const p=S.pl[id],s=sv.find(x=>x.id===id);d.append(h("span","ans-chip"+(s?" ok":""),null,c=>c.append(av(p.a,28),h("b",0,p.n),h("i",0,s?"+"+s.p:"…"))))})),
    h("div","mut",rv?(sv.length?sv.length+" of "+Object.keys(S.pl).length+" got it. Fast guesses earn more points.":"Nobody got it this time."):sv.length+" of "+Object.keys(S.pl).length+" solved · fewer hints means more points"),
    h("div","row",null,r=>r.append(rv?btn(S.ei+1<S.eb.length?"Next round":"Finish game",emNext):btn("Reveal now",emEnd))))})}
@@ -419,7 +422,7 @@ function emPhone(){if(S.ph==="pick"||!S.eb)return h("div","",null,w=>w.append(h(
  const b=S.eb[S.ei],rv=S.ph==="reveal",me=(S.es||[]).find(x=>x.id===myId),ex=S.ex&&S.ex[myId];
  return h("div","emph",null,w=>{const pop=emPK!==S.ei+"";emPK=S.ei+"";w.append(h("div","em-cat "+b.c,EMC[b.c]),h("div","em-big sm"+(pop?" pop":""),b.e));
   if(rv)w.append(h("p","win","It was “"+b.a[0]+"”"),h("p","mut",me?"You got it! +"+me.p+" pts":"Nobody can win them all. Next one!"));
-  else{w.append(h("div","em-pat",emPat(b.a[0],S.eh)));if(S.eh>=1&&b.h)w.append(h("p","mut","💡 "+b.h));
+  else{w.append(h("div","em-pat",emPat(b.a[0],S.eh)));if(S.eh>=1&&b.h)w.append(h("p","mut","💡 "+b.h));if(S.ew===1)w.append(h("p","mut","No time limit now. Keep trying!"));
    if(me)w.append(h("p","win","✅ Correct! +"+me.p),h("p","mut","Waiting for the others…"));
    else{if(ex&&ex.m==="close")w.append(h("p","bad","So close! Try again."));else if(ex&&ex.m==="no")w.append(h("p","bad","Not it. Try again."));w.append(EI,btn("Answer",emSend,"btn big"));if(ex)setTimeout(()=>{try{EI.focus()}catch(e){}},40)}}})}
 
@@ -531,7 +534,7 @@ function guess(id,t){if(!S.pl[id])return;S.gd=S.gd||[];if(S.gd.includes(id))retu
  up()}
 
 /* ---------- views ---------- */
-function render(){bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&(S.g==="bingo"||S.g==="poker")?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick"&&!((S.g==="emoji"||S.g==="fun")&&S.ph==="pick");app.className=showSel?"lob":inGame?"inl"+(S.g==="poker"?" pkgm":""):"";lbUpdate(inGame&&S.g!=="poker");tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length,(S.gd||[]).length,myGuessRd===S.rd,S.g==="ff"?S.v:"",S.g==="fun"?[S.ui,fuDone()?(S.uan||[]).length:0,(S.uvd||[]).length,(S.uo||[]).length,(S.ur||[]).length].join(","):"",S.g==="emoji"?[S.ei,S.eh,(S.es||[]).length,S.ex&&S.ex[myId]?S.ex[myId].q+S.ex[myId].m:""].join(","):"",S.br?S.br.seq:"",S.g==="poker"&&S.pk?[S.pk.k,S.pk.ph,S.pk.tn,(S.pk.sel||[]).join(),PKME?PKME.j:""].join(","):"",S.gs&&S.gs[myId]].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
+function render(){bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&(S.g==="bingo"||S.g==="poker")?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick"&&!((S.g==="emoji"||S.g==="fun")&&S.ph==="pick");app.className=showSel?"lob":inGame?"inl"+(S.g==="poker"?" pkgm":""):"";lbUpdate(inGame&&S.g!=="poker");tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length,(S.gd||[]).length,myGuessRd===S.rd,S.g==="ff"?S.v:"",S.g==="fun"?[S.ui,fuDone()?(S.uan||[]).length:0,(S.uvd||[]).length,(S.uo||[]).length,(S.ur||[]).length].join(","):"",S.g==="emoji"?[S.ei,S.eh,S.ew||0,(S.es||[]).length,S.ex&&S.ex[myId]?S.ex[myId].q+S.ex[myId].m:""].join(","):"",S.br?S.br.seq:"",S.g==="poker"&&S.pk?[S.pk.k,S.pk.ph,S.pk.tn,(S.pk.sel||[]).join(),PKME?PKME.j:""].join(","):"",S.gs&&S.gs[myId]].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
  const fe=document.activeElement,keep=!host&&fe&&fe.tagName==="INPUT"&&app.contains(fe)?fe:null,sel=keep?[fe.selectionStart,fe.selectionEnd]:null;
  app.replaceChildren(host?tv():phone());
  if(keep&&document.contains(keep)){try{keep.focus({preventScroll:true});keep.setSelectionRange(sel[0],sel[1])}catch(e){}}}
