@@ -152,3 +152,11 @@
 .pkrt tr.pkdn .pkwl{font-weight:800}
 .pkrt tr.pkzz .pkwl{opacity:.8}
 @media(max-width:520px){.pkres{padding:10px 8px}.pkrt{font-size:.78rem}.pkrt th:nth-child(4),.pkrt td:nth-child(4),.pkrt th:nth-child(3),.pkrt td:nth-child(3){display:none}}
+
+/* poker setup: join QR */
+.pkjoin{display:flex;align-items:center;gap:18px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);text-align:left}
+.pkjoin .qr{width:130px;padding:8px;border-radius:14px;box-shadow:0 0 0 4px rgba(255,255,255,.12);position:relative}
+.pkjt{min-width:0}
+.pkjl{font-size:.8em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--mu)}
+.pkjc{display:flex;gap:6px;margin:6px 0}
+.pkjc span{display:grid;place-items:center;width:2.2em;height:2.4em;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-weight:800;font-size:1.5em}

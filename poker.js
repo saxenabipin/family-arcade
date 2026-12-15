@@ -230,14 +230,17 @@ function pkChips(a,cls){const st=[];let r=Math.max(0,a|0);PKD.forEach(([v,c,e])=
 /* ---------- TV: setup screen ---------- */
 const pkPos=(i,n,rx,ry)=>{const a=Math.PI/2+i*2*Math.PI/n;return[50+rx*Math.cos(a),50+ry*Math.sin(a)]};
 const pkToward=(x,y,f)=>[x+(50-x)*f,y+(50-y)*f];
-function pkSetup(){const K=S.pk,ids=Object.keys(S.pl),sel=K.sel.filter(i=>S.pl[i]),n=sel.length,ok=n>=2&&n<=8;
+function pkJoin(){const url=location.origin+location.pathname+"?join="+S.code.toUpperCase();let qr="";try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){console.error(e)}
+ return h("div","pkjoin",null,j=>j.append(h("button","qr",null,q=>{q.type="button";q.title="Tap to enlarge";q.setAttribute("aria-label","Enlarge QR code");q.innerHTML=qr+QRI_OUT;qrCur=qr;q.onclick=()=>qrSet(true)}),
+  h("div","pkjt",null,t=>t.append(h("div","pkjl","Want to join? Scan here too"),h("div","pkjc",null,k=>[...S.code.toUpperCase()].forEach(ch=>k.append(h("span",0,ch)))),h("div","mut pksm","Or go to "+location.host+" and enter the room code")))))}
+function pkSetup(){const K=S.pk,ids=Object.keys(S.pl);if(!K.kn)K.kn=ids.slice();ids.filter(i=>!K.kn.includes(i)).forEach(i=>{K.kn.push(i);if(K.sel.length<8&&!K.sel.includes(i))K.sel.push(i)});const sel=K.sel.filter(i=>S.pl[i]),n=sel.length,ok=n>=2&&n<=8;
  const msg=ids.length<2?"Poker needs at least 2 players. Ask more people to join with the room code.":n<2?"Pick at least 2 players.":n>8?"Poker seats 8 players at most. Untick "+(n-8)+" player"+(n-8>1?"s":"")+".":"";
  const opt=(v,t,d)=>h("button","pkopt"+(K.v===v?" pksel":""),null,b=>{b.type="button";b.append(h("b",0,t),h("span",0,d));b.onclick=()=>{K.v=v;up()}});
  return h("div","pkset",null,w=>w.append(
   h("div","pkset-h",null,x=>x.append(h("div","pkset-t hero","♠️ Poker"),h("p","mut","Play chips only. No real money. Everyone buys in for "+PKBUY+" chips and each chip is worth 10 cents ("+pkUsd(PKBUY)+" of play money). Run out of chips and you can rebuy for another "+PKBUY+". The game keeps count of everyone’s rebuys."))),
   h("div","pkset-g",null,g=>g.append(
    h("section","glass pkset-c",null,c=>c.append(h("h3",0,"1. Game"),h("div","pkopts",null,o=>o.append(opt("holdem","Texas Hold’em","2 private cards. Make the best five from 7."),opt("omaha","Omaha","4 private cards. Use exactly 2 of them plus 3 on the table."))))),
-   h("section","glass pkset-c",null,c=>c.append(h("h3",0,"2. How long?"),h("p","mut pksm","No set number of hands. Play as long as you like, and the host ends the game from the table when the group is ready."),h("p","mut pksm","Blinds stay at 1 and 2 chips for every hand."))),
+   h("section","glass pkset-c",null,c=>c.append(h("h3",0,"2. How long?"),h("p","mut pksm","No set number of hands. Play as long as you like, and the host ends the game from the table when the group is ready."),h("p","mut pksm","Blinds stay at 1 and 2 chips for every hand."),pkJoin())),
    h("section","glass pkset-c wide",null,c=>c.append(h("h3",0,"3. Who is playing? ("+n+" picked, 2 to 8)"),
     h("div","pkpp",null,p=>ids.forEach(id=>{const pl=S.pl[id],on=K.sel.includes(id);p.append(h("button","pkpick"+(on?" on":""),null,b=>{b.type="button";b.append(av(pl.a,40),h("span","pkpnm",pl.n),h("span","pkck",on?"✓":""));b.onclick=()=>{K.sel=on?K.sel.filter(x=>x!==id):K.sel.concat(id);up()}}))})),
     h("div","row",null,r=>r.append(btn("Pick everyone",()=>{K.sel=ids.slice(0,8);up()},"btn alt small"),btn("Clear",()=>{K.sel=[];up()},"btn alt small"))),
