@@ -42,7 +42,7 @@ const pkUp=()=>{const K=S.pk;K.k++;K.pot=K.seats.reduce((a,i)=>a+(K.P[i].tot||0)
 const pkCan=id=>{const p=S.pk.P[id];return!!p&&p.in&&!p.f&&!p.ai&&!p.gone};
 const pkAlive=()=>S.pk.seats.filter(i=>S.pk.P[i].in&&!S.pk.P[i].f);
 const pkNm=id=>S.pl[id]?S.pl[id].n:(S.pk.P[id]&&S.pk.P[id].n)||"Player";
-function pkOpen(){S.g="poker";const ids=Object.keys(S.pl);S.pk={k:0,ph:"setup",v:"holdem",N:15,sel:ids.length<=8?ids.slice():[],seats:[],P:{},hn:0,b:[],pot:0};up()}
+function pkOpen(){S.g="poker";const ids=Object.keys(S.pl);S.pk={k:0,ph:"setup",v:"holdem",N:0,sel:ids.length<=8?ids.slice():[],seats:[],P:{},hn:0,b:[],pot:0};up()}
 function pkSend(){if(!S.pk||S.g!=="poker"||!R)return;S.pk.seats.forEach(id=>{const h=PKH.hole[id];if(h&&S.pk.P[id]&&S.pk.P[id].in)R.emit("pv",{to:id,hn:S.pk.hn,h}).catch(()=>{})})}
 function pkStart(){const K=S.pk,ids=K.sel.filter(i=>S.pl[i]);if(ids.length<2||ids.length>8)return;
  const sh=ids.slice();for(let i=sh.length-1;i>0;i--){const j=Math.floor(pkRnd()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}
@@ -51,7 +51,6 @@ function pkStart(){const K=S.pk,ids=K.sel.filter(i=>S.pl[i]);if(ids.length<2||id
 function pkDeal(){clearTimeout(pkT);const K=S.pk;if(!K||S.g!=="poker")return;const P=K.P;
  const live=K.seats.filter(i=>!P[i].gone),el=live.filter(i=>P[i].c>0);
  if(live.length<2){finish();return}
- if(K.hn>=K.N){finish();return}
  if(el.length<2){K.ph="wait";K.tn="";K.nx=0;pkUp();return}
  K.hn++;K.ph="play";K.st="pre";K.b=[];K.res=null;K.tn="";K.nx=0;K.pz=0;K.cur=0;
  K.seats.forEach(i=>Object.assign(P[i],{bet:0,tot:0,f:false,ai:false,ac:false,in:!P[i].gone&&P[i].c>0,act:"",w:0,sh:null}));
@@ -102,9 +101,9 @@ function pkShow(){const K=S.pk,P=K.P,om=K.v==="omaha";K.st="show";K.tn="";pkReve
  const ws=Object.keys(won).map(id=>({id,amt:won[id],h:hand[id]}));
  K.res={w:ws,msg:ws.map(x=>pkNm(x.id)+" wins "+x.amt+" with "+x.h).join(" · "),hl:[...hl],show:pkAlive().map(i=>({id:i,h:pkName(ev[i].s)}))};pkEnd()}
 function pkEnd(){const K=S.pk;K.ph="between";K.tn="";K.seats.forEach(i=>{K.P[i].bet=0});K.cur=0;K.lg=K.res.msg;pkSnd("win");
- const last=K.hn>=K.N,ms=last?7000:9000;K.pz=0;K.nx=Date.now()+ms;pkUp();pkWait(()=>last?finish():pkDeal(),ms,"next")}
+ const ms=9000;K.pz=0;K.nx=Date.now()+ms;pkUp();pkWait(()=>pkDeal(),ms,"next")}
 function pkPause(){const K=S.pk;if(!K||K.ph!=="between"||K.pz)return;clearTimeout(pkT);pkT=null;PKQ=null;K.pz=1;K.nx=0;pkUp()}
-function pkNow(){const K=S.pk;if(!K||K.ph!=="between")return;pkClr();pkIv=setInterval(pkSend,2000);K.hn>=K.N?finish():pkDeal()}
+function pkNow(){const K=S.pk;if(!K||K.ph!=="between")return;pkClr();pkIv=setInterval(pkSend,2000);pkDeal()}
 function pkHostFold(){const K=S.pk;if(K&&K.ph==="play"&&K.tn){K.lg="Host folded for "+pkNm(K.tn);pkAct(K.tn,"f")}}
 function pkRebuy(id){const K=S.pk,p=K&&K.P[id];if(!p||p.gone||p.c>0||(K.ph==="play"&&p.in))return;p.c+=PKBUY;p.rb++;p.act="Rebuy";K.lg=pkNm(id)+" rebuys "+PKBUY+" chips (rebuy #"+p.rb+")";pkSnd("chip");if(K.ph==="wait")pkDeal();else pkUp()}
 function pkOnA(id,d){const K=S.pk;if(!K||!K.P[id]||K.ph==="setup")return;
@@ -225,7 +224,6 @@ function pkChips(a,cls){const st=[];let r=Math.max(0,a|0);PKD.forEach(([v,c,e])=
 /* ---------- TV: setup screen ---------- */
 const pkPos=(i,n,rx,ry)=>{const a=Math.PI/2+i*2*Math.PI/n;return[50+rx*Math.cos(a),50+ry*Math.sin(a)]};
 const pkToward=(x,y,f)=>[x+(50-x)*f,y+(50-y)*f];
-const PKHN=[10,15,20,25,30];
 function pkSetup(){const K=S.pk,ids=Object.keys(S.pl),sel=K.sel.filter(i=>S.pl[i]),n=sel.length,ok=n>=2&&n<=8;
  const msg=ids.length<2?"Poker needs at least 2 players. Ask more people to join with the room code.":n<2?"Pick at least 2 players.":n>8?"Poker seats 8 players at most. Untick "+(n-8)+" player"+(n-8>1?"s":"")+".":"";
  const opt=(v,t,d)=>h("button","pkopt"+(K.v===v?" pksel":""),null,b=>{b.type="button";b.append(h("b",0,t),h("span",0,d));b.onclick=()=>{K.v=v;up()}});
@@ -233,7 +231,7 @@ function pkSetup(){const K=S.pk,ids=Object.keys(S.pl),sel=K.sel.filter(i=>S.pl[i
   h("div","pkset-h",null,x=>x.append(h("div","pkset-t hero","♠️ Poker"),h("p","mut","Play chips only. No real money. Everyone buys in for "+PKBUY+" chips and each chip is worth 10 cents ("+pkUsd(PKBUY)+" of play money). Run out of chips and you can rebuy for another "+PKBUY+". The game keeps count of everyone’s rebuys."))),
   h("div","pkset-g",null,g=>g.append(
    h("section","glass pkset-c",null,c=>c.append(h("h3",0,"1. Game"),h("div","pkopts",null,o=>o.append(opt("holdem","Texas Hold’em","2 private cards. Make the best five from 7."),opt("omaha","Omaha","4 private cards. Use exactly 2 of them plus 3 on the table."))))),
-   h("section","glass pkset-c",null,c=>c.append(h("h3",0,"2. How many hands?"),h("div","pkhn",null,o=>PKHN.forEach(x=>o.append(h("button","pkn"+(K.N===x?" pksel":""),null,b=>{b.type="button";b.append(h("b",0,x),h("span",0,"~"+x*2+" min"));b.onclick=()=>{K.N=x;up()}})))),h("p","mut pksm","Blinds stay at 1 and 2 chips for every hand."))),
+   h("section","glass pkset-c",null,c=>c.append(h("h3",0,"2. How long?"),h("p","mut pksm","No set number of hands. Play as long as you like, and the host ends the game from the table when the group is ready."),h("p","mut pksm","Blinds stay at 1 and 2 chips for every hand."))),
    h("section","glass pkset-c wide",null,c=>c.append(h("h3",0,"3. Who is playing? ("+n+" picked, 2 to 8)"),
     h("div","pkpp",null,p=>ids.forEach(id=>{const pl=S.pl[id],on=K.sel.includes(id);p.append(h("button","pkpick"+(on?" on":""),null,b=>{b.type="button";b.append(av(pl.a,40),h("span","pkpnm",pl.n),h("span","pkck",on?"✓":""));b.onclick=()=>{K.sel=on?K.sel.filter(x=>x!==id):K.sel.concat(id);up()}}))})),
     h("div","row",null,r=>r.append(btn("Pick everyone",()=>{K.sel=ids.slice(0,8);up()},"btn alt small"),btn("Clear",()=>{K.sel=[];up()},"btn alt small"))),
@@ -270,8 +268,8 @@ function pkStrip(K){return h("div","pkstrip",null,s=>K.seats.forEach(id=>{const 
  s.append(h("div","pksc"+(p.gone?" out":""),null,d=>d.append(av(pl.a,30),h("b",0,pl.n),h("span","c",p.c+" chips"),h("span","rb",p.rb?"↻ "+p.rb+(p.rb>1?" rebuys":" rebuy"):"no rebuys"),h("span","pknet "+(net>0?"up":net<0?"dn":""),pkSign(net)+" ("+(net<0?"−":net>0?"+":"")+pkUsd(Math.abs(net))+")"))))}))}
 function pkCtl(K){return h("div","pkctl",null,c=>{
  if(K.ph==="play"&&K.tn){const nm=pkNm(K.tn);c.append(h("span","mut",nm+" is thinking…"),btn("⏭ Fold for "+nm+" (host)",pkHostFold,"btn alt small"))}
- else if(K.ph==="between"){const last=K.hn>=K.N;if(K.pz)c.append(h("span","mut","⏸ Paused. Rebuys still work."),btn(last?"🏁 Show results":"▶ Resume and deal next hand",pkNow,"btn small"));
-  else c.append(h("span","mut",null,s=>{s.append(last?"Last hand. Results in ":"Next hand in ",h("b","pkcd",Math.max(0,Math.ceil((K.nx-Date.now())/1000))+"s"))}),btn("⏸ Pause",pkPause,"btn alt small"),btn(last?"🏁 Show results":"▶ Deal next hand now",pkNow,"btn small"))}
+ else if(K.ph==="between"){const end=btn("🏁 End game",finish,"btn alt small");if(K.pz)c.append(h("span","mut","⏸ Paused. Rebuys still work."),btn("▶ Resume and deal next hand",pkNow,"btn small"),end);
+  else c.append(h("span","mut",null,s=>{s.append("Next hand in ",h("b","pkcd",Math.max(0,Math.ceil((K.nx-Date.now())/1000))+"s"))}),btn("⏸ Pause",pkPause,"btn alt small"),btn("▶ Deal next hand now",pkNow,"btn small"),end)}
  else if(K.ph==="wait"){c.append(h("span","mut","Waiting for rebuys. At least 2 players need chips to deal."),btn("🏁 End game and show results",finish,"btn alt small"))}
  else c.append(h("span","mut"," "))})}
 function pkTV(){const K=S.pk;pkDefs();if(!K||K.ph==="setup")return pkSetup();
@@ -285,7 +283,7 @@ const pkSend2=(a,x)=>{const K=S.pk;pkSentK=K.k;try{navigator.vibrate&&navigator.
 function pkPhone(){const K=S.pk;pkDefs();const w=h("div","pkph");
  if(!K||K.ph==="setup"){const on=K&&K.sel.includes(myId);w.append(h("h3",0,"♠️ The host is setting up Poker"),h("p",on?"win":"mut",on?"You’re in the game. Get ready!":"You’re not picked yet. You can watch the table on the TV."),h("p","mut pksm","Play chips only. "+PKBUY+" chips per buy-in, each chip is 10 cents."));return w}
  const me=K.P[myId],per=K.v==="omaha"?4:2,res=K.res;
- w.append(h("div","pkphh",null,x=>x.append(h("span",0,"Hand "+K.hn+" / "+K.N),h("span",0,"Blinds "+K.bl[0]+"/"+K.bl[1]),h("span",0,K.v==="omaha"?"Omaha":"Hold’em"))));
+ w.append(h("div","pkphh",null,x=>x.append(h("span",0,"Hand "+K.hn),h("span",0,"Blinds "+K.bl[0]+"/"+K.bl[1]),h("span",0,K.v==="omaha"?"Omaha":"Hold’em"))));
  const col=Object.values(K.P).reduce((a,p)=>a+(p.bet||0),0);
  w.append(h("div","pkphb",null,b=>{b.append(h("div","pkbd sm",null,d=>{for(let i=0;i<5;i++){const c=K.b[i];d.append(c==null?h("div","pkc slot"):pkCardEl(c))}}),h("div","pkphpot",null,p=>p.append(pkChips(Math.max(0,K.pot-col)),h("b",0,"Pot "+K.pot),h("small",0,pkUsd(K.pot)))))}));
  w.append(h("div","pkopp",null,o=>K.seats.forEach(id=>{if(id===myId)return;const p=K.P[id],pl=S.pl[id]||{n:p.n,a:0};o.append(h("div","pko"+(K.tn===id?" turn":"")+(p.f||!p.in?" fold":""),null,d=>d.append(av(pl.a,26),h("b",0,pl.n),h("span",0,p.c+(p.ai&&p.in&&!p.f?" ALL-IN":p.f?" fold":p.bet?" · bet "+p.bet:"")))))}) ));
