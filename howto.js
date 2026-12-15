@@ -28,7 +28,8 @@ const TR=[
  ["🎨","Draw & Guess","2+ players · ~15 min","One player gets a secret word and draws it on their phone. Everyone else guesses. A near miss gets a nudge."],
  ["🎤","Family Face-Off","4+ players · ~20 min","Name the top survey answers on the big board. Answers are matched by meaning, so a close word can still win."],
  ["🤔","Emoji Challenge","2+ players · ~15 min","Decode a string of emojis that stands for a movie, song or person. You get 30 seconds, with hints at 10 and 20. The first to solve it earns a bonus."],
- ["😂","Funny Answers","3+ players · ~12 min","Everyone secretly answers the same silly question. The answers appear anonymously and everyone votes for their favourite. Every vote is worth 100 points."]
+ ["😂","Funny Answers","3+ players · ~12 min","Everyone secretly answers the same silly question. The answers appear anonymously and everyone votes for their favourite. Every vote is worth 100 points."],
+ ["♠️","Poker (off until the host turns it on in Settings)","2 to 8 players · ~30 min","Texas Hold\u2019em or Omaha with play chips only, no real money. The host picks who sits at the table and how many hands to play. Everyone buys in for 50 chips (10 cents each) and sees their private cards on their own phone. Out of chips? Rebuy for another 50, and the game counts each player\u2019s rebuys. The host can fold for a player who is stuck. Players who finish ahead score 10 points for every chip of profit."]
 ],plan:"Suggested running order: warm up with Emoji Challenge, get serious with Trivia, loosen up with Funny Answers, then finish with Bingo for a big finale."}
 ];
 let ov=null,ret=null,ti=0,si=0;

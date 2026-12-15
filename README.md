@@ -1,6 +1,6 @@
 # Family Arcade
 
-A TV + phones party game: Trivia (Christmas, New Year, Diwali, Holi, General, Bollywood), Bingo, Draw & Guess, Family Face-Off, Emoji Challenge and Funny Answers.
+A TV + phones party game: Trivia (Christmas, New Year, Diwali, Holi, General, Bollywood), Bingo, Draw & Guess, Family Face-Off, Emoji Challenge, Funny Answers and Poker (Texas Hold'em or Omaha, play chips only, off by default until the host turns it on in Settings > Games).
 One screen hosts on the TV, everyone else joins from their phone with a 4-letter code. Pure static HTML/CSS/JS, with Supabase Realtime for messaging.
 
 ## Files
@@ -9,6 +9,7 @@ One screen hosts on the TV, everyone else joins from their phone with a 4-letter
 - `config.js` Supabase URL and publishable key
 - `emoji.js` Emoji Challenge puzzles per theme
 - `funny.js` Funny Answers prompts per theme
+- `poker.js` / `poker.css` Poker: hand evaluator, betting engine, table, cards and chips (all drawn with SVG/CSS). Hole cards stay on the TV and reach each phone through the private `pv` event.
 - `questions.js` all trivia questions and drawing words (easiest place to contribute)
 - `app.js` game logic, themes (`TH`) and screens
 - `howto.js` in-app "How to play" step-through guide (home screen and host lobby links)
