@@ -53,7 +53,7 @@ function pkDeal(){clearTimeout(pkT);const K=S.pk;if(!K||S.g!=="poker")return;con
  if(live.length<2){finish();return}
  if(K.hn>=K.N){finish();return}
  if(el.length<2){K.ph="wait";K.tn="";K.nx=0;pkUp();return}
- K.hn++;K.ph="play";K.st="pre";K.b=[];K.res=null;K.tn="";K.nx=0;K.cur=0;
+ K.hn++;K.ph="play";K.st="pre";K.b=[];K.res=null;K.tn="";K.nx=0;K.pz=0;K.cur=0;
  K.seats.forEach(i=>Object.assign(P[i],{bet:0,tot:0,f:false,ai:false,ac:false,in:!P[i].gone&&P[i].c>0,act:"",w:0,sh:null}));
  const n=K.seats.length,nxIn=i=>{let j=i;do{j=(j+1)%n}while(!P[K.seats[j]].in);return j};
  K.btn=nxIn(K.btn);const inn=K.seats.filter(i=>P[i].in);
@@ -102,7 +102,8 @@ function pkShow(){const K=S.pk,P=K.P,om=K.v==="omaha";K.st="show";K.tn="";pkReve
  const ws=Object.keys(won).map(id=>({id,amt:won[id],h:hand[id]}));
  K.res={w:ws,msg:ws.map(x=>pkNm(x.id)+" wins "+x.amt+" with "+x.h).join(" · "),hl:[...hl],show:pkAlive().map(i=>({id:i,h:pkName(ev[i].s)}))};pkEnd()}
 function pkEnd(){const K=S.pk;K.ph="between";K.tn="";K.seats.forEach(i=>{K.P[i].bet=0});K.cur=0;K.lg=K.res.msg;pkSnd("win");
- const last=K.hn>=K.N,ms=last?7000:9000;K.nx=Date.now()+ms;pkUp();pkWait(()=>last?finish():pkDeal(),ms,"next")}
+ const last=K.hn>=K.N,ms=last?7000:9000;K.pz=0;K.nx=Date.now()+ms;pkUp();pkWait(()=>last?finish():pkDeal(),ms,"next")}
+function pkPause(){const K=S.pk;if(!K||K.ph!=="between"||K.pz)return;clearTimeout(pkT);pkT=null;PKQ=null;K.pz=1;K.nx=0;pkUp()}
 function pkNow(){const K=S.pk;if(!K||K.ph!=="between")return;pkClr();pkIv=setInterval(pkSend,2000);K.hn>=K.N?finish():pkDeal()}
 function pkHostFold(){const K=S.pk;if(K&&K.ph==="play"&&K.tn){K.lg="Host folded for "+pkNm(K.tn);pkAct(K.tn,"f")}}
 function pkRebuy(id){const K=S.pk,p=K&&K.P[id];if(!p||p.gone||p.c>0||(K.ph==="play"&&p.in))return;p.c+=PKBUY;p.rb++;p.act="Rebuy";K.lg=pkNm(id)+" rebuys "+PKBUY+" chips (rebuy #"+p.rb+")";pkSnd("chip");if(K.ph==="wait")pkDeal();else pkUp()}
@@ -221,7 +222,8 @@ function pkStrip(K){return h("div","pkstrip",null,s=>K.seats.forEach(id=>{const 
  s.append(h("div","pksc"+(p.gone?" out":""),null,d=>d.append(av(pl.a,30),h("b",0,pl.n),h("span","c",p.c+" chips"),h("span","rb",p.rb?"↻ "+p.rb+(p.rb>1?" rebuys":" rebuy"):"no rebuys"),h("span","pknet "+(net>0?"up":net<0?"dn":""),pkSign(net)+" ("+(net<0?"−":net>0?"+":"")+pkUsd(Math.abs(net))+")"))))}))}
 function pkCtl(K){return h("div","pkctl",null,c=>{
  if(K.ph==="play"&&K.tn){const nm=pkNm(K.tn);c.append(h("span","mut",nm+" is thinking…"),btn("⏭ Fold for "+nm+" (host)",pkHostFold,"btn alt small"))}
- else if(K.ph==="between"){const last=K.hn>=K.N;c.append(h("span","mut",null,s=>{s.append(last?"Last hand. Results in ":"Next hand in ",h("b","pkcd",Math.max(0,Math.ceil((K.nx-Date.now())/1000))+"s"))}),btn(last?"🏁 Show results":"▶ Deal next hand now",pkNow,"btn small"))}
+ else if(K.ph==="between"){const last=K.hn>=K.N;if(K.pz)c.append(h("span","mut","⏸ Paused. Rebuys still work."),btn(last?"🏁 Show results":"▶ Resume and deal next hand",pkNow,"btn small"));
+  else c.append(h("span","mut",null,s=>{s.append(last?"Last hand. Results in ":"Next hand in ",h("b","pkcd",Math.max(0,Math.ceil((K.nx-Date.now())/1000))+"s"))}),btn("⏸ Pause",pkPause,"btn alt small"),btn(last?"🏁 Show results":"▶ Deal next hand now",pkNow,"btn small"))}
  else if(K.ph==="wait"){c.append(h("span","mut","Waiting for rebuys. At least 2 players need chips to deal."),btn("🏁 End game and show results",finish,"btn alt small"))}
  else c.append(h("span","mut"," "))})}
 function pkTV(){const K=S.pk;pkDefs();if(!K||K.ph==="setup")return pkSetup();
