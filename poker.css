@@ -146,8 +146,10 @@
 .pkrt th{font-size:.7rem;text-transform:uppercase;letter-spacing:.8px;opacity:.65;font-weight:700;padding:4px 8px;text-align:left}
 .pkrt td{padding:6px 8px;border-top:1px solid rgba(255,255,255,.09)}
 .pkrt .pkrn{text-align:right;font-variant-numeric:tabular-nums}
-.pkrt .pkrtn{display:flex;align-items:center;gap:8px;font-weight:700}
-.pkrt td{font-size:1rem}
+.pkrt .pkrtn{display:flex;align-items:center;gap:12px;font-weight:700}
+.pkres .pkrt td{font-size:1.1rem}
+.pkres .pkrtn>span:last-child{font-size:1.2rem;font-weight:700;line-height:1.2}
+.pkres .pkrtn .av{flex:none}
 .pkrt tr.pkup .pkwl{color:#6bf3a4;font-weight:800}
 .pkrt tr.pkdn td{color:#ff6b6b}
 .pkrt tr.pkdn .pkwl{font-weight:800}
