@@ -379,7 +379,7 @@ function ffPhone(){const gi=ffIdx(myId),fam=gi>=0?S.fg[gi].n:"";
   else{w.append(h("p","mut",p?(p.n+"’s turn"+(ffIdx(S.fw)>=0?" ("+S.fg[ffIdx(S.fw)].n+")":"")+". Cheer them on!"):"Watch the TV."));if(S.fm)w.append(h("p","mut",S.fm))}})}
 
 /* ---------- Emoji Challenge ---------- */
-const EMC={M:"🎬 Movie",S:"🎵 Song",P:"⭐ Personality"},EMT=30,EMH=[10,20],EMP=[150,100,60];
+const EMC={M:"🎬",S:"🎵",P:"⭐"},EML={general:{M:"Hollywood Movie",S:"English Song",P:"Famous Personality"},christmas:{M:"Christmas Movie",S:"Christmas Song",P:"Christmas Character"},newyear:{M:"Hollywood Movie",S:"English Song",P:"New Year Character"},diwali:{M:"Bollywood Movie",S:"Bollywood Song",P:"Indian Personality"},holi:{M:"Bollywood Movie",S:"Bollywood Song",P:"Holi Story Character"}},emLab=b=>EMC[b.c]+" "+(b.l||(EML[S.th]||EML.general)[b.c]),EMT=30,EMH=[10,20],EMP=[150,100,60];
 let emT=[],emLast={},emAK="",emPK="";const emClr=()=>{emT.forEach(clearTimeout);emT=[]};
 const emBank=()=>EM[S.th]||EM.general;
 function emStart(){S.g="emoji";S.ph="pick";S.eb=null;S.es=[];S.ex={};const n=emBank().length,o=[5,8,10,15,20].filter(x=>x<=n);if(!o.includes(S.enr))S.enr=o.includes(10)?10:o[o.length-1];up()}
@@ -407,7 +407,7 @@ function emPick(){const n=emBank().length,o=[5,8,10,15,20].filter(x=>x<=n);if(!o
   h("div","row",null,r=>r.append(btn("▶  Start with "+S.enr+" rounds",emGo,"btn big cta")))))}
 function emTV(){const b=S.eb[S.ei],rv=S.ph==="reveal",ans=b.a[0],el=rv?0:Math.max(0,Date.now()-S.et0),sv=S.es||[];
  return h("div","emv",null,w=>{
-  const pop=emAK!==S.ei+"";emAK=S.ei+"";w.append(h("div","em-cat "+b.c,EMC[b.c]),h("div","em-big"+(pop?" pop":""),b.e),
+  const pop=emAK!==S.ei+"";emAK=S.ei+"";w.append(h("div","em-cat "+b.c,emLab(b)),h("div","em-big"+(pop?" pop":""),b.e),
    rv?h("div","em-ans",null,a=>a.append("It was ",h("b","",ans))):emPatEl(ans,S.eh),
    !rv&&S.eh>=1&&b.h?h("div","em-hint","💡 "+b.h):"",
    !rv&&!S.ew?h("div","tmr emt",null,t=>t.append(h("i",0,null,i=>i.style.animationDelay="-"+el+"ms"))):"",
@@ -421,7 +421,7 @@ const emSend=()=>{const t=EI.value.trim();if(!t)return;R.emit("a",{k:"eg",id:myI
 EI.onkeydown=e=>{if(e.key==="Enter")emSend()};
 function emPhone(){if(S.ph==="pick"||!S.eb)return h("div","",null,w=>w.append(h("h3","","The host is choosing how many rounds"),h("p","mut","Get ready to decode some emojis!")));
  const b=S.eb[S.ei],rv=S.ph==="reveal",me=(S.es||[]).find(x=>x.id===myId),ex=S.ex&&S.ex[myId];
- return h("div","emph",null,w=>{const pop=emPK!==S.ei+"";emPK=S.ei+"";w.append(h("div","em-cat "+b.c,EMC[b.c]),h("div","em-big sm"+(pop?" pop":""),b.e));
+ return h("div","emph",null,w=>{const pop=emPK!==S.ei+"";emPK=S.ei+"";w.append(h("div","em-cat "+b.c,emLab(b)),h("div","em-big sm"+(pop?" pop":""),b.e));
   if(rv)w.append(h("p","win","It was “"+b.a[0]+"”"),h("p","mut",me?"You got it! +"+me.p+" pts":"Nobody can win them all. Next one!"));
   else{w.append(emPatEl(b.a[0],S.eh));if(S.eh>=1&&b.h)w.append(h("p","mut","💡 "+b.h));if(S.ew===1)w.append(h("p","mut","No time limit now. Keep trying!"));
    if(me)w.append(h("p","win","✅ Correct! +"+me.p),h("p","mut","Waiting for the others…"));

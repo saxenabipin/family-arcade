@@ -45,6 +45,8 @@ for(const k of Object.keys(TH)){
   // Emoji Challenge puzzles
   const eb=EMB[k]||[],eseen=new Set();let ebad=0;eb.forEach(x=>{const okc=x&&typeof x.e==="string"&&x.e.length>0&&Array.isArray(x.a)&&x.a.length>0&&x.a.every(a=>typeof a==="string"&&a.trim())&&["M","S","P"].includes(x.c);if(!okc)ebad++;if(x&&x.a)eseen.add(String(x.a[0]).toLowerCase())});
   if(eb.length<MIN.emoji)fail(k,"only "+eb.length+" Emoji Challenge puzzles (need "+MIN.emoji+" in emoji.js EM)");else if(ebad)fail(k,ebad+" malformed Emoji Challenge puzzles (emoji, answer list, category M/S/P)");else if(eseen.size!==eb.length)fail(k,"duplicate Emoji Challenge answers");else if(!["M","S","P"].every(cc=>eb.some(x=>x.c===cc)))fail(k,"Emoji Challenge needs movies (M), songs (S) and personalities (P)");else ok(k,eb.length+" Emoji Challenge puzzles");
+  // Emoji Challenge badge defaults (what players see above the emojis, e.g. "English Song")
+  {const em=app.match(/EML=\{([\s\S]*?)\},emLab/);const row=em&&new RegExp("(^|[,{])"+k+":\\{M:\"[^\"]+\",S:\"[^\"]+\",P:\"[^\"]+\"\\}").test(em[1]);if(!row)fail(k,"no Emoji Challenge badge defaults: add "+k+":{M:\"...\",S:\"...\",P:\"...\"} to EML in app.js");else ok(k,"Emoji Challenge badge labels");}
   // Funny Answers prompts
   const fq=FQB[k]||[],fqs=new Set(fq.map(x=>String(x).toLowerCase()));
   if(fq.length<MIN.funny)fail(k,"only "+fq.length+" Funny Answers prompts (need "+MIN.funny+" in funny.js FQ)");else if(fq.some(x=>typeof x!=="string"||x.trim().length<10))fail(k,"malformed Funny Answers prompt (must be a real sentence)");else if(fqs.size!==fq.length)fail(k,"duplicate Funny Answers prompts");else ok(k,fq.length+" Funny Answers prompts");
