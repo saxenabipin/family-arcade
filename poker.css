@@ -92,7 +92,8 @@
 .pkset-c.wide{grid-column:1/-1}
 .pksm{font-size:.75em}
 .pkopts{display:grid;gap:10px}
-.pkopt{font:inherit;text-align:left;color:var(--fg);background:var(--cd);border:2px solid var(--ln);border-radius:16px;padding:.7em 1em;cursor:pointer;display:flex;flex-direction:column;gap:.15em}
+.pkopt{font:inherit;text-align:left;color:var(--fg);background:var(--cd);border:2px solid var(--ln);border-radius:16px;padding:.7em 1em;cursor:pointer;display:flex;flex-direction:row;align-items:center;gap:1.1em}
+.pkot{display:flex;flex-direction:column;gap:.15em;min-width:0}
 .pkopt b{font-size:1.1em}.pkopt span{font-size:.75em;color:var(--mu)}
 .pkopt.pksel,.pkn.pksel{border-color:var(--go);box-shadow:0 0 0 2px var(--go),0 0 24px var(--glow);background:rgba(255,255,255,.12)}
 .pkhn{display:flex;gap:10px;flex-wrap:wrap}
@@ -160,3 +161,9 @@
 .pkjl{font-size:.8em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--mu)}
 .pkjc{display:flex;gap:6px;margin:6px 0}
 .pkjc span{display:grid;place-items:center;width:2.2em;height:2.4em;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-weight:800;font-size:1.5em}
+
+/* poker setup: card-fan logos */
+.pkfan{position:relative;flex:none;height:4.3em;display:grid;place-items:center}
+.pkfan2{width:5.6em}.pkfan4{width:7.2em}
+.pkmc{position:absolute;width:2.6em;aspect-ratio:5/7;transform:translate(var(--x),var(--y)) rotate(var(--r));transform-origin:50% 120%;filter:drop-shadow(0 .25em .35em rgba(0,0,0,.5))}
+.pkmc svg{width:100%;height:100%;display:block;border-radius:.35em;background:#fbf7ee}

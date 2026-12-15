@@ -235,7 +235,8 @@ function pkJoin(){const url=location.origin+location.pathname+"?join="+S.code.to
   h("div","pkjt",null,t=>t.append(h("div","pkjl","Want to join? Scan here too"),h("div","pkjc",null,k=>[...S.code.toUpperCase()].forEach(ch=>k.append(h("span",0,ch)))),h("div","mut pksm","Or go to "+location.host+" and enter the room code")))))}
 function pkSetup(){const K=S.pk,ids=Object.keys(S.pl);if(!K.kn)K.kn=ids.slice();ids.filter(i=>!K.kn.includes(i)).forEach(i=>{K.kn.push(i);if(K.sel.length<8&&!K.sel.includes(i))K.sel.push(i)});const sel=K.sel.filter(i=>S.pl[i]),n=sel.length,ok=n>=2&&n<=8;
  const msg=ids.length<2?"Poker needs at least 2 players. Ask more people to join with the room code.":n<2?"Pick at least 2 players.":n>8?"Poker seats 8 players at most. Untick "+(n-8)+" player"+(n-8>1?"s":"")+".":"";
- const opt=(v,t,d)=>h("button","pkopt"+(K.v===v?" pksel":""),null,b=>{b.type="button";b.append(h("b",0,t),h("span",0,d));b.onclick=()=>{K.v=v;up()}});
+ const fan=cs=>h("div","pkfan pkfan"+cs.length,null,f=>cs.forEach((c,i)=>{const e=h("div","pkmc");e.innerHTML=pkFace(c);const m=(cs.length-1)/2,o=i-m;e.style.setProperty("--r",(o*(cs.length>2?9:12))+"deg");e.style.setProperty("--x",(o*(cs.length>2?21:25))+"px");e.style.setProperty("--y",(Math.abs(o)*(cs.length>2?2:3))+"px");f.append(e)}));
+ const opt=(v,t,d)=>h("button","pkopt"+(K.v===v?" pksel":""),null,b=>{b.type="button";b.append(fan(v==="omaha"?[12,24,36,48]:[12,24]),h("div","pkot",null,x=>x.append(h("b",0,t),h("span",0,d))));b.onclick=()=>{K.v=v;up()}});
  return h("div","pkset",null,w=>w.append(
   h("div","pkset-h",null,x=>x.append(h("div","pkset-t hero","♠️ Poker"),h("p","mut","Play chips only. No real money. Everyone buys in for "+PKBUY+" chips and each chip is worth 10 cents ("+pkUsd(PKBUY)+" of play money). Run out of chips and you can rebuy for another "+PKBUY+". The game keeps count of everyone’s rebuys."))),
   h("div","pkset-g",null,g=>g.append(
