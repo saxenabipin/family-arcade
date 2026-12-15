@@ -727,3 +727,8 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .tbox .btn.gear{width:42px;height:42px;padding:0;border-radius:50%;font-size:1.4rem;background:var(--cd);background-image:none;border:1px solid var(--ln);color:var(--mu);box-shadow:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .tbox .btn.gear:hover{color:var(--fg);background:var(--cd2)}
 .tbox .btn.gear:active{transform:none}
+/* icon buttons (settings gear, how to play book) share the rounded-square style of the speaker button */
+.setlnk.gear,.tbox .btn.gear{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:1.2rem;line-height:1;border-radius:14px;border:1px solid var(--ln);background:var(--cd2);background-image:none;color:var(--fg);box-shadow:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.setlnk.gear:hover,.tbox .btn.gear:hover{background:rgba(255,255,255,.2);color:var(--fg)}
+.tbox .btn.gear:active{transform:none}
+.tbox{gap:10px}

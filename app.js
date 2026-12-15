@@ -26,7 +26,7 @@ function theme(k){if(!TH[k])k="general";if(k===curTh)return;curTh=k;const t=TH[k
 theme("general");
 const tsel=h("select","tsel");tsel.setAttribute("aria-label","Theme");
 Object.keys(TH).forEach(k=>{const o=h("option",0,TH[k].e+" "+TH[k].n);o.value=k;tsel.append(o)});
-const tbox=h("label","tbox");tbox.append(h("span",0,"Select Theme:"),tsel,btn("📖 How to play",()=>openHowTo("host"),"btn alt small"),h("button","btn alt small gear","\u2699",b=>{b.type="button";b.title="Settings";b.setAttribute("aria-label","Settings");b.onclick=()=>openAdmin()}));tbox.style.display="none";tsel.onchange=()=>{S.th=tsel.value;up()};document.body.append(tbox);
+const tbox=h("label","tbox");tbox.append(h("span",0,"Select Theme:"),tsel,h("button","btn alt small gear","📖",b=>{b.type="button";b.title="How to play";b.setAttribute("aria-label","How to play");b.onclick=()=>openHowTo("host")}),h("button","btn alt small gear","\u2699",b=>{b.type="button";b.title="Settings";b.setAttribute("aria-label","Settings");b.onclick=()=>openAdmin()}));tbox.style.display="none";tsel.onchange=()=>{S.th=tsel.value;up()};document.body.append(tbox);
 const HEXC=/^#[0-9a-f]{6}$/i;
 const COL=["#ffffff","#ff5a5f","#4ade80","#facc15","#60a5fa"],ERASE="#12233d";
 const L=[];for(let i=0;i<5;i++)L.push([0,1,2,3,4].map(c=>i*5+c),[0,1,2,3,4].map(r=>r*5+i));L.push([0,6,12,18,24],[4,8,12,16,20]);
@@ -243,7 +243,7 @@ function landing(){
  const drawL=()=>{lcs.className="lcs"+(showJ?"":" solo");lcs.replaceChildren(...(!showJ?[hostCard]:mob?[joinCard,hostCard]:[hostCard,joinCard]));jl.hidden=showJ;jl.textContent="Joining a game? Enter your room code";jl.setAttribute("aria-label","Joining a game? Show the join form")};
  jl.onclick=()=>{showJ=true;drawL();c.focus()};drawL();
  app.className="land";
- app.replaceChildren(h("button","setlnk howlnk","📖 How to play",b=>{b.type="button";b.onclick=()=>openHowTo(mob?"play":"host")}),h("button","setlnk gear","\u2699",b=>{b.type="button";b.title="Settings";b.setAttribute("aria-label","Settings");b.onclick=openAdmin}),h("div","brandrow",null,r=>r.append(logo("l-land"),h("h1","hero","Family Arcade"))),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
+ app.replaceChildren(h("button","setlnk howlnk gear","📖",b=>{b.type="button";b.title="How to play";b.setAttribute("aria-label","How to play");b.onclick=()=>openHowTo(mob?"play":"host")}),h("button","setlnk gear","\u2699",b=>{b.type="button";b.title="Settings";b.setAttribute("aria-label","Settings");b.onclick=openAdmin}),h("div","brandrow",null,r=>r.append(logo("l-land"),h("h1","hero","Family Arcade"))),h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
   lcs,jl,steps,dock);
  if(PRE.length===4)n.focus()}
 const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
