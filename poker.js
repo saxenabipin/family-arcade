@@ -57,8 +57,8 @@ function pkDeal(){clearTimeout(pkT);const K=S.pk;if(!K||S.g!=="poker")return;con
  K.seats.forEach(i=>Object.assign(P[i],{bet:0,tot:0,f:false,ai:false,ac:false,in:!P[i].gone&&P[i].c>0,act:"",w:0,sh:null}));
  const n=K.seats.length,nxIn=i=>{let j=i;do{j=(j+1)%n}while(!P[K.seats[j]].in);return j};
  K.btn=nxIn(K.btn);const inn=K.seats.filter(i=>P[i].in);
- const bl=[[1,2],[2,4],[3,6],[5,10]][Math.min(3,Math.floor((K.hn-1)/5))];K.bl=bl;
- let sb,bb;if(inn.length===2){sb=K.seats[K.btn];bb=inn.find(x=>x!==sb)}else{const a=nxIn(K.btn);sb=K.seats[a];bb=K.seats[nxIn(a)]}
+ const bl=[1,2];K.bl=bl;
+ let sb,bb;if(inn.length===2){bb=K.seats[K.btn];sb=inn.find(x=>x!==bb)}else{const a=nxIn(K.btn);sb=K.seats[a];bb=K.seats[nxIn(a)]}
  const post=(id,a)=>{const p=P[id],x=Math.min(a,p.c);p.c-=x;p.bet+=x;p.tot+=x;if(p.c===0)p.ai=true};
  post(sb,bl[0]);post(bb,bl[1]);P[sb].act="Small blind "+P[sb].bet;P[bb].act="Big blind "+P[bb].bet;K.sb=sb;K.bb=bb;
  K.cur=Math.max(P[sb].bet,P[bb].bet);K.mr=bl[1];
