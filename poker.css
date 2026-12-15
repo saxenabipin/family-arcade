@@ -140,7 +140,7 @@
 @media(prefers-reduced-motion:reduce){.pkc.new,.pks.turn .pkpl,.pkwin,.pkres{animation:none}}
 
 /* poker results table: sized from the screen so it reads from across the room */
-.pkres{--rz:min(1.55vw,2.75vh);font-size:var(--rz);width:min(96%,1500px);margin:.4em auto .6em;padding:.6em 1em;border-radius:.8em;background:rgba(10,12,28,.66);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);text-align:left}
+.pkres{--rz:min(1.55vw,2.75vh);font-size:var(--rz);width:max-content;min-width:min(60vw,1100px);max-width:96vw;box-sizing:border-box;margin:.4em 0 .6em;padding:.7em 1.4em;border-radius:.8em;background:rgba(10,12,28,.66);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);text-align:left}
 .pkres.pkfew{--rz:min(2vw,3.7vh)}
 .pkres-t{font-weight:800;font-size:1.15em;margin-bottom:.3em;letter-spacing:.3px;text-align:center}
 .pkrt{width:100%;border-collapse:collapse;font-size:1em}
