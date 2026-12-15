@@ -60,12 +60,21 @@ for(const k of Object.keys(TH)){
 // each theme needs its own question bank and word list (no sharing)
 const ks=Object.keys(TH);
 for(const a of ks)for(const b of ks)if(a<b){if(TH[a].q===TH[b].q)fail(a,"shares its trivia bank with "+b+" (give it its own)");if(TH[a].w===TH[b].w)fail(a,"shares its draw words with "+b+" (give it its own)")}
+// every game tile needs a thumbnail screenshot (shown on hover on the game selection page), not just a description
+{const shotSrc=grab("const SHOT=","\n"),shots=vm.runInContext("("+shotSrc.replace(/^const SHOT=/,"").replace(/;\s*$/,"")+")",vm.createContext({}));
+ const ids=new Set([...grab("const GM0=","\nconst GM=").matchAll(/\{id:"([a-z0-9]+)"/g)].map(m=>m[1]));
+ for(const m of grab("const GAMES=","\n").matchAll(/,"([a-z0-9]+)"\]/g))ids.add(m[1]);
+ for(const id of ids){const f=shots[id];if(!f){fail("game "+id,"no thumbnail in SHOT (app.js). Add shots/"+id+".webp, 480x300, like the other games");continue}
+  const p=path.join(root,f);if(!fs.existsSync(p)){fail("game "+id,"thumbnail file "+f+" is missing");continue}
+  const b=fs.readFileSync(p);if(b.length<1500||b.toString("ascii",0,4)!=="RIFF"||b.toString("ascii",8,12)!=="WEBP")fail("game "+id,f+" is not a valid .webp thumbnail")}
+ if(!rows.some(r=>r.includes("game ")))ok("games","every game has a thumbnail ("+[...ids].join(", ")+")")}
 // shared wiring
 if(!/Object\.keys\(TH\)\.forEach/.test(app))fail("(app)","theme dropdown must be built from Object.keys(TH)");
 if(!/<script src="questions\.js/.test(html))fail("(app)","questions.js not loaded by index.html");
 if(!/<script src="faceoff\.js/.test(html))fail("(app)","faceoff.js not loaded by index.html");
 if(!/<script src="emoji\.js/.test(html))fail("(app)","emoji.js not loaded by index.html");
 if(!/<script src="funny\.js/.test(html))fail("(app)","funny.js not loaded by index.html");
+if(!/<script src="poker\.js/.test(html))fail("(app)","poker.js not loaded by index.html");
 console.log("Themes checked: "+Object.keys(TH).join(", "));console.log(rows.join("\n"));
 console.log(bad?"\nFAILED: "+bad+" problem(s). Fix them before pushing (see THEMES.md).":"\nAll themes complete.");
 process.exit(bad?1:0);

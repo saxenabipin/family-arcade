@@ -59,3 +59,11 @@ Every theme needs its own list in `funny.js` (`FQ.<themeKey>`): at least 30 open
 The admin password has a one-time recovery key (`rk`, stored hashed like the password). It is shown once at first setup, resets a forgotten password without losing content, and is rotated after each use. Backup export never includes `pw` or `rk`; import and Reset keep the current ones.
 
 **Custom Trivia** is not a theme: it is one extra question bank (`qa.cu` in `fa_admin`, name in `cn`) written by the admin. It joins the game menu only once it has 20 or more questions (`CUMIN` in `app.js`) and can be turned on or off in Settings > Games like any other game. Theme checks do not apply to it.
+
+## Adding a new game (checklist)
+
+1. Add it to `GAMES` and `GM0()` in `app.js` (id, name, one-line description, players, duration, colour, icon).
+2. **Add the hover thumbnail:** a real screenshot of the game saved as `shots/<id>.webp` (480x300), and register it in the `SHOT` map in `app.js`. The check script fails without it.
+3. Add it to the How to Play guide (`howto.js`), the README, `gmeta()`, `tv()`, `phone()` and the exit/finish handling.
+4. If it should start switched off, add its id to `OFFDEF` in `app.js`.
+5. Run `node scripts/check-themes.js`, then commit, push and confirm the Vercel deployment is READY.

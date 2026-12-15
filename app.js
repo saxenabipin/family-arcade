@@ -573,7 +573,7 @@ let stOpen=false,stEl=null,stKey="";
 const stSet=v=>{stOpen=v;stKey="";stRefresh()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&stOpen)stSet(false)});
 const stBtn=()=>h("button","btn alt small st-btn","📊 Standings",b=>{b.type="button";b.title="Show standings as a chart";b.onclick=()=>stSet(true)});
-let stTab="all";const SHOT={trivia:"shots/trivia.webp",bw:"shots/bw.webp",bingo:"shots/bingo.webp",draw:"shots/draw.webp",ff:"shots/ff.webp",emoji:"shots/emoji.webp",fun:"shots/fun.webp",cu:"shots/trivia.webp"};
+let stTab="all";const SHOT={trivia:"shots/trivia.webp",bw:"shots/bw.webp",bingo:"shots/bingo.webp",draw:"shots/draw.webp",ff:"shots/ff.webp",emoji:"shots/emoji.webp",fun:"shots/fun.webp",poker:"shots/poker.webp",cu:"shots/trivia.webp"};
 const GC=["#7c6cff","#22c7b8","#f5b942","#ff6b81","#4dabf7","#69db7c","#ff9f43","#c4b5fd"];
 function stGames(){const L=(S.hist||[]).map(g=>({n:g.n,e:g.e,s:g.s,live:false}));
  if(S.g!=="lobby"&&S.g!=="final"&&S.gs&&Object.keys(S.gs).length){const m=gmeta();L.push({n:m.n,e:m.e,s:S.gs,live:true})}
