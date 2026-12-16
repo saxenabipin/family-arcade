@@ -287,6 +287,7 @@ function pkSeat(K,id,i,n){const p=K.P[id],pl=S.pl[id]||{n:p.n,a:0},[x,y]=pkPos(i
    if(p.rb)pl2.append(h("span","pkrb","↻"+p.rb))}));
   const st=p.gone?"Left":out?"Needs a rebuy":p.f?"Folded":p.ai&&p.in?"ALL-IN":p.act&&K.ph==="play"?p.act:"";
   if(st&&!win)s.append(h("div","pkact"+(p.ai&&p.in&&!p.f?" ai":"")+(p.f?" fd":""),st));
+  if(turn)s.append(h("div","pkturn-tag","\u25b6 "+(pl.n.length>12?"TURN":pl.n+"\u2019s turn")));
   if(wn)s.append(h("div","pkwin","+"+wn.amt))})}
 function pkCenter(K,potC,hl){const res=K.res;
  return h("div","pkctr",null,c=>{
@@ -319,7 +320,7 @@ function pkCtl(K){return h("div","pkctl",null,c=>{
  else c.append(h("span","mut"," "))})}
 function pkTV(){const K=S.pk;pkDefs();if(!K||K.ph==="setup")return pkSetup();
  clearInterval(pkCdI);pkCdI=null;if(K.ph==="between"&&host)pkCdI=setInterval(()=>{const es=document.querySelectorAll(".pkcd");if(!es.length||!S.pk||S.pk.ph!=="between"){clearInterval(pkCdI);pkCdI=null;return}es.forEach(e=>e.textContent=pkSecs(S.pk)+"s");if(S.pk.nx<=Date.now()){const q=document.querySelector(".pkwp");q&&q.remove()}},500);
- return h("div","pkv",null,v=>v.append(h("div","pkhud",null,x=>x.append(h("span",0,K.v==="omaha"?"Omaha":"Texas Hold’em"),h("span",0,"Blinds "+K.bl[0]+"/"+K.bl[1]),h("span",0,"Buy-in "+PKBUY+" chips"))),pkTable(K),pkStrip(K),pkCtl(K),pkWinPop(K)))}
+ return h("div","pkv",null,v=>v.append(h("div","pkhud",null,x=>x.append(h("span",0,K.v==="omaha"?"Omaha":"Texas Hold’em"),h("span",0,"Blinds "+K.bl[0]+"/"+K.bl[1]),h("span",0,"Buy-in "+PKBUY+" chips"))),pkTable(K),pkStrip(K),pkCtl(K),...[pkWinPop(K)].filter(Boolean)))}
 
 /* ---------- phone ---------- */
 let PKME=null,pkRz=0,pkRk=-1,pkRzOpen=false,pkHide=false,pkSentK=-1,pkWasTurn=false;
@@ -343,7 +344,7 @@ function pkPhone(){const K=S.pk;pkDefs();const w=h("div","pkph");
  w.append(h("div","pkme",null,m=>m.append(pkChips(me.c,"sm"),h("div","pkmi",null,d=>d.append(h("b",0,me.c+" chips"),h("small",0,(me.rb?me.rb+(me.rb>1?" rebuys":" rebuy"):"no rebuys")+" · "+(net>0?"up ":net<0?"down ":"even ")+(net?Math.abs(net):"")))))));
  const myTurn=K.ph==="play"&&K.tn===myId;if(myTurn&&!pkWasTurn){try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}pkWasTurn=myTurn;
  if(myTurn){const need=Math.max(0,K.cur-me.bet),sent=pkSentK===K.k;if(pkRk!==K.k){pkRk=K.k;pkRzOpen=false;pkRz=0}
-  w.append(h("div","pkdock",null,dk=>{dk.append(h("div","pkturn","Your turn"+(need?" \u00b7 "+need+" to call":"")));
+  w.append(h("div","pkglow"));w.append(h("div","pkdock",null,dk=>{dk.append(h("div","pkturn","\ud83d\udc49 Your turn"+(need?" \u00b7 "+need+" to call":"")));
    if(pkRzOpen&&me.c>need){dk.append(pkRaise(K,me,sent),btn("Back",()=>{pkRzOpen=false;lastSig="";render()},"btn alt small"))}
    else dk.append(h("div","pkact2"+(me.c>need?" three":""),null,a=>{
     const f=btn("Fold",()=>pkSend2("f"),"btn pkb fold"),c=btn(need===0?"Check":need>=me.c?"All-in "+me.c:"Call "+need,()=>pkSend2("c"),"btn pkb call");f.disabled=c.disabled=sent;a.append(f,c);
