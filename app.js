@@ -715,7 +715,7 @@ function bingoPlay(){return h("div",0,null,w=>w.append(h("div","bhead",null,t=>{
   h("div","row",null,r=>{if(S.done)r.append(btn("New game",launch(bingo),"btn alt"));else r.append(btn("Draw a number",drawNum))})))}
 function mk(){const c=Array(25).fill(0);for(let k=0;k<5;k++)Array.from({length:15},(_,i)=>k*15+i+1).sort(()=>Math.random()-.5).slice(0,5).forEach((n,r)=>c[r*5+k]=n);c[12]=0;return c}
 const GI=h("input","in");GI.placeholder="Type your guess";GI.maxLength=30;
-let myGuess="",myGuessRd=-1;
+let myGuess="",myGuessRd=-1,giRd=-1;
 const sendG=()=>{const t=GI.value.trim();if(!t||myGuessRd===S.rd)return;myGuess=t;myGuessRd=S.rd;R.emit("a",{k:"gs",id:myId,n:myName,t}).catch(()=>{});GI.value="";lastSig="";render()};
 GI.onkeydown=e=>{if(e.key==="Enter")sendG()};
 function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true;try{navigator.vibrate&&navigator.vibrate([70,40,70])}catch(e){}}
@@ -744,7 +744,7 @@ function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true
    w.append(h("div","mut",S.last?"Last called: "+"BINGO"[(S.last-1)/15|0]+" "+S.last:"Waiting for the first number"),
    h("div","card5",null,g=>{[..."BINGO"].forEach(l=>g.append(h("b",0,l)));card.forEach((n,i)=>g.append(h("button","cell"+(i===12?" on star":bmarks.has(i)?" on":"")+(bFlash.has(i)?" winf":""),i===12?"★":n,c=>{c.type="button";c.disabled=i===12||S.done||bmarks.has(i);c.setAttribute("aria-pressed",i===12||bmarks.has(i)?"true":"false");c.onclick=()=>{if(bmarks.has(i))return;if(S.called.includes(n))bmarks.add(i);else{bnote="Number "+n+" hasn\u2019t been called yet";lastSig="";render();const el=document.querySelectorAll(".card5 button.cell")[i];if(el){el.classList.add("nope");setTimeout(()=>el.classList.remove("nope"),1000)}if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}return}bnote="";lastSig="";render()}})))}),
    bnote?h("p","bad",bnote):h("p","mut","Tap a number on your card when it is called."),S.done?h("div","win","🎉 Game over!"):btn("BINGO!",()=>R.emit("a",{k:"bg",id:myId,n:myName,card,mk:[...bmarks]}).catch(()=>{}),"btn big"+(bBad?" nope":"")),pwall());
-   if(S.msg)w.append(h("p","mut",S.msg))}} else{if(S.dr===myId){if(rdSeen!==S.rd){wipe(PC,PS);rdSeen=S.rd;pend=[]}
+   if(S.msg)w.append(h("p","mut",S.msg))}} else{if(giRd!==S.rd){GI.value="";giRd=S.rd}if(S.dr===myId){if(rdSeen!==S.rd){wipe(PC,PS);rdSeen=S.rd;pend=[]}
    w.append(h("h3",0,S.ph==="d"?"Draw: "+S.w:"Round over: \u201c"+S.w+"\u201d"));
    if(S.ph==="d")w.append(drawTools());
    w.append(PC);if(S.ph==="d")w.append(h("p","mut","Keep drawing! The host will reveal when it\u2019s time."));else w.append(h("div","refpic",null,d=>d.append(refPic(S.w))))}
