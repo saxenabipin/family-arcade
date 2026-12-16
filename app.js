@@ -297,7 +297,7 @@ function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0
   if(id===S.dr&&d.k==="d"&&S.ph==="d"&&Array.isArray(d.p)&&d.p.length<200&&d.p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])))paint(TVC,TS,d.p,d.n,HEXC.test(d.c)||d.c===ERASE?d.c:"#fff");
   else if(id===S.dr&&d.k==="c")wipe(TVC,TS);
   else if(d.k==="gs"&&S.ph==="d"&&id!==S.dr)guess(id,String(d.t||"").slice(0,30))
-  else if(d.k==="done"&&S.ph==="d"&&id===S.dr){S.ph="r";S.by="";S.fd=1;up()}}}
+  }}
 function trivia(i){S.g="trivia";S.q=i;S.ph="q";S.t0=Date.now();A={};S.na=0;S.an=[];S.qt=Q[i][0];S.op=Q[i][1];S.cr=-1;up()}
 const CU=[],CUMIN=20;let CUN="Custom Trivia";
 const qbank=()=>S.pk==="bw"?QB:S.pk==="cu"?CU:TH[S.th].q;
@@ -558,7 +558,7 @@ function tv(){if(S.g==="final")return h("div","tv",null,w=>w.append(finalView())
  else if(S.g==="bingo"){w.append(S.ph==="pick"?bingoPick():bingoPlay())} else{w.append(h("div","mut",(S.pl[S.dr]?S.pl[S.dr].n:"?")+(S.ph==="r"?"\u2019s drawing vs the real thing":" is drawing. Guess on your phone!")),S.ph==="r"?h("div","cmp",null,c=>c.append(h("figure",0,null,f=>f.append(TVC,h("figcaption",0,"Drawing by "+(S.pl[S.dr]?S.pl[S.dr].n:"?")))),h("figure",0,null,f=>f.append(refPic(S.w),h("figcaption",0,"The real thing: "+S.w))))):TVC,
   h("div","gs",null,g=>(S.gl||[]).forEach(x=>g.append(h("div",0,x.n+": "+x.t)))));
   if(S.ph==="r")w.append(h("div","win","The word was \u201c"+S.w+"\u201d"+(S.by?" \u00b7 "+S.by+" got it! \ud83c\udf89":"")));
-  w.append(h("div","row",null,r=>r.append(S.ph==="d"?btn("Reveal / skip",()=>{S.ph="r";up()}):btn("Next drawer",drawRound))))}
+  w.append(h("div","row",null,r=>r.append(S.ph==="d"?btn("\ud83d\udc40 Reveal drawing",()=>{S.ph="r";up()},"btn big"):btn("Next drawer",drawRound))))}
  if(S.g!=="lobby"&&S.g!=="final")w.append(exitBar());return w}
 
 /* enlarge the join QR code in a centred modal */
@@ -747,7 +747,7 @@ function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true
    if(S.msg)w.append(h("p","mut",S.msg))}} else{if(S.dr===myId){if(rdSeen!==S.rd){wipe(PC,PS);rdSeen=S.rd;pend=[]}
    w.append(h("h3",0,S.ph==="d"?"Draw: "+S.w:"Round over: \u201c"+S.w+"\u201d"));
    if(S.ph==="d")w.append(drawTools());
-   w.append(PC);if(S.ph==="d")w.append(btn("✅ Done drawing",()=>{flush();R.emit("a",{k:"done",id:myId}).catch(()=>{})},"btn big"));else w.append(h("div","refpic",null,d=>d.append(refPic(S.w))))}
+   w.append(PC);if(S.ph==="d")w.append(h("p","mut","Keep drawing! The host will reveal when it\u2019s time."));else w.append(h("div","refpic",null,d=>d.append(refPic(S.w))))}
   else if(S.ph==="d")w.append(h("h3",0,(S.pl[S.dr]?S.pl[S.dr].n:"Someone")+" is drawing"),(myGuessRd===S.rd||(S.gd||[]).includes(myId))?h("p","mut","You guessed \u201c"+(myGuessRd===S.rd?myGuess:"")+"\u201d \u2713 One guess per round. Waiting for the others\u2026"):h("p","mut","One guess per round, so make it count. Watch the TV and type your guess."),...((myGuessRd===S.rd||(S.gd||[]).includes(myId))?[]:[GI,btn("Guess",sendG,"btn big")]));
   else w.append(h("h3",0,"The word was \u201c"+S.w+"\u201d"),h("p","mut",S.by?S.by+" got it! \ud83c\udf89":S.fd?(S.pl[S.dr]?S.pl[S.dr].n:"The drawer")+" finished drawing":"Time\u2019s up!"),refPic(S.w))}
  return w}
