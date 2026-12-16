@@ -100,7 +100,7 @@ function pkShow(){const K=S.pk,P=K.P,om=K.v==="omaha";K.st="show";K.tn="";pkReve
  const ws=Object.keys(won).map(id=>({id,amt:won[id],h:hand[id]}));
  K.res={w:ws,msg:ws.map(x=>pkNm(x.id)+" wins "+x.amt+" with "+x.h).join(" · "),hl:[...hl],show:pkAlive().map(i=>({id:i,h:pkName(ev[i].s)}))};pkEnd()}
 function pkEnd(){const K=S.pk;K.ph="between";K.tn="";K.seats.forEach(i=>{K.P[i].bet=0});K.cur=0;K.lg=K.res.msg;pkSnd("win");
- const ms=9000;K.pz=0;K.nx=Date.now()+ms;pkUp();pkWait(()=>pkDeal(),ms,"next")}
+ const ms=10000;K.pz=0;K.nx=Date.now()+ms;if(host&&typeof applause==="function"){applause();setTimeout(applause,2400)}pkUp();pkWait(()=>pkDeal(),ms,"next")}
 function pkPause(){const K=S.pk;if(!K||K.ph!=="between"||K.pz)return;clearTimeout(pkT);pkT=null;PKQ=null;K.pz=1;K.nx=0;pkUp()}
 function pkNow(){const K=S.pk;if(!K||K.ph!=="between")return;pkClr();pkIv=setInterval(pkSend,2000);pkDeal()}
 function pkHostFold(){const K=S.pk;if(K&&K.ph==="play"&&K.tn){K.lg="Host folded for "+pkNm(K.tn);pkAct(K.tn,"f")}}
@@ -301,6 +301,14 @@ function pkTable(K){const n=K.seats.length,col=Object.values(K.P).reduce((a,p)=>
   if(p.bet>0){const[bx,by]=pkToward(x,y,.36);t.append(h("div","pkbet",null,b=>{b.style.left=bx+"%";b.style.top=by+"%";b.append(pkChips(p.bet),h("b",0,p.bet))}))}
   if(K.btn===i&&K.ph!=="wait"&&p.in){const[dx,dy]=pkToward(x,y,.2);t.append(h("div","pkd","D",d=>{d.style.left=(dx+(x<50?6:-6))+"%";d.style.top=(dy+(Math.abs(x-50)<20?(y<50?7:-7):0))+"%"}))}});
  return h("div","pkw",null,w=>w.append(t))}
+const pkSecs=K=>Math.max(0,Math.ceil((K.nx-Date.now())/1000));
+function pkWinPop(K){const res=K.res;if(!res||K.ph!=="between"||K.pz||!(K.nx>Date.now()))return null;const hl=new Set(res.hl||[]),dm=cd=>hl.size&&!hl.has(cd)?"dim":"";
+ return h("div","pkwp",null,o=>o.append(h("div","pkwp-in",null,w=>{
+  w.append(h("div","pkwp-t","\ud83c\udfc6 "+(res.w.length>1?"Winners":"Winner")),h("div","pkwp-row",null,r=>res.w.forEach(x=>{const p=K.P[x.id],pl=S.pl[x.id]||{n:p.n,a:0},cs=p.sh&&p.sh.length?p.sh:null;
+   r.append(h("div","pkwp-w",null,c=>{c.append(av(pl.a,96),h("div","pkwp-n",pl.n),h("div","pkwp-a","+"+x.amt+" chips"),h("div","pkwp-h",x.h||"Everyone else folded"));
+    if(cs)c.append(h("div","pkwp-c",null,hc=>cs.forEach(cd=>hc.append(pkCardEl(cd,dm(cd))))))}))})));
+  if(res.show&&res.show.length&&K.b&&K.b.length)w.append(h("div","pkwp-b",null,b=>K.b.forEach(cd=>b.append(pkCardEl(cd,dm(cd))))));
+  w.append(h("div","pkwp-ctl",null,k=>k.append(h("span","mut",null,s=>s.append("Next hand in ",h("b","pkcd",pkSecs(K)+"s"))),btn("\u23ed Skip & deal next hand",pkNow,"btn big"),btn("\u23f8 Pause",pkPause,"btn alt"))))})))}
 function pkStrip(K){return h("div","pkstrip",null,s=>K.seats.forEach(id=>{const p=K.P[id],pl=S.pl[id]||{n:p.n,a:0},net=p.c-PKBUY*(1+p.rb)+((K.ph==="play"&&p.in)?p.tot:0);
  s.append(h("div","pksc"+(p.gone?" out":""),null,d=>d.append(av(pl.a,30),h("b",0,pl.n),h("span","c",p.c+" chips"),h("span","rb",p.rb?"↻ "+p.rb+(p.rb>1?" rebuys":" rebuy"):"no rebuys"),h("span","pknet "+(net>0?"up":net<0?"dn":""),pkSign(net)+" chips"))))}))}
 function pkCtl(K){return h("div","pkctl",null,c=>{
@@ -310,8 +318,8 @@ function pkCtl(K){return h("div","pkctl",null,c=>{
  else if(K.ph==="wait"){c.append(h("span","mut","Waiting for rebuys. At least 2 players need chips to deal."),btn("🏁 End game and show results",finish,"btn alt small"))}
  else c.append(h("span","mut"," "))})}
 function pkTV(){const K=S.pk;pkDefs();if(!K||K.ph==="setup")return pkSetup();
- clearInterval(pkCdI);pkCdI=null;if(K.ph==="between"&&host)pkCdI=setInterval(()=>{const e=document.querySelector(".pkcd");if(!e||!S.pk||S.pk.ph!=="between"){clearInterval(pkCdI);pkCdI=null;return}e.textContent=Math.max(0,Math.ceil((S.pk.nx-Date.now())/1000))+"s"},500);
- return h("div","pkv",null,v=>v.append(h("div","pkhud",null,x=>x.append(h("span",0,K.v==="omaha"?"Omaha":"Texas Hold’em"),h("span",0,"Blinds "+K.bl[0]+"/"+K.bl[1]),h("span",0,"Buy-in "+PKBUY+" chips"))),pkTable(K),pkStrip(K),pkCtl(K)))}
+ clearInterval(pkCdI);pkCdI=null;if(K.ph==="between"&&host)pkCdI=setInterval(()=>{const es=document.querySelectorAll(".pkcd");if(!es.length||!S.pk||S.pk.ph!=="between"){clearInterval(pkCdI);pkCdI=null;return}es.forEach(e=>e.textContent=pkSecs(S.pk)+"s");if(S.pk.nx<=Date.now()){const q=document.querySelector(".pkwp");q&&q.remove()}},500);
+ return h("div","pkv",null,v=>v.append(h("div","pkhud",null,x=>x.append(h("span",0,K.v==="omaha"?"Omaha":"Texas Hold’em"),h("span",0,"Blinds "+K.bl[0]+"/"+K.bl[1]),h("span",0,"Buy-in "+PKBUY+" chips"))),pkTable(K),pkStrip(K),pkCtl(K),pkWinPop(K)))}
 
 /* ---------- phone ---------- */
 let PKME=null,pkRz=0,pkRk=-1,pkRzOpen=false,pkHide=false,pkSentK=-1,pkWasTurn=false;

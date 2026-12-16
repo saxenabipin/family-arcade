@@ -178,3 +178,19 @@
 .final.pkfin .fin-t{font-size:clamp(1.7rem,3.4vw,3rem);margin:.1em 0}
 .final.pkfin>.mut{display:none}
 .final.pkfin .btn.big{margin-top:.2em}
+
+/* hand-winner popup (TV) */
+.pkwp{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(5,8,20,.82);backdrop-filter:blur(4px);animation:wpf .3s both}
+.pkwp-in{display:flex;flex-direction:column;align-items:center;gap:1.4vh;max-width:96vw;animation:wpz .7s cubic-bezier(.2,1.4,.4,1) both;text-align:center}
+.pkwp-t{font-size:clamp(1.6rem,3.4vw,3.4rem);font-weight:800;color:var(--go);letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 30px var(--glow)}
+.pkwp-row{display:flex;gap:4vw;justify-content:center;flex-wrap:wrap}
+.pkwp-w{display:flex;flex-direction:column;align-items:center;gap:.5vh}
+.pkwp-w .av{filter:drop-shadow(0 0 26px var(--glow))}
+.pkwp-n{font-size:clamp(2rem,4.6vw,4.6rem);font-weight:800;line-height:1.05}
+.pkwp-a{font-size:clamp(1.4rem,3vw,3rem);font-weight:800;color:#6bf3a4}
+.pkwp-h{font-size:clamp(1rem,2vw,2rem);font-weight:700;opacity:.92}
+.pkwp-c{display:flex;gap:1.2vw;margin-top:1vh;--cw:min(8vw,12vh)}
+.pkwp-b{display:flex;gap:.8vw;margin-top:.6vh;--cw:min(5.4vw,8.4vh)}
+.pkwp-c .pkc,.pkwp-b .pkc{box-shadow:0 8px 28px rgba(0,0,0,.6)}
+.pkwp-ctl{display:flex;align-items:center;gap:1.6vw;margin-top:1.6vh;flex-wrap:wrap;justify-content:center;font-size:clamp(1rem,1.6vw,1.6rem)}
+@media(prefers-reduced-motion:reduce){.pkwp,.pkwp-in{animation:none}}
