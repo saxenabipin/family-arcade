@@ -37,6 +37,7 @@ h1{font-size:clamp(1.8rem,6vw,3rem)}h2{font-size:clamp(1.5rem,4vw,2.6rem)}
 .bhead{display:flex;align-items:center;justify-content:center;gap:3vw;margin:0 0 1.2vh}
 .ball{width:clamp(110px,19vh,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.75),transparent 38%),var(--go);color:#1c1c1c;display:grid;place-content:center;font-size:clamp(40px,8.4vh,100px);line-height:1;font-weight:800;box-shadow:0 12px 50px var(--glow),inset 0 -14px 26px rgba(0,0,0,.22);animation:pop .5s both}
 .ball small{display:block;font-size:.38em;letter-spacing:.1em}.ball.idle{font-size:clamp(22px,4.4vh,48px)}
+.bnl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05em;line-height:1}.bnl small{font-size:.5em;font-weight:800;letter-spacing:.08em;opacity:.9}.bnl b{font-weight:800}
 .rec{display:flex;gap:1vw}.rec .bn{width:clamp(48px,9vh,100px);font-size:clamp(18px,3.6vh,40px)}
 .bb{display:grid;grid-template-columns:.8fr repeat(15,1fr);gap:.55vw;max-width:min(100%,140vh);margin:1vh auto}
 .bl{font:800 clamp(20px,3.6vw,56px) "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--go);display:grid;place-items:center}
