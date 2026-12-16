@@ -285,6 +285,7 @@ const PTK={},MAXP=20;
 function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0,12);if((S.kk||[]).includes(id))return;
  /* each phone proves who it is with a secret token; the first one seen for an id is the owner, so nobody can act as another player */
  const tk=String(d.tk||"").slice(0,40);if(tk.length<8||(PTK[id]&&PTK[id]!==tk))return;PTK[id]=tk;
+ if(d.k==="ty"){if(S.pl[id])tyMark(id);return}tyClr(id);
  if(!S.pl[id]){if(Object.keys(S.pl).length>=MAXP)return;S.pl[id]={n:String(d.n||"?").slice(0,14),s:0,a:PH_OK(d.a)?d.a:((+d.a>=0&&+d.a<12)?+d.a|0:0)};chime();up()}
  if(d.k==="ans"&&S.g==="trivia"&&S.ph==="q"&&!A[id]&&d.q===S.q&&d.c>=0&&d.c<4){A[id]={c:d.c,t:Date.now()-S.t0};S.na=Object.keys(A).length;S.an=Object.keys(A);up()}
  else if(d.k==="bg"&&S.g==="bingo"&&S.ph==="play"&&!S.done)claim(id,d.card,d.mk);
@@ -714,7 +715,17 @@ function bingoPlay(){return h("div",0,null,w=>w.append(h("div","bhead",null,t=>{
   h("div","bb",null,g=>{for(let r=0;r<5;r++){g.append(h("div","bl","BINGO"[r]));for(let c=1;c<=15;c++){const n=r*15+c;g.append(h("div","bn"+(S.called.includes(n)?" on":"")+(n===S.last?" cur":""),n))}}}),
   h("div","row",null,r=>{if(S.done)r.append(btn("New game",launch(bingo),"btn alt"));else r.append(btn("Draw a number",drawNum))})))}
 function mk(){const c=Array(25).fill(0);for(let k=0;k<5;k++)Array.from({length:15},(_,i)=>k*15+i+1).sort(()=>Math.random()-.5).slice(0,5).forEach((n,r)=>c[r*5+k]=n);c[12]=0;return c}
+/* "who is typing" on the TV: phones ping while their player types; only the host (TV) shows it, nothing is broadcast */
+const TY={},TY_GAMES=["ff","emoji","fun","draw"];let tyEl=null,tyI=0,tyLast=0;
+function tyMark(id){if(!host||!TY_GAMES.includes(S.g))return;if(S.g==="draw"&&S.ph==="d"&&S.dr===id)return;TY[id]=Date.now();tyDraw();if(!tyI)tyI=setInterval(tyDraw,600)}
+function tyClr(id){if(TY[id]){delete TY[id];tyDraw()}}
+function tyDraw(){const now=Date.now();Object.keys(TY).forEach(i=>{if(now-TY[i]>=2800||!S.pl[i])delete TY[i]});const ids=TY_GAMES.includes(S.g)?Object.keys(TY):[];
+ if(!ids.length){if(tyEl){tyEl.remove();tyEl=null}clearInterval(tyI);tyI=0;return}
+ if(!tyEl){tyEl=h("div","tytv");tyEl.setAttribute("aria-live","polite");document.body.append(tyEl)}
+ tyEl.replaceChildren(...ids.slice(0,3).map(i=>h("div","typ",null,d=>d.append(av(S.pl[i].a,36),h("b",0,S.pl[i].n),h("small","tytx","\u270d\ufe0f typing"),h("span","tydots",null,s=>s.append(h("i"),h("i"),h("i")))))),...(ids.length>3?[h("div","typ more","+"+(ids.length-3)+" more")]:[]))}
+const tyPing=e=>{if(!e.target.value.trim())return;const n=Date.now();if(n-tyLast<1200)return;tyLast=n;R.emit("a",{k:"ty",id:myId,n:myName}).catch(()=>{})};
 const GI=h("input","in");GI.placeholder="Type your guess";GI.maxLength=30;
+[FI,EI,FUI,GI].forEach(i=>i.addEventListener("input",tyPing));
 let myGuess="",myGuessRd=-1,giRd=-1;
 const sendG=()=>{const t=GI.value.trim();if(!t||myGuessRd===S.rd)return;myGuess=t;myGuessRd=S.rd;R.emit("a",{k:"gs",id:myId,n:myName,t}).catch(()=>{});GI.value="";lastSig="";render()};
 GI.onkeydown=e=>{if(e.key==="Enter")sendG()};

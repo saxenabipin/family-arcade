@@ -740,3 +740,14 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 /* QR join view: keep the help icon clear of the logo */
 #app.qrj .brandrow{margin-top:56px}
 @media(min-width:760px){#app.qrj .brandrow{margin-top:0}}
+
+/* who is typing (TV) */
+.tytv{position:fixed;left:50%;top:1.4vh;translate:-50% 0;z-index:25;display:flex;gap:1.2vw;flex-wrap:wrap;justify-content:center;max-width:94vw;pointer-events:none}
+.typ{display:flex;align-items:center;gap:.7vw;padding:.5vh 1.3vw .5vh .6vw;border-radius:999px;background:rgba(10,12,28,.88);border:2px solid var(--go);box-shadow:0 0 22px var(--glow);font-size:clamp(1rem,1.8vw,1.9rem);animation:tyin .25s both}
+.typ b{font-weight:800}.typ.more{padding:.5vh 1.3vw;font-weight:800}
+.tydots{display:inline-flex;gap:.3em;margin-left:.2em}.tydots i{width:.45em;height:.45em;border-radius:50%;background:var(--go);animation:tydot 1s infinite}
+.tydots i:nth-child(2){animation-delay:.18s}.tydots i:nth-child(3){animation-delay:.36s}
+@keyframes tydot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-.4em);opacity:1}}
+@keyframes tyin{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.tydots i,.typ{animation:none}}
+.tytx{font-size:.62em;opacity:.8;font-weight:600;white-space:nowrap}
