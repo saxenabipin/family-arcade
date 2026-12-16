@@ -323,9 +323,14 @@ function pkTV(){const K=S.pk;pkDefs();if(!K||K.ph==="setup")return pkSetup();
  return h("div","pkv",null,v=>v.append(h("div","pkhud",null,x=>x.append(h("span",0,K.v==="omaha"?"Omaha":"Texas Hold’em"),h("span",0,"Blinds "+K.bl[0]+"/"+K.bl[1]),h("span",0,"Buy-in "+PKBUY+" chips"))),pkTable(K),pkStrip(K),pkCtl(K),...[pkWinPop(K)].filter(Boolean)))}
 
 /* ---------- phone ---------- */
+/* haptics: Android/Chrome use the Vibration API; iPhone Safari has none, so tick a hidden iOS switch control instead (gives a haptic tap on iOS 17.4+) */
+let pkHapEl;
+function pkHap(p){try{if(navigator.vibrate&&navigator.vibrate(p))return}catch(e){}
+ try{if(!pkHapEl){const l=document.createElement("label");l.setAttribute("aria-hidden","true");l.style.cssText="position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:.01;overflow:hidden;pointer-events:none";const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.tabIndex=-1;l.append(i);document.body.append(l);pkHapEl=l}
+  const n=Array.isArray(p)?Math.ceil(p.length/2):1;let k=0;const f=()=>{pkHapEl.click();if(++k<n)setTimeout(f,110)};f()}catch(e){}}
 let PKME=null,pkRz=0,pkRk=-1,pkRzOpen=false,pkHide=false,pkSentK=-1,pkWasTurn=false;
 function pkPv(d){if(!d||!Array.isArray(d.h)||d.h.length>4||!d.h.every(c=>Number.isInteger(c)&&c>=0&&c<52))return;const j=d.hn+":"+d.h.join();if(PKME&&PKME.j===j)return;PKME={hn:d.hn,h:d.h,j};lastSig="";render()}
-const pkSend2=(a,x)=>{const K=S.pk;pkSentK=K.k;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}R.emit("a",{k:"pk",id:myId,n:myName,a,x}).catch(()=>{});lastSig="";render()};
+const pkSend2=(a,x)=>{const K=S.pk;pkSentK=K.k;pkHap(25);R.emit("a",{k:"pk",id:myId,n:myName,a,x}).catch(()=>{});lastSig="";render()};
 function pkPhone(){const K=S.pk;pkDefs();const w=h("div","pkph");
  if(!K||K.ph==="setup"){const on=K&&K.sel.includes(myId);w.append(h("h3",0,"♠️ The host is setting up Poker"),h("p",on?"win":"mut",on?"You’re in the game. Get ready!":"You’re not picked yet. You can watch the table on the TV."),h("p","mut pksm","Play chips only. "+PKBUY+" chips per buy-in."));return w}
  const me=K.P[myId],per=K.v==="omaha"?4:2,res=K.res;
@@ -342,7 +347,7 @@ function pkPhone(){const K=S.pk;pkDefs();const w=h("div","pkph");
  else if(!me.in&&me.c>0)w.append(h("p","mut","Sitting out this hand."));
  const net=me.c-PKBUY*(1+me.rb)+(K.ph==="play"&&me.in?me.tot:0);
  w.append(h("div","pkme",null,m=>m.append(pkChips(me.c,"sm"),h("div","pkmi",null,d=>d.append(h("b",0,me.c+" chips"),h("small",0,(me.rb?me.rb+(me.rb>1?" rebuys":" rebuy"):"no rebuys")+" · "+(net>0?"up ":net<0?"down ":"even ")+(net?Math.abs(net):"")))))));
- const myTurn=K.ph==="play"&&K.tn===myId;if(myTurn&&!pkWasTurn){try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}pkWasTurn=myTurn;
+ const myTurn=K.ph==="play"&&K.tn===myId;if(myTurn&&!pkWasTurn){pkHap([200,80,200,80,320])}pkWasTurn=myTurn;
  if(myTurn){const need=Math.max(0,K.cur-me.bet),sent=pkSentK===K.k;if(pkRk!==K.k){pkRk=K.k;pkRzOpen=false;pkRz=0}
   w.append(h("div","pkglow"));w.append(h("div","pkdock",null,dk=>{dk.append(h("div","pkturn","\ud83d\udc49 Your turn"+(need?" \u00b7 "+need+" to call":"")));
    if(pkRzOpen&&me.c>need){dk.append(pkRaise(K,me,sent),btn("Back",()=>{pkRzOpen=false;lastSig="";render()},"btn alt small"))}
