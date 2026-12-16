@@ -309,14 +309,18 @@ function qpickView(){const bank=qbank().length,o=NQ.filter(n=>n<=bank);if(!o.inc
  return h("div","qp",null,q=>q.append(h("div","qp-t hero","How many questions?"),h("div","mut","Pick the length of the game. About 45 seconds per question."),
   h("div","opts kb qn-g",null,g=>o.forEach(n=>g.append(h("button","opt hx qn"+(n===S.nq?" sel":""),null,b=>{b.append(h("b","ol",n),h("span",0,"~"+Math.max(1,Math.round(n*.75))+" min"));b.onclick=()=>{S.nq=n;up()}})))),
   h("div","row",null,r=>r.append(btn("▶  Start with "+S.nq+" questions",startTrivia,"btn big cta")))))}
-function finish(){emClr();fuClr();pkClr();if(S.g==="poker"&&S.pk)pkScore();bank();S.fin=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:p.s})).sort((x,y)=>y.s-x.s);S.fgame=gmeta().n;S.pkt=S.g==="poker"&&S.pk&&S.pk.fin?S.pk.fin:null;S.ffin=S.g==="poker"?null:S.g==="ff"&&S.fs?S.fg.map((g,i)=>({n:g.n,s:S.fs[i],c:FFC[i%FFC.length]})).sort((a,b)=>b.s-a.s):null;S.g="final";applause();up()}
+function finish(){emClr();fuClr();pkClr();if(S.g==="poker"&&S.pk)pkScore();S.fgs=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:Math.max(0,(p.s||0)-((SBASE||{})[id]||0))})).sort((x,y)=>y.s-x.s);bank();S.fin=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:p.s})).sort((x,y)=>y.s-x.s);S.fgame=gmeta().n;S.pkt=S.g==="poker"&&S.pk&&S.pk.fin?S.pk.fin:null;S.ffin=S.g==="poker"?null:S.g==="ff"&&S.fs?S.fg.map((g,i)=>({n:g.n,s:S.fs[i],c:FFC[i%FFC.length]})).sort((a,b)=>b.s-a.s):null;S.g="final";applause();up()}
 const rankd=ps=>{let rk=0,pv=null;return ps.map((p,i)=>{if(p.s!==pv){rk=i+1;pv=p.s}return{...p,r:rk}})};
-function finalView(){const R=rankd(S.fin||[]),top=R.slice(0,3),order=[1,0,2].filter(i=>top[i]),dl=[.9,.5,.15];
- return h("div","final"+(S.pkt?" pkfin":""),null,f=>f.append(logo("l-fin"),h("div","fin-t hero","🏆 Final Standings"),h("div","mut",S.fgame||""),S.ffin?h("div","ffin",null,l=>S.ffin.forEach((g,i)=>l.append(h("span","ffin-i"+(i===0?" win":""),null,x=>{x.style.setProperty("--fc",g.c);x.append((i===0?"\ud83c\udfc6 ":"")+g.n+": "+g.s)})))):"",
-  S.pkt?"":h("div","podium",null,p=>order.forEach(i=>{const x=top[i];p.append(h("div","pod pos"+(i+1),null,d=>{d.style.animationDelay=dl[i]+"s";d.append(h("div","crown",i===0?"👑":""),av(x.a,i===0?120:96),h("div","pn",x.n),h("div","ps",x.s+" pts"),h("div","step",x.r))}))})),
-  S.pkt?pkTable2(S.pkt):"",
-  R.length>3&&!S.pkt?h("div","frest",null,l=>R.slice(3).forEach(x=>l.append(h("div","fr",null,r=>r.append(h("span",0,x.r),av(x.a,30),h("em",0,x.n),h("b",0,x.s)))))):"",
-  btn("⌂  Back to main page",menu,"btn big cta")))}
+function finalView(){const R=rankd(S.fin||[]),G=rankd(S.fgs||[]),top=R.slice(0,3),order=[1,0,2].filter(i=>top[i]),dl=[.9,.5,.15],gm=S.fgame||"this game";
+ const gpanel=()=>h("div","fgm glass",null,c=>{c.append(h("div","fgm-t","\ud83c\udfae "+gm),h("div","fgm-s","This game\u2019s standings"));
+  if(!G.some(x=>x.s>0))c.append(h("div","mut","No points scored this game."));
+  else G.forEach(x=>c.append(h("div","fgm-r"+(x.r===1&&x.s>0?" lead":""),null,r=>r.append(h("span","fgm-n",x.r),av(x.a,40),h("em",0,x.n),h("b",0,"+"+x.s)))))});
+ const overall=()=>h("div","fcol",null,c=>{c.append(h("div","fcol-t","\ud83c\udfc6 Overall standings"),h("div","podium",null,p=>order.forEach(i=>{const x=top[i];p.append(h("div","pod pos"+(i+1),null,d=>{d.style.animationDelay=dl[i]+"s";d.append(h("div","crown",i===0?"\ud83d\udc51":""),av(x.a,i===0?120:96),h("div","pn",x.n),h("div","ps",x.s+" pts"),h("div","step",x.r))}))})));
+  if(R.length>3)c.append(h("div","frest",null,l=>R.slice(3).forEach(x=>l.append(h("div","fr",null,r=>r.append(h("span",0,x.r),av(x.a,30),h("em",0,x.n),h("b",0,x.s)))))))});
+ return h("div","final"+(S.pkt?" pkfin":""),null,f=>f.append(logo("l-fin"),h("div","fin-t hero","\ud83c\udfc6 Final Standings"),h("div","mut",gm),S.ffin?h("div","ffin",null,l=>S.ffin.forEach((g,i)=>l.append(h("span","ffin-i"+(i===0?" win":""),null,x=>{x.style.setProperty("--fc",g.c);x.append((i===0?"\ud83c\udfc6 ":"")+g.n+": "+g.s)})))):"",
+  S.pkt?pkTable2(S.pkt):h("div","fwrap",null,w=>w.append(overall(),gpanel())),
+  S.pkt?h("div","fovr",null,o=>{o.append(h("b",0,"Overall: "));R.forEach(x=>o.append(h("span",0,x.r+". "+x.n+" "+x.s)))}):"",
+  btn("\u2302  Back to main page",menu,"btn big cta")))}
 /* ---------- Family Face-Off ---------- */
 const FFC=["#ff6b81","#4dabf7","#ffd43b","#69db7c"],ffBank=()=>FF[S.th]||FF.general,shf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const ffIdx=id=>(S.fg||[]).findIndex(g=>g.m.includes(id)),ffMem=gi=>S.fg[gi].m.filter(id=>S.pl[id]);
@@ -740,7 +744,7 @@ function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true
   if(S.ph==="r")w.append(h("p","win",mine.q!==S.q?"\u23f1 No answer this time":mine.c===S.cr?"\u2705 Correct!":"\u274c Not this time"))}
  else if(S.g==="qpick")w.append(h("h3",0,"The host is choosing how many questions…"),h("p","mut","Get ready!"))
   else if(S.g==="final"){const R=rankd(S.fin||[]),mi=R.find(x=>x.id===myId);
-  w.append(h("h2","hero","🏆 Game over!"),h("p","win",mi?"You finished #"+mi.r+" of "+R.length+" with "+mi.s+" pts":"Thanks for playing!"),h("div","frest",null,l=>R.slice(0,3).forEach(x=>l.append(h("div","fr",null,r=>r.append(h("span",0,x.r),av(x.a,30),h("em",0,x.n),h("b",0,x.s)))))),h("p","mut","Watch the TV for the final standings."))}
+  w.append(h("h2","hero","🏆 Game over!"),h("p","win",mi?"You finished #"+mi.r+" of "+R.length+" with "+mi.s+" pts":"Thanks for playing!"),(()=>{const G=rankd(S.fgs||[]),gi=G.find(x=>x.id===myId);return gi?h("p","mut","This game: +"+gi.s+" pts"+(gi.s>0?" (#"+gi.r+" of "+G.length+")":"")):""})(),h("div","frest",null,l=>R.slice(0,3).forEach(x=>l.append(h("div","fr",null,r=>r.append(h("span",0,x.r),av(x.a,30),h("em",0,x.n),h("b",0,x.s)))))),h("p","mut","Watch the TV for the final standings."))}
  else if(S.g==="poker")w.append(pkPhone());
  else if(S.g==="ff")w.append(ffPhone());
  else if(S.g==="emoji")w.append(emPhone());
