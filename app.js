@@ -504,7 +504,7 @@ function claim(id,c,m){const ms=new Set(Array.isArray(m)?m.filter(i=>Number.isIn
  if(all(c.map((_,i)=>i))){let g=S.fh.find(x=>x.ids.includes(id));if(!g){g=S.fh.find(x=>x.c===cnt);if(!g){g={c:cnt,ids:[]};S.fh.push(g)}g.ids.push(id)}const pid="f"+(S.fh.indexOf(g)+1);if(pid.length===2&&+pid[1]<=3&&open(pid))award(pid)}
  const cells=new Set();wonIds.forEach(pid=>{if(pid==="e5")c.forEach((n,i)=>{if(i!==12&&ms.has(i)&&cs.has(n)&&cells.size<5+(cells.has(12)?1:0))cells.add(i)});else{const x=PT.find(q=>q.id===pid);(x&&x.m?x.m:c.map((_,i)=>i)).forEach(i=>cells.add(i))}});
  S.br={id,seq:(S.bs=(S.bs||0)+1),ok:won.length>0,cells:[...cells].filter(i=>i!==12)};
- if(won.length){applause();winPop(S.pl[id],wonIds);S.msg="🎉 "+S.pl[id].n+" won "+won.join(" + ")+"!";if(S.pat.every(q=>(S.wi[q]||[]).length)){S.done=true;S.msg+=" All patterns won. Game over!"}}
+ if(won.length){applause();winPop(S.pl[id],wonIds,{card:c.slice(),marked:c.map((n,i)=>mk(i)),cells:S.br.cells});S.msg="🎉 "+S.pl[id].n+" won "+won.join(" + ")+"!";if(S.pat.every(q=>(S.wi[q]||[]).length)){S.done=true;S.msg+=" All patterns won. Game over!"}}
  else{buzz();S.msg=S.pl[id].n+" shouted BINGO but has no new pattern (or hasn\u2019t marked every called number)!"}up()}
 const usedW={};
 function pickWord(){const k=curTh||"general";let u=usedW[k]=usedW[k]||[];let L=W.filter(x=>!u.includes(x));if(!L.length){u=usedW[k]=[];L=W}const w=L[Math.random()*L.length|0];u.push(w);return w}
@@ -646,10 +646,18 @@ function lobby(){const n=N(),gm=GM();if(!gm.some(g=>g.id===S.sel))S.sel=gm[0].id
 
 const pwall=()=>h("div","pwall",null,w=>(S.pat||[]).forEach(id=>{const p=PT.find(x=>x.id===id),won=S.wn&&S.wn[id];w.append(h("div","pw"+(won?" won":""),null,d=>d.append(h("b",0,p.n),h("span",won?"wn":"mut",won?"🏆 "+won.join(", "):"Open"))))}));
 const mini=p=>h("div","mini",null,m=>{for(let i=0;i<25;i++)m.append(h("i",!p.m||p.m.includes(i)?"on":""));if(p.r)m.append(h("em",0,p.r))});
-let wpT;
-function winPop(pl,ids){document.querySelectorAll(".winpop").forEach(e=>e.remove());clearTimeout(wpT);
- const o=h("div","winpop",null,d=>d.append(h("div","wp-card",null,c=>{c.append(h("div","wp-av",null,a=>a.append(av(pl.a,150))),h("div","wp-name hero",pl.n),h("div","wp-sub","BINGO!"),h("div","wp-pats",null,w=>ids.forEach(id=>{const p=PT.find(x=>x.id===id);w.append(h("div","wp-p",null,q=>q.append(mini(p),h("b",0,p.n))))})))})));
- o.onclick=()=>o.remove();document.body.append(o);wpT=setTimeout(()=>o.remove(),4500)}
+let wpT,wpI,wpA;
+const WPS=10;
+function winPop(pl,ids,x){document.querySelectorAll(".winpop").forEach(e=>e.remove());clearTimeout(wpT);clearInterval(wpI);clearTimeout(wpA);
+ const names=ids.map(id=>(PT.find(p=>p.id===id)||{}).n).filter(Boolean),hot=new Set(x&&x.cells||[]);let left=WPS,tick;
+ const close=()=>{clearInterval(wpI);clearTimeout(wpT);clearTimeout(wpA);o.remove();lastSig="";render()};
+ const o=h("div","winpop bwp",null,d=>d.append(h("div","wp-wrap",null,c=>{
+  c.append(h("div","wp-side",null,s=>{s.append(h("div","wp-av",null,a=>a.append(av(pl.a,150))),h("div","wp-name hero",pl.n),h("div","wp-sub","BINGO!"),h("div","wp-won",names.join(" + ")));
+   s.append(h("div","wp-ctl",null,k=>{tick=h("div","wp-cd","Continuing in "+left+"s");k.append(tick,btn("\u23ed Skip & continue",close,"btn big"))}))}));
+  if(x&&x.card)c.append(h("div","wp-board",null,b=>{[..."BINGO"].forEach(l=>b.append(h("b",0,l)));x.card.forEach((n,i)=>b.append(h("div","wpc"+(i===12?" star":x.marked[i]?" mk":"")+(hot.has(i)||(i===12&&hot.size)?" hot":""),i===12?"\u2605":n)))}))})));
+ o.onclick=e=>{if(e.target===o)close()};document.body.append(o);
+ wpI=setInterval(()=>{left--;if(left<=0)close();else tick.textContent="Continuing in "+left+"s"},1000);
+ wpT=setTimeout(close,WPS*1000+400);wpA=setTimeout(applause,2400)}
 let talk=true,VOICE=null;
 const VP=(()=>{try{return JSON.parse(localStorage.getItem("fa_voice")||"{}")||{}}catch(e){return{}}})();
 if(VP.talk===false)talk=false;if(VP.muted)muted=true;if(VP.music===false)music=false;if(typeof VP.mv==="number")mvol=Math.max(0,Math.min(100,VP.mv));
