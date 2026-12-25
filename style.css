@@ -774,3 +774,7 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .gsc b{color:var(--go);white-space:nowrap;flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis}.gsc b::after{content:":"}
 .gsc span:not(.tydots){overflow-wrap:anywhere}
 .gsc.gty{align-items:center;border:1px dashed var(--go);background:rgba(255,215,106,.12)}.gsc.gty b::after{content:" \270d\fe0f"}
+
+.lb li>.av{width:clamp(20px,calc((100vh - 290px)/var(--n,1) - 16px),34px)!important;height:clamp(20px,calc((100vh - 290px)/var(--n,1) - 16px),34px)!important;font-size:calc(clamp(20px,calc((100vh - 290px)/var(--n,1) - 16px),34px)*.6)}
+.lb ol{gap:clamp(3px,calc((100vh - 290px)/var(--n,1)/6),6px)}
+.lb li{padding-top:clamp(2px,calc((100vh - 290px)/var(--n,1)/9),5px);padding-bottom:clamp(2px,calc((100vh - 290px)/var(--n,1)/9),5px)}
