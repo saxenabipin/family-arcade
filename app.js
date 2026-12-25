@@ -561,7 +561,7 @@ function tv(){if(S.g==="final")return h("div","tv",null,w=>w.append(finalView())
  else if(S.g==="emoji"){if(S.ph==="pick")w.append(h("div","kbbg"),emPick());else w.append(emTV())}
  else if(S.g==="fun"){if(S.ph==="pick")w.append(h("div","kbbg"),fuPick());else w.append(fuTV())}
  else if(S.g==="bingo"){w.append(S.ph==="pick"?bingoPick():bingoPlay())} else{w.append(h("div","mut",(S.pl[S.dr]?S.pl[S.dr].n:"?")+(S.ph==="r"?"\u2019s drawing vs the real thing":" is drawing. Guess on your phone!")),S.ph==="r"?h("div","cmp",null,c=>c.append(h("figure",0,null,f=>f.append(TVC,h("figcaption",0,"Drawing by "+(S.pl[S.dr]?S.pl[S.dr].n:"?")))),h("figure",0,null,f=>f.append(refPic(S.w),h("figcaption",0,"The real thing: "+S.w))))):TVC,
-  h("div","gs",null,g=>(S.gl||[]).forEach(x=>g.append(h("div",0,x.n+": "+x.t)))));
+  drawGuesses());
   if(S.ph==="r")w.append(h("div","win","The word was \u201c"+S.w+"\u201d"+(S.by?" \u00b7 "+S.by+" got it! \ud83c\udf89":"")));
   w.append(h("div","row",null,r=>r.append(S.ph==="d"?btn("\ud83d\udc40 Reveal drawing",()=>{S.ph="r";up()},"btn big"):btn("Next drawer",drawRound))))}
  if(S.g!=="lobby"&&S.g!=="final")w.append(exitBar());return w}
@@ -719,11 +719,16 @@ function bingoPlay(){return h("div",0,null,w=>w.append(h("div","bhead",null,t=>{
   h("div","bb",null,g=>{for(let r=0;r<5;r++){g.append(h("div","bl","BINGO"[r]));for(let c=1;c<=15;c++){const n=r*15+c;g.append(h("div","bn"+(S.called.includes(n)?" on":"")+(n===S.last?" cur":""),n))}}}),
   h("div","row",null,r=>{if(S.done)r.append(btn("New game",launch(bingo),"btn alt"));else r.append(btn("Draw a number",drawNum))})))}
 function mk(){const c=Array(25).fill(0);for(let k=0;k<5;k++)Array.from({length:15},(_,i)=>k*15+i+1).sort(()=>Math.random()-.5).slice(0,5).forEach((n,r)=>c[r*5+k]=n);c[12]=0;return c}
+/* Draw & Guess: every guess in a wrapping grid (newest first) that scrolls on its own, plus who is typing right now */
+function tyChips(){const now=Date.now();return Object.keys(TY).filter(i=>S.pl[i]&&now-TY[i]<2800&&!(S.ph==="d"&&S.dr===i)).map(i=>h("div","gsc gty",null,c=>c.append(h("b",0,S.pl[i].n),h("span","tydots",null,s=>s.append(h("i"),h("i"),h("i"))))))}
+function tyInline(){const e=document.querySelector(".gsb .gtyr");if(e)e.replaceChildren(...tyChips())}
+function drawGuesses(){const L=(S.gl||[]).slice().reverse();return h("div","gsb",null,b=>{b.setAttribute("aria-label","Guesses");b.append(h("div","gsb-h",null,x=>x.append("Guesses",h("small",0,L.length?" \u00b7 "+L.length:""))),h("div","gsg",null,g=>{g.append(h("div","gtyr",null,r=>tyChips().forEach(c=>r.append(c))));L.forEach(x=>g.append(h("div","gsc",null,c=>c.append(h("b",0,x.n),h("span",0,x.t)))));if(!L.length&&!tyChips().length)g.append(h("div","mut","No guesses yet\u2026"))}))})}
 /* "who is typing" on the TV: phones ping while their player types; only the host (TV) shows it, nothing is broadcast */
 const TY={},TY_GAMES=["ff","emoji","fun","draw"];let tyEl=null,tyI=0,tyLast=0;
 function tyMark(id){if(!host||!TY_GAMES.includes(S.g))return;if(S.g==="draw"&&S.ph==="d"&&S.dr===id)return;TY[id]=Date.now();tyDraw();if(!tyI)tyI=setInterval(tyDraw,600)}
 function tyClr(id){if(TY[id]){delete TY[id];tyDraw()}}
 function tyDraw(){const now=Date.now();Object.keys(TY).forEach(i=>{if(now-TY[i]>=2800||!S.pl[i])delete TY[i]});const ids=TY_GAMES.includes(S.g)?Object.keys(TY):[];
+ if(S.g==="draw"){if(tyEl){tyEl.remove();tyEl=null}tyInline();if(!ids.length){clearInterval(tyI);tyI=0}return}
  if(!ids.length){if(tyEl){tyEl.remove();tyEl=null}clearInterval(tyI);tyI=0;return}
  if(!tyEl){tyEl=h("div","tytv");tyEl.setAttribute("aria-live","polite");document.body.append(tyEl)}
  tyEl.replaceChildren(...ids.slice(0,3).map(i=>h("div","typ",null,d=>d.append(av(S.pl[i].a,36),h("b",0,S.pl[i].n),h("small","tytx","\u270d\ufe0f typing"),h("span","tydots",null,s=>s.append(h("i"),h("i"),h("i")))))),...(ids.length>3?[h("div","typ more","+"+(ids.length-3)+" more")]:[]))}
