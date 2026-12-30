@@ -37,6 +37,9 @@ Every theme needs its own list in `emoji.js` (`EM.<themeKey>`): at least 30 puzz
 ## Funny Answers prompts (per theme)
 Every theme needs its own list in `funny.js` (`FQ.<themeKey>`): at least 30 open-ended, family-friendly prompts such as `"What's the worst thing to say at a wedding?"`. No yes/no questions, nothing that needs a particular answer, and no alcohol or adult themes (kids and grandparents play). Keep each theme on theme (Christmas and Secret Santa jokes, Diwali sweets and rangoli, Holi colours, New Year resolutions). `node scripts/check-themes.js` enforces the count and duplicates.
 
+## Word Scramble words (per theme)
+Every theme needs its own list in `scramble.js` (`SCQ.<themeKey>`): at least 60 words, each `"answer|hint"`, for example `"reindeer|They pull Santa's sleigh"`. Answers are 4 to 10 letters (a to z only, no spaces), have at least 3 different letters, never appear in their own hint, and no two words in a theme may be anagrams of each other. Add extra accepted spellings after the answer with `/` (`"gulal/gulaal|Fine coloured powder"`), and do the same for any answer that has a common anagram twin (for example `"lights/slight|..."`) so a valid rearrangement is never marked wrong. Keep words family-friendly and on theme (Christmas words, Diwali sweets and customs, Holi colours, New Year traditions; General is everyday words). The game is switched off by default (`OFFDEF` in `app.js`), like Poker, and the host turns it on in Settings > Games. `node scripts/check-themes.js` enforces the count, format and duplicates.
+
 ## Things every theme gets automatically (do not break them)
 
 * Random photo backdrop on every load and every new game, never twice in a row.

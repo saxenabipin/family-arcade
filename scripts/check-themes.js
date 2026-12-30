@@ -15,6 +15,8 @@ const emsrc=rd("emoji.js"),ectx=vm.createContext({});vm.runInContext(emsrc+"\n;t
 MIN.emoji=30;
 const fnsrc=rd("funny.js"),fnctx=vm.createContext({});vm.runInContext(fnsrc+"\n;this.FQ=FQ;",fnctx);const FQB=fnctx.FQ||{};
 MIN.funny=30;
+const scsrc=rd("scramble.js").split("/* ---------- game logic")[0],scctx=vm.createContext({});vm.runInContext(scsrc+"\n;this.SCQ=SCQ;",scctx);const SCB=scctx.SCQ||{};
+MIN.scramble=60;
 const grab=(start,end)=>{const i=app.indexOf(start);if(i<0)throw new Error("Cannot find "+start);const j=app.indexOf(end,i);return app.slice(i,j)};
 const evalIn=(expr)=>vm.runInContext(expr,ctx);
 const TH=evalIn("("+grab("const TH=","\nlet Q=").replace(/^const TH=/,"").replace(/;\s*$/,"")+")");
@@ -50,6 +52,17 @@ for(const k of Object.keys(TH)){
   // Funny Answers prompts
   const fq=FQB[k]||[],fqs=new Set(fq.map(x=>String(x).toLowerCase()));
   if(fq.length<MIN.funny)fail(k,"only "+fq.length+" Funny Answers prompts (need "+MIN.funny+" in funny.js FQ)");else if(fq.some(x=>typeof x!=="string"||x.trim().length<10))fail(k,"malformed Funny Answers prompt (must be a real sentence)");else if(fqs.size!==fq.length)fail(k,"duplicate Funny Answers prompts");else ok(k,fq.length+" Funny Answers prompts");
+  // Word Scramble words ("answer|hint", answers are letters only)
+  {const sw=SCB[k]||[];let sbad="",seenS=new Set(),sorted=new Set();
+   sw.forEach(e=>{const p=String(e).split("|"),ans=(p[0]||"").split("/"),w=ans[0],hint=p.slice(1).join("|");
+    if(!/^[a-z]{4,10}$/.test(w)||ans.some(x=>!/^[a-z]+$/.test(x)))sbad=sbad||"answer must be 4 to 10 letters a-z: "+e;
+    else if(new Set(w).size<3)sbad=sbad||"too few different letters: "+w;
+    else if(hint.trim().length<8)sbad=sbad||"missing hint: "+w;
+    else if(ans.some(x=>hint.toLowerCase().includes(x)))sbad=sbad||"hint gives away the answer: "+w;
+    else if(seenS.has(w))sbad=sbad||"duplicate word: "+w;
+    else{const so=w.split("").sort().join("");if(sorted.has(so))sbad=sbad||"two words are anagrams of each other: "+w;sorted.add(so)}
+    seenS.add(w)});
+   if(sw.length<MIN.scramble)fail(k,"only "+sw.length+" Word Scramble words (need "+MIN.scramble+" in scramble.js SCQ)");else if(sbad)fail(k,"Word Scramble: "+sbad);else ok(k,sw.length+" Word Scramble words")}
   // lobby ambience animation
   if(FXD[k]&&typeof FXD[k].init==="function"&&typeof FXD[k].draw==="function")ok(k,"lobby ambience animation");else fail(k,"FXD lobby animation missing (add init and draw in app.js FXD)");
   // css variables (general lives on :root)
@@ -76,6 +89,7 @@ if(!/<script src="questions\.js/.test(html))fail("(app)","questions.js not loade
 if(!/<script src="faceoff\.js/.test(html))fail("(app)","faceoff.js not loaded by index.html");
 if(!/<script src="emoji\.js/.test(html))fail("(app)","emoji.js not loaded by index.html");
 if(!/<script src="funny\.js/.test(html))fail("(app)","funny.js not loaded by index.html");
+if(!/<script src="scramble\.js/.test(html))fail("(app)","scramble.js not loaded by index.html");
 if(!/<script src="poker\.js/.test(html))fail("(app)","poker.js not loaded by index.html");
 console.log("Themes checked: "+Object.keys(TH).join(", "));console.log(rows.join("\n"));
 console.log(bad?"\nFAILED: "+bad+" problem(s). Fix them before pushing (see THEMES.md).":"\nAll themes complete.");

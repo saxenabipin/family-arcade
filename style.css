@@ -778,3 +778,16 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .lb li>.av{width:clamp(20px,calc((100vh - 290px)/var(--n,1) - 16px),34px)!important;height:clamp(20px,calc((100vh - 290px)/var(--n,1) - 16px),34px)!important;font-size:calc(clamp(20px,calc((100vh - 290px)/var(--n,1) - 16px),34px)*.6)}
 .lb ol{gap:clamp(3px,calc((100vh - 290px)/var(--n,1)/6),6px)}
 .lb li{padding-top:clamp(2px,calc((100vh - 290px)/var(--n,1)/9),5px);padding-bottom:clamp(2px,calc((100vh - 290px)/var(--n,1)/9),5px)}
+/* Word Scramble */
+.scr-tl{display:flex;flex-wrap:wrap;justify-content:center;gap:.18em;font-size:clamp(2.2rem,min(calc(70vw/(var(--scN,8)*1.4)),15vh,9rem),9rem);max-width:100%}
+.scr-t{width:1.15em;height:1.25em;display:grid;place-items:center;border-radius:.16em;background:linear-gradient(180deg,var(--cd2),var(--cd));border:2px solid var(--go);color:var(--fg);font-weight:900;line-height:1;box-shadow:0 .07em 0 rgba(0,0,0,.4),0 .2em .5em rgba(0,0,0,.25);animation:scrin .45s cubic-bezier(.3,1.4,.5,1) backwards}
+.scr-t:nth-child(2n){animation-delay:.04s}.scr-t:nth-child(3n){animation-delay:.08s}.scr-t:nth-child(5n){animation-delay:.12s}
+.scr-tl.ok .scr-t{border-color:#3ddc84;background:linear-gradient(180deg,rgba(61,220,132,.3),rgba(61,220,132,.12));animation:none}
+@keyframes scrin{from{transform:translateY(-.4em) rotate(-8deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.scr-cat{color:#7ee8dc;border-color:#7ee8dc}
+.scrt{width:min(70%,900px)}.scrt i{animation-duration:60s}
+.scph .scr-tl{font-size:clamp(1.2rem,min(calc(78vw/(var(--scN,8)*1.4)),11vw),3.6rem)}.scr-pat{display:flex;justify-content:center;gap:.28em;font-size:clamp(1.6rem,min(5vw,calc(64vw/(var(--scN,8)*1.2))),4.6rem);font-weight:900;color:var(--go);margin:.1em 0}.scr-s{width:.85em;height:1.15em;border-bottom:.1em solid var(--go);text-align:center;line-height:1.15;font-family:ui-monospace,Menlo,Consolas,monospace}.scph .scr-pat{font-size:clamp(1.1rem,min(7vw,calc(78vw/(var(--scN,8)*1.2))),2.6rem)}
+.scph .in{width:100%;margin-top:6px;text-transform:uppercase;letter-spacing:.12em}
+.scph .in::placeholder{text-transform:none;letter-spacing:0}
+.scr-sh{margin-top:4px}
+@media(prefers-reduced-motion:reduce){.scr-t{animation:none}}
