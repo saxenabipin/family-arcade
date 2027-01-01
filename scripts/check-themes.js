@@ -89,6 +89,7 @@ if(!/<script src="questions\.js/.test(html))fail("(app)","questions.js not loade
 if(!/<script src="faceoff\.js/.test(html))fail("(app)","faceoff.js not loaded by index.html");
 if(!/<script src="emoji\.js/.test(html))fail("(app)","emoji.js not loaded by index.html");
 if(!/<script src="funny\.js/.test(html))fail("(app)","funny.js not loaded by index.html");
+if(!/<script src="tv\.js/.test(html))fail("(app)","tv.js not loaded by index.html (TV mode)");
 if(!/<script src="scramble\.js/.test(html))fail("(app)","scramble.js not loaded by index.html");
 if(!/<script src="poker\.js/.test(html))fail("(app)","poker.js not loaded by index.html");
 console.log("Themes checked: "+Object.keys(TH).join(", "));console.log(rows.join("\n"));

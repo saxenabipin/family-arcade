@@ -1,3 +1,11 @@
 .vercel
 node_modules
 .DS_Store
+tv/dist/
+tv/android/.gradle/
+tv/android/build/
+tv/android/app/build/
+tv/android/local.properties
+*.wgt
+*.ipk
+*.apk

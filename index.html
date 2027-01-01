@@ -14,6 +14,7 @@
 </head>
 <body><div id="app"></div>
 <noscript><main style="font:18px/1.5 system-ui,sans-serif;max-width:640px;margin:10vh auto;padding:0 20px;color:#eee"><h1>Family Arcade</h1><p>A free, private party game arcade for family celebrations such as Christmas Eve, New Year, Diwali and Holi. One screen on the TV hosts the game and everyone plays on their own phone with a 4-letter room code. Games include family trivia, Bollywood trivia, bingo, draw and guess, family face-off, emoji challenge and funny answers.</p><p>There are no accounts and no ads. This page needs JavaScript to run.</p></main></noscript>
+<script>/* older TV browsers: Element.replaceChildren arrived in Chromium 86 */(function(){var p=Element.prototype;if(!p.replaceChildren)p.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)}})()</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="config.js?v=sc1"></script>
@@ -25,4 +26,5 @@
 <script src="poker.js?v=pk19"></script>
 <script src="scramble.js?v=sc3"></script>
 <script src="howto.js?v=ht7"></script>
+<script src="tv.js?v=tv1"></script>
 </body></html>

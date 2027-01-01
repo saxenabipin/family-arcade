@@ -1,0 +1,13 @@
+{
+  "id": "com.lexingtonfam.familyarcade",
+  "version": "1.0.0",
+  "vendor": "LexingtonFam",
+  "type": "web",
+  "main": "index.html",
+  "title": "Family Arcade",
+  "icon": "icon80.png",
+  "largeIcon": "icon130.png",
+  "bgColor": "#1a1446",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}

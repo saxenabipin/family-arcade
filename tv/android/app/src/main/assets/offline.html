@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Family Arcade</title>
+<style>
+html,body{margin:0;height:100%;background:#1a1446;color:#fff;font-family:sans-serif;text-align:center}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center}
+h1{margin:0 0 12px;font-size:56px}p{margin:0 0 28px;font-size:28px;opacity:.85;max-width:80vw}
+button{font:700 30px sans-serif;padding:16px 44px;border-radius:14px;border:0;background:#ffd76a;color:#1a1200}
+button:focus{outline:5px solid #fff;outline-offset:4px}
+</style></head><body>
+<h1>Family Arcade</h1>
+<p>Can't reach the internet. Check the TV's Wi-Fi, then press OK to try again.</p>
+<button id="b" autofocus>Try again</button>
+<script>
+var b=document.getElementById("b");b.onclick=function(){location.href="https://arcade.bipinsaxena.com/?tv=1"};b.focus();
+</script></body></html>

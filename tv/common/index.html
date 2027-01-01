@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Arcade</title>
+<style>
+html,body{margin:0;height:100%;background:#1a1446;color:#fff;font-family:Arial,Helvetica,sans-serif;text-align:center}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center}
+img{width:320px;max-width:40vw;height:auto;margin-bottom:24px}
+h1{margin:0 0 12px;font-size:56px}
+p{margin:0 0 28px;font-size:28px;opacity:.85;max-width:80vw}
+button{font:700 30px Arial,Helvetica,sans-serif;padding:16px 44px;border-radius:14px;border:0;background:#ffd76a;color:#1a1200;cursor:pointer}
+button:focus{outline:5px solid #fff;outline-offset:4px}
+</style></head><body>
+<img src="logo.webp" alt="">
+<h1>Family Arcade</h1>
+<p id="m">Loading the games…</p>
+<button id="r" hidden>Try again</button>
+<script>
+/* Tiny launcher for the LG and Samsung TV apps. The real game is the live website, so updates need no reinstall. */
+var URL_="https://arcade.bipinsaxena.com/?tv=1",m=document.getElementById("m"),r=document.getElementById("r"),timer;
+function fail(){clearTimeout(timer);m.textContent="Can't reach the internet. Check the TV's Wi-Fi, then press OK to try again.";r.hidden=false;r.focus()}
+function go(){r.hidden=true;m.textContent="Loading the games…";clearTimeout(timer);timer=setTimeout(fail,9000);
+ if(!window.fetch){location.replace(URL_);return}
+ fetch(URL_,{mode:"no-cors",cache:"no-store"}).then(function(){clearTimeout(timer);location.replace(URL_)},fail)}
+r.onclick=go;
+document.addEventListener("keydown",function(e){
+ if(e.keyCode===10009||e.keyCode===461||e.keyCode===27){try{if(window.tizen&&tizen.application){tizen.application.getCurrentApplication().exit();return}}catch(x){}try{window.close()}catch(x){}}});
+go();
+</script></body></html>
