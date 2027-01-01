@@ -106,7 +106,7 @@ const FXD={
 function fxSize(){if(!FX.cv)return;const d=Math.min(devicePixelRatio||1,1.5);FX.cv.width=Math.round(innerWidth*d);FX.cv.height=Math.round(innerHeight*d)}
 function fxLoop(now){if(!FX.on)return;const dt=Math.min(.05,(now-FX.last)/1000||.016);FX.last=now;FX.t+=dt;const x=FX.x,c=FX.cv;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation="source-over";x.clearRect(0,0,c.width,c.height);try{FXD[FX.th].draw(x,FX.st,FX.t,dt,c.width,c.height)}catch(e){}FX.raf=requestAnimationFrame(fxLoop)}
 function fxStop(){if(!FX.on)return;FX.on=false;cancelAnimationFrame(FX.raf);FX.cv.classList.remove("on")}
-function fxSync(){const want=host&&S.g==="lobby"&&!(matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);if(!want){fxStop();return}
+function fxSync(){const want=host&&S.g==="lobby"&&!document.documentElement.classList.contains("tv")&&!(matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);if(!want){fxStop();return}
  if(!FX.cv){FX.cv=document.createElement("canvas");FX.cv.className="bk-cv";bkp.append(FX.cv);FX.x=FX.cv.getContext("2d");addEventListener("resize",()=>{fxSize();if(FX.on)FX.st=FXD[FX.th].init(FX.cv.width,FX.cv.height)})}
  const k=FXD[curTh]?curTh:"general";if(FX.on&&FX.th===k)return;FX.th=k;fxSize();FX.st=FXD[k].init(FX.cv.width,FX.cv.height);FX.on=true;FX.last=performance.now();cancelAnimationFrame(FX.raf);FX.cv.classList.add("on");FX.raf=requestAnimationFrame(fxLoop)}
 /* ---------- lobby fit: scale the lobby content to fit the screen, then centre it below the title ---------- */
@@ -214,7 +214,7 @@ const hiddenGames=()=>{const ad=ADM.get(),gn=Array.isArray(ad.gn)?ad.gn:[],gh=[.
 function landing(){
  const mob=PRE.length===4||matchMedia("(pointer:coarse)").matches||innerWidth<760;
  if(SAVED&&PRE.length!==4){const nv=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];if(nv&&(nv.type==="reload"||nv.type==="back_forward"))return doJoin(SAVED.code)}
- bkVid(true);
+ bkVid(!document.documentElement.classList.contains("tv"));
  const n=h("input","in");n.placeholder="Your nickname";n.maxLength=14;n.autocomplete="nickname";n.value=SAVED?SAVED.n:"";
  const c=h("input","in code-in");c.placeholder="ROOM CODE";c.maxLength=4;c.autocapitalize="characters";c.autocomplete="off";c.value=PRE.toUpperCase();
  const pv=h("div","phrow");let phO="",phCut=null,phC=0,phBusy=false,phMsg="";

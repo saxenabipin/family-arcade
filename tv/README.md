@@ -4,6 +4,8 @@ The website stays exactly as it is. The TV apps are thin wrappers that open the 
 
 `?tv=1` switches on **TV mode** (`tv.js` and `tv.css` at the repo root): a "Press OK to start" screen that hosts straight away, arrow-key and OK navigation, and a Back key that closes popups, steps back to the menu and exits only on a second press. The normal website ignores all of this. `?tv=0` turns it off again.
 
+Fire TV and Android TV report a 960x540 page even on a 1080p or 4K screen. When a TV reports a page narrower than 1280px, `index.html` switches to `tv-frame.html`, which runs the arcade 1920px wide and scales it to fit. TV mode also turns off live blur, 3D tile flips and decorative animation, which are too slow on TV sticks.
+
 | Platform | Installer | Built by |
 |---|---|---|
 | LG webOS | `FamilyArcade-LG-webOS.ipk` | `tv/build.sh` (uses the free `ares-cli`) |

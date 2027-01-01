@@ -3,11 +3,16 @@ html.tv,html.tv body{overscroll-behavior:none;-webkit-user-select:none;user-sele
 html.tv input,html.tv textarea{-webkit-user-select:text;user-select:text}
 html.tv :focus{outline:none}
 html.tv button:focus,html.tv a:focus,html.tv input:focus,html.tv select:focus,html.tv textarea:focus,html.tv [tabindex]:focus{outline:4px solid #ffd76a;outline-offset:3px;box-shadow:0 0 0 9px rgba(255,215,106,.28),0 0 28px rgba(255,215,106,.55)}
-/* game tiles flip on hover for mice, so flip them when the remote highlights them */
+/* game tiles: show the description when the remote highlights them. A plain swap, no 3D flip, which is slow on TV sticks */
+html.tv .gtw{perspective:none}
+html.tv .gt,html.tv .gtback{transform:none!important;transition:none;-webkit-backface-visibility:visible;backface-visibility:visible}
+html.tv .gtback{opacity:0}
 html.tv .gt:focus{outline:none;box-shadow:none}
 html.tv .gtw:focus-within{outline:4px solid #ffd76a;outline-offset:4px;border-radius:22px;box-shadow:0 0 0 10px rgba(255,215,106,.25),0 0 30px rgba(255,215,106,.55)}
-html.tv .gtw:focus-within .gt{transform:rotateY(180deg)}
-html.tv .gtw:focus-within .gtback{transform:rotateY(0);pointer-events:auto}
+html.tv .gtw:focus-within .gtback,html.tv .gtw:hover .gtback{opacity:1}
+/* TV sticks have weak graphics: no live blur and no endless decorative animation */
+html.tv *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.tv .bk-img,html.tv .bk-beam,html.tv .bk-fx,html.tv .cta,html.tv #ytm{animation:none!important}
 /* start screen */
 .tv-splash{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 6vw;background:radial-gradient(ellipse at 50% 35%,#3a2a86 0%,#1a1446 55%,#0d0a27 100%);color:#fff}
 .tv-splash img{width:min(26vw,380px);height:auto;margin-bottom:2vh}
@@ -17,3 +22,7 @@ html.tv .gtw:focus-within .gtback{transform:rotateY(0);pointer-events:auto}
 .tvtoast{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);background:rgba(20,16,50,.96);border:2px solid #ffd76a;color:#fff;padding:1.2vh 2.6vw;border-radius:99px;font-size:clamp(1rem,2vw,1.8rem);font-weight:700;z-index:100000;white-space:nowrap}
 .tvretry{margin-top:3vh}
 .tv-splash .btn{font-size:clamp(1.3rem,2.6vw,2.4rem);padding:.6em 1.8em}
+/* toolbar: keep the sound button clear of the settings button */
+html.tv .tbox{right:112px}
+html.tv .tbox .btn.gear{width:56px;height:56px;font-size:1.5rem}
+html.tv .gt .ck{font-size:16px;line-height:1}

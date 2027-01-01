@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
+<script>/* TVs: mark the page early, and when the TV reports a small page (Fire TV: 960x540) run it inside tv-frame.html at 1920 wide. Keep the test in step with tv.js */(function(){var t=(/[?&]tv=([01])/.exec(location.search)||[])[1],s=null;try{s=localStorage.getItem("faTv")}catch(e){}
+if(t==="1"||(t!=="0"&&(s==="1"||/Web0S|WebOS|Tizen|SMART-TV|SmartTV|HbbTV|AFT[A-Z]|CrKey|BRAVIA/i.test(navigator.userAgent)))){document.documentElement.classList.add("tv");if(window.top===window.self&&window.innerWidth<1280)location.replace("/tv-frame.html")}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Family Arcade: party games for the whole family</title>
 <meta name="description" content="A free, private family party game arcade for celebrations. Host on a TV, join from phones with a room code, and play trivia, bingo, drawing and more. No accounts and no ads.">
@@ -22,9 +24,9 @@
 <script src="faceoff.js?v=ff2"></script>
 <script src="emoji.js?v=em3"></script>
 <script src="funny.js?v=fu1"></script>
-<script src="app.js?v=go41"></script>
+<script src="app.js?v=go42"></script>
 <script src="poker.js?v=pk19"></script>
 <script src="scramble.js?v=sc3"></script>
 <script src="howto.js?v=ht7"></script>
-<script src="tv.js?v=tv1"></script>
+<script src="tv.js?v=tv2"></script>
 </body></html>
