@@ -1,17 +1,27 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Family Arcade</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#1a1446}iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}</style>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#1a1446}iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}#d{display:none;position:absolute;left:1%;bottom:1%;z-index:2;font:10px monospace;color:#fff;opacity:.6}</style>
 </head><body>
-<iframe id="f" title="Family Arcade" allow="autoplay; fullscreen; screen-wake-lock"></iframe>
+<iframe id="f" title="Family Arcade" allow="autoplay; fullscreen; screen-wake-lock"></iframe><div id="d"></div>
 <script>
 /* Fire TV and Android TV report a 960x540 page even on a 1080p or 4K TV, which triggers the tablet layout.
-   This shell runs the arcade on a 1920px wide canvas and scales it to fit, so it looks the same as on a laptop. */
-var f=document.getElementById("f"),W=1920;
-function fit(){var w=window.innerWidth,h=window.innerHeight;if(!w||!h)return;var s=w/W;f.style.width=W+"px";f.style.height=Math.round(h/s)+"px";f.style.transform="scale("+s+")"}
+   This shell runs the arcade on a 1920px wide canvas and scales it to fit, so it looks the same as on a laptop.
+   The frame is sized in percent and scaled back by the same factor, so it always covers the whole screen, whatever a "px"
+   currently means: a real Fire Stick changed its internal zoom mid-game and left a px-sized frame at half size.
+   The factor is then steered by the width the game itself reports, and checked every second. */
+var f=document.getElementById("f"),W=1920,n=0;
+function size(k){n=k;f.style.width=f.style.height=(k*100)+"%";f.style.transform="scale("+(1/k)+")"}
+function fit(){var w=window.innerWidth,g=0;try{if(f.contentDocument&&f.contentDocument.getElementById("app"))g=f.contentWindow.innerWidth}catch(e){}
+ if(!n){size(w?W/w:2);return}
+ if(g&&Math.abs(g-W)>8){var k=n*W/g;if(k>.2&&k<12)size(k)}}
+setInterval(fit,1000);
+/* small readout for fault finding, shown for a few seconds when Back is pressed */
+var dt;function diag(){var d=document.getElementById("d"),v=window.visualViewport||{},g="?";try{g=f.contentWindow.innerWidth+"/"+f.contentWindow.devicePixelRatio}catch(e){}
+ d.textContent="screen "+innerWidth+"x"+innerHeight+" @"+devicePixelRatio+" zoom "+(v.scale||"?")+" game "+g+" x"+n.toFixed(2);d.style.display="block";clearTimeout(dt);dt=setTimeout(function(){d.style.display="none"},4000)}
 function grab(){try{f.focus();f.contentWindow.focus()}catch(e){}}
 /* the Android app asks this page what the Back button should do */
-window.faBack=function(){try{return f.contentWindow.faBack()}catch(e){return false}};
+window.faBack=function(){diag();try{return f.contentWindow.faBack()}catch(e){return false}};
 window.addEventListener("resize",fit);window.addEventListener("focus",grab);
 /* a key that lands on this shell instead of the game is passed on, so no press is lost */
 document.addEventListener("keydown",function(e){grab();try{var w=f.contentWindow,n=new w.KeyboardEvent("keydown",{key:e.key,bubbles:true,cancelable:true});Object.defineProperty(n,"keyCode",{get:function(){return e.keyCode}});(w.document.activeElement||w.document.body).dispatchEvent(n);e.preventDefault()}catch(x){}});
