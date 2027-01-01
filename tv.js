@@ -11,7 +11,7 @@ if(tv==="1"){try{localStorage.setItem("faTv","1")}catch(e){}}
 var on=tv==="1"||(tv!=="0"&&(saved==="1"||/Web0S|WebOS|Tizen|SMART-TV|SmartTV|HbbTV|AFT[A-Z]|CrKey|BRAVIA/i.test(UA)));
 if(!on)return;
 var root=document.documentElement;root.classList.add("tv");
-var lk=document.createElement("link");lk.rel="stylesheet";lk.href="tv.css?v=tv2";document.head.appendChild(lk);
+var lk=document.createElement("link");lk.rel="stylesheet";lk.href="tv.css?v=tv3";document.head.appendChild(lk);if(window.faCss)faCss(lk);
 var KEY={13:"ok",37:"left",38:"up",39:"right",40:"down",27:"back",461:"back",10009:"back",8:"bksp"};
 var SEL='button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])';
 
@@ -49,7 +49,6 @@ var lastBack=0,tt;
 function toast(msg){var t=document.querySelector(".tvtoast");if(!t){t=document.createElement("div");t.className="tvtoast";document.body.appendChild(t)}t.textContent=msg;clearTimeout(tt);tt=setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},2200)}
 function exitApp(){try{if(window.FAHost&&FAHost.exit){FAHost.exit();return}}catch(e){}
  try{if(window.tizen&&tizen.application){tizen.application.getCurrentApplication().exit();return}}catch(e){}
- try{if(window.parent!==window&&parent.FAHost){parent.FAHost.exit();return}}catch(e){}
  try{window.close()}catch(e){}}
 /* returns true when the app handled Back itself, false when the platform should exit (the Android app calls this) */
 function back(){

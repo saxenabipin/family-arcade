@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<script>/* TVs: mark the page early, and when the TV reports a small page (Fire TV: 960x540) run it inside tv-frame.html at 1920 wide. Keep the test in step with tv.js */(function(){var t=(/[?&]tv=([01])/.exec(location.search)||[])[1],s=null;try{s=localStorage.getItem("faTv")}catch(e){}
-if(t==="1"||(t!=="0"&&(s==="1"||/Web0S|WebOS|Tizen|SMART-TV|SmartTV|HbbTV|AFT[A-Z]|CrKey|BRAVIA/i.test(navigator.userAgent)))){document.documentElement.classList.add("tv");if(window.top===window.self&&window.innerWidth<1280)location.replace("/tv-frame.html")}})()</script>
+<script>/* TVs: mark the page early. Keep this test in step with tv.js */(function(){var t=(/[?&]tv=([01])/.exec(location.search)||[])[1],s=null;window.faK=1;try{s=localStorage.getItem("faTv")}catch(e){}
+if(t==="1"||(t!=="0"&&(s==="1"||/Web0S|WebOS|Tizen|SMART-TV|SmartTV|HbbTV|AFT[A-Z]|CrKey|BRAVIA/i.test(navigator.userAgent))))document.documentElement.classList.add("tv")})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Family Arcade: party games for the whole family</title>
 <meta name="description" content="A free, private family party game arcade for celebrations. Host on a TV, join from phones with a room code, and play trivia, bingo, drawing and more. No accounts and no ads.">
@@ -13,6 +13,17 @@ if(t==="1"||(t!=="0"&&(s==="1"||/Web0S|WebOS|Tizen|SMART-TV|SmartTV|HbbTV|AFT[A-
 <link rel="icon" type="image/png" href="logo-icon.png"><link rel="apple-touch-icon" href="logo-icon.png">
 <link rel="stylesheet" href="style.css?v=go38">
 <link rel="stylesheet" href="poker.css?v=pk19">
+<script>/* Fire TV and Android TV report a 960x540 page even on a 1080p or 4K TV, which triggers the tablet layout. So on TVs every px in
+   the stylesheets (breakpoints included) is multiplied by page width / 1920. vw, vh and % need no change. The result is the 1920 layout,
+   drawn at the TV's own size, with no frame and no zoom (Fire TV breaks both). faK is the factor, 1 everywhere else. */
+(function(){var root=document.documentElement;if(!root.classList.contains("tv"))return;var L=[];
+function k(){var w=window.innerWidth||960;return w<1700?w/1920:1}
+function paint(o){o.el.textContent=o.css.replace(/url\((?:"[^"]*"|'[^']*'|[^)]*)\)|(\d*\.?\d+)px/g,function(m,n){return n===undefined?m:+(n*faK).toFixed(3)+"px"})}
+window.faCss=function(link){try{var x=new XMLHttpRequest();x.open("GET",link.href,false);x.send();if(x.status!==200)return;
+ var o={css:x.responseText,el:document.createElement("style")};paint(o);link.parentNode.replaceChild(o.el,link);L.push(o)}catch(e){}};
+function set(){faK=k();root.style.fontSize=faK*100+"%"/* always set: the .tv rule in style.css would otherwise enlarge it */}
+set();Array.prototype.slice.call(document.querySelectorAll('link[rel="stylesheet"]')).forEach(function(l){if(l.href.indexOf(location.origin+"/")===0)faCss(l)});
+window.addEventListener("resize",function(){if(Math.abs(k()-faK)>.01){set();L.forEach(paint)}})})()</script>
 </head>
 <body><div id="app"></div>
 <noscript><main style="font:18px/1.5 system-ui,sans-serif;max-width:640px;margin:10vh auto;padding:0 20px;color:#eee"><h1>Family Arcade</h1><p>A free, private party game arcade for family celebrations such as Christmas Eve, New Year, Diwali and Holi. One screen on the TV hosts the game and everyone plays on their own phone with a 4-letter room code. Games include family trivia, Bollywood trivia, bingo, draw and guess, family face-off, emoji challenge and funny answers.</p><p>There are no accounts and no ads. This page needs JavaScript to run.</p></main></noscript>
@@ -24,9 +35,9 @@ if(t==="1"||(t!=="0"&&(s==="1"||/Web0S|WebOS|Tizen|SMART-TV|SmartTV|HbbTV|AFT[A-
 <script src="faceoff.js?v=ff2"></script>
 <script src="emoji.js?v=em3"></script>
 <script src="funny.js?v=fu1"></script>
-<script src="app.js?v=go42"></script>
-<script src="poker.js?v=pk19"></script>
+<script src="app.js?v=go43"></script>
+<script src="poker.js?v=pk20"></script>
 <script src="scramble.js?v=sc3"></script>
 <script src="howto.js?v=ht7"></script>
-<script src="tv.js?v=tv2"></script>
+<script src="tv.js?v=tv3"></script>
 </body></html>

@@ -9,7 +9,7 @@ const T=()=>TH[S.th]||TH.general;
 const fl=h("div","fl"),gar=h("div","gar"),bkp=h("div","bkp");bkp.append(h("i","bk-img"),h("i","bk-beam"),h("i","bk-fx"));document.body.prepend(bkp);document.body.append(h("footer","cpy","Copyright "+new Date().getFullYear()+" LexingtonFam. All rights reserved"));document.body.prepend(fl);document.body.append(gar);
 const AV=["🦊","🐼","🐯","🦁","🐸","🐵","🦄","🐙","🐧","🐨","🐰","🦉"],AC=["#ff8a3d","#6b7280","#f59e0b","#d97706","#22c55e","#a16207","#ec4899","#8b5cf6","#0ea5e9","#64748b","#f472b6","#b45309"];
 const PH_OK=s=>typeof s==="string"&&s.length<=10000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
-const av=(i,s)=>PH_OK(i)?h("span","av ph",null,e=>{e.style.backgroundImage='url("'+i+'")';if(s)e.style.setProperty("--s",s+"px")}):h("span","av",AV[i]||AV[0],e=>{e.style.setProperty("--c",AC[i]||AC[0]);if(s)e.style.setProperty("--s",s+"px")});
+const av=(i,s)=>PH_OK(i)?h("span","av ph",null,e=>{e.style.backgroundImage='url("'+i+'")';if(s)e.style.setProperty("--s",s*faK+"px")}):h("span","av",AV[i]||AV[0],e=>{e.style.setProperty("--c",AC[i]||AC[0]);if(s)e.style.setProperty("--s",s*faK+"px")});
 const avv=x=>PH_OK(x)?x:(x|0);
 /* optional headshot: centre-crop to a small square JPEG (~3 KB) so it travels fast over the realtime channel; kept only for this game.
    The background is removed on the phone itself (MediaPipe selfie segmentation, self-hosted in vendor/selfie) and replaced by a colour. */
@@ -111,8 +111,8 @@ function fxSync(){const want=host&&S.g==="lobby"&&!document.documentElement.clas
  const k=FXD[curTh]?curTh:"general";if(FX.on&&FX.th===k)return;FX.th=k;fxSize();FX.st=FXD[k].init(FX.cv.width,FX.cv.height);FX.on=true;FX.last=performance.now();cancelAnimationFrame(FX.raf);FX.cv.classList.add("on");FX.raf=requestAnimationFrame(fxLoop)}
 /* ---------- lobby fit: scale the lobby content to fit the screen, then centre it below the title ---------- */
 function fitLobby(){const st=document.querySelector(".lobv>.stage"),br=document.querySelector(".lobv>.brand");if(!st||!br)return;
- st.style.transform="";st.style.width="";st.style.marginBottom="";if(innerWidth<1000)return;
- const avail=innerHeight-br.getBoundingClientRect().bottom-Math.max(64,innerHeight*.065);let s=1,nat=st.offsetHeight;
+ st.style.transform="";st.style.width="";st.style.marginBottom="";if(innerWidth/faK<1000)return;
+ const avail=innerHeight-br.getBoundingClientRect().bottom-Math.max(64*faK,innerHeight*.065);let s=1,nat=st.offsetHeight;
  for(let i=0;i<4&&nat>avail*1.005;i++){s=Math.max(.5,Math.min(1,avail/nat*s));st.style.transformOrigin="top left";st.style.width=(100/s)+"%";st.style.transform="scale("+s+")";nat=st.offsetHeight*s;if(s<=.5)break}
  if(s<1)st.style.marginBottom=(-(st.offsetHeight*(1-s)))+"px"}
 new MutationObserver(()=>{if(document.querySelector(".lobv"))fitLobby()}).observe(app,{childList:true});
@@ -212,7 +212,7 @@ const gameList=()=>byOrder(GAMES,g=>g[2]);
 const OFFDEF=["poker","scr"];
 const hiddenGames=()=>{const ad=ADM.get(),gn=Array.isArray(ad.gn)?ad.gn:[],gh=[...new Set([...(ad.gh||[]),...OFFDEF.filter(x=>!gn.includes(x))])].filter(x=>GAMES.some(g=>g[2]===x));return gh.length>=GAMES.length?[]:gh};
 function landing(){
- const mob=PRE.length===4||matchMedia("(pointer:coarse)").matches||innerWidth<760;
+ const mob=PRE.length===4||matchMedia("(pointer:coarse)").matches||innerWidth/faK<760;
  if(SAVED&&PRE.length!==4){const nv=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];if(nv&&(nv.type==="reload"||nv.type==="back_forward"))return doJoin(SAVED.code)}
  bkVid(!document.documentElement.classList.contains("tv"));
  const n=h("input","in");n.placeholder="Your nickname";n.maxLength=14;n.autocomplete="nickname";n.value=SAVED?SAVED.n:"";
