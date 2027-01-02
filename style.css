@@ -883,3 +883,8 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 @media(max-height:1000px){.bpick{zoom:.9}}
 @media(max-height:860px){.bpick{zoom:.78}}
 @media(max-height:760px){.bpick{zoom:.68}}
+/* Bingo play: the Switch-to-manual / Auto calling button sits at the right edge of the number grid */
+.bplay .row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;max-width:min(100%,140vh);margin-left:auto;margin-right:auto;box-sizing:border-box}
+.bplay .row::before{content:"";flex:1 1 0;min-width:0;order:-1}.bplay .row .abar{order:-2}
+.bplay .row .bmode{margin-left:auto;flex:0 0 auto}
+@media(max-width:900px){.bplay .row{flex-wrap:wrap}.bplay .row::before{display:none}.bplay .row .bmode{margin-left:0}}
