@@ -94,6 +94,15 @@ const rockets=(x,s,dt,W,H,cols,gap,n)=>{if((s.nr-=dt)<0){s.nr=rnd(gap[0],gap[1])
 const FXD={
  general:{init:(W,H)=>({b:blobs(W,H,["124,108,255","34,199,184","245,185,66","239,77,107","52,178,123"],6),s:[...Array(46)].map(()=>({x:rnd(0,W),y:rnd(0,H),p:rnd(0,6.3),v:rnd(.6,1.6),r:rnd(1,2.6)}))}),
   draw(x,s,t,dt,W,H){x.globalCompositeOperation="lighter";drawBlobs(x,s.b,t,W,H,.16);s.s.forEach(o=>{const a=Math.max(0,Math.sin(t*o.v+o.p));glow(x,o.x,o.y,o.r*6,"255,240,200",a*.6);x.fillStyle="rgba(255,250,230,"+a*.9+")";x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill()})}},
+ disco:{init:(W,H)=>({bm:[...Array(7)].map((_,i)=>({c:["255,80,170","80,220,255","255,220,90","170,110,255","90,255,170","255,130,60","120,160,255"][i],b:1.571+(i-3)*.3,sp:rnd(.25,.6),p:rnd(0,6.3)})),sp:[...Array(26)].map((_,i)=>({c:["255,80,170","80,220,255","255,220,90","170,110,255","90,255,170"][i%5],a:i/26*6.283,k:rnd(.6,1.2),p:rnd(0,6.3)}))}),
+  draw(x,s,t,dt,W,H){const bx=W*.9,R=Math.max(26,Math.min(W,H)*.045),by=Math.max(R+26,H*.1);
+   x.globalCompositeOperation="lighter";
+   s.bm.forEach(o=>{const a=o.b+Math.sin(t*o.sp+o.p)*.75,L=H*1.25,w=.05+.02*Math.sin(t*.9+o.p),X1=bx+Math.cos(a-w)*L,Y1=by+Math.sin(a-w)*L,X2=bx+Math.cos(a+w)*L,Y2=by+Math.sin(a+w)*L,g=x.createLinearGradient(bx,by,bx+Math.cos(a)*L,by+Math.sin(a)*L);g.addColorStop(0,"rgba("+o.c+",.3)");g.addColorStop(1,"rgba("+o.c+",0)");x.fillStyle=g;x.beginPath();x.moveTo(bx,by);x.lineTo(X1,Y1);x.lineTo(X2,Y2);x.closePath();x.fill()});
+   s.sp.forEach((o,i)=>{const a=o.a+t*.22*o.k,X=W*.5+Math.cos(a)*W*.52,Y=H*.5+Math.sin(a*1.3+o.p)*H*.42,f=.55+.45*Math.sin(t*1.6+o.p);glow(x,X,Y,16,o.c,.32*f);x.fillStyle="rgba("+o.c+","+(.5*f)+")";x.beginPath();x.arc(X,Y,2.4,0,7);x.fill()});
+   x.globalCompositeOperation="source-over";x.strokeStyle="rgba(200,200,220,.55)";x.lineWidth=1.5;x.beginPath();x.moveTo(bx,0);x.lineTo(bx,by-R);x.stroke();
+   const g=x.createRadialGradient(bx-R*.35,by-R*.35,R*.1,bx,by,R);g.addColorStop(0,"rgba(235,235,250,.95)");g.addColorStop(1,"rgba(90,90,130,.95)");x.fillStyle=g;x.beginPath();x.arc(bx,by,R,0,7);x.fill();
+   const rot=t*.5;for(let i=-3;i<=3;i++){const lat=i*.36,rr=Math.cos(lat)*R,yy=by+Math.sin(lat)*R;for(let j=0;j<12;j++){const lon=j/12*6.283+rot,z=Math.cos(lon);if(z<.05)continue;const X=bx+Math.sin(lon)*rr,sz=R*.17,f=.5+.5*Math.sin(t*2.2+i*1.7+j*2.3);x.fillStyle="rgba("+(200+55*f|0)+","+(200+55*f|0)+",255,"+(.25+.55*f)*z+")";x.fillRect(X-sz/2,yy-sz/2,sz,sz*.9)}}
+   x.globalCompositeOperation="lighter";glow(x,bx,by,R*2.6,"200,180,255",.22)}},
  christmas:{init:(W,H)=>({f:[...Array(Math.round(W*H/16000))].map(()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(1.8,4.8),v:rnd(24,62),sw:rnd(10,30),p:rnd(0,6.3)}))}),
   draw(x,s,t,dt,W,H){x.globalCompositeOperation="source-over";s.f.forEach(o=>{o.y+=o.v*dt;if(o.y>H+6){o.y=-6;o.x=rnd(0,W)}const X=o.x+Math.sin(t*.7+o.p)*o.sw;x.fillStyle="rgba(255,255,255,"+(.45+o.r/10)+")";x.beginPath();x.arc(X,o.y,o.r,0,7);x.fill()});
    const n=Math.ceil(W/78),sag=Math.max(12,H*.022),cols=["255,70,70","255,205,80","70,220,120","90,170,255"];x.strokeStyle="rgba(20,70,45,.7)";x.lineWidth=2;x.beginPath();const P=[];for(let i=0;i<=n;i++){const u=i/n,seg=(u*4)%1,X=u*W,Y=10+Math.sin(seg*Math.PI)*sag;P.push([X,Y,i]);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();x.globalCompositeOperation="lighter";
@@ -121,11 +130,11 @@ function fxLoop(now){if(!FX.on)return;const raw=Math.min(.1,(now-FX.pn)/1000||.0
  if(FX.lo){FX.ph=!FX.ph;if(FX.ph){FX.raf=requestAnimationFrame(fxLoop);return}}
  const dt=Math.min(.05,(now-FX.last)/1000||.016);FX.last=now;FX.t+=dt;const x=FX.x,c=FX.cv;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation="source-over";x.clearRect(0,0,c.width,c.height);x.setTransform(FX.d,0,0,FX.d,0,0);try{FXD[FX.th].draw(x,FX.st,FX.t,dt,innerWidth,innerHeight)}catch(e){}FX.raf=requestAnimationFrame(fxLoop)}
 function fxStop(){if(!FX.on)return;FX.on=false;cancelAnimationFrame(FX.raf);FX.cv.classList.remove("on")}
-function fxSync(){let off=0;try{off=localStorage.getItem("faFx")==="0"}catch(e){}
- const want=!FX.dead&&!off&&(host||(S.g!=="draw"&&S.g!=="poker"))&&!(matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);if(!want){fxStop();return}
+function fxSync(land){let off=0;try{off=localStorage.getItem("faFx")==="0"}catch(e){}
+ const want=!FX.dead&&!off&&(land||host||(S.g!=="draw"&&S.g!=="poker"))&&!(matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);if(!want){fxStop();return}
  if(!FX.cv){FX.cv=document.createElement("canvas");FX.cv.className="bk-cv";bkp.append(FX.cv);FX.x=FX.cv.getContext("2d");addEventListener("resize",()=>{fxSize();if(FX.on)FX.st=FXD[FX.th].init(innerWidth,innerHeight)})}
- FX.cv.classList.toggle("sub",S.g!=="lobby");
- const k=FXD[curTh]?curTh:"general";if(FX.on&&FX.th===k)return;FX.th=k;fxSize();FX.st=FXD[k].init(innerWidth,innerHeight);FX.on=true;FX.last=FX.pn=performance.now();FX.n=0;FX.sum=0;cancelAnimationFrame(FX.raf);FX.cv.classList.add("on");FX.raf=requestAnimationFrame(fxLoop)}
+ FX.cv.classList.toggle("sub",!land&&S.g!=="lobby");
+ const k=land?"disco":FXD[curTh]?curTh:"general";if(FX.on&&FX.th===k)return;FX.th=k;fxSize();FX.st=FXD[k].init(innerWidth,innerHeight);FX.on=true;FX.last=FX.pn=performance.now();FX.n=0;FX.sum=0;cancelAnimationFrame(FX.raf);FX.cv.classList.add("on");FX.raf=requestAnimationFrame(fxLoop)}
 /* ---------- lobby fit: scale the lobby content to fit the screen, then centre it below the title ---------- */
 function fitLobby(){const st=document.querySelector(".lobv>.stage"),br=document.querySelector(".lobv>.brand");if(!st||!br)return;
  st.style.transform="";st.style.width="";st.style.marginBottom="";if(innerWidth/faK<1000)return;
@@ -262,7 +271,7 @@ function landing(){
  app.className="land"+(QRJ?" qrj":"");
  app.replaceChildren(h("button","setlnk howlnk gear","📖",b=>{b.type="button";b.title="How to play";b.setAttribute("aria-label","How to play");b.onclick=()=>openHowTo(mob?"play":"host")}),QRJ?"":h("button","setlnk gear","\u2699",b=>{b.type="button";b.title="Settings";b.setAttribute("aria-label","Settings");b.onclick=openAdmin}),h("div","brandrow",null,r=>r.append(logo("l-land"),h("h1","hero","Family Arcade"))),QRJ?"":h("p","mut tagl","One screen on the TV. Everyone plays on their phone."),
   lcs,QRJ?"":jl,QRJ?"":steps,QRJ?"":dock);
- if(PRE.length===4)n.focus()}
+ fxSync(1);if(PRE.length===4)n.focus()}
 const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
 
 /* ---------- host logic ---------- */
