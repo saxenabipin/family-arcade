@@ -824,3 +824,13 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .phbar .gtag small{font-size:.66rem;color:var(--mu);font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .phbar .pmini{flex:0 0 auto;margin:0;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--cd);border:1px solid var(--ln)}
 .phbar .pmini .av{--s:30px}.phbar .pmini b{font-size:.9rem;white-space:nowrap}.phbar .pmini .pgs{margin:0;font-size:.7rem;color:var(--go)}
+
+/* remove-player confirm */
+.rm-ov{position:fixed;inset:0;z-index:70;background:rgba(4,6,18,.75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:3vh 3vw;animation:stfade .18s}
+.rm-card{display:flex;flex-direction:column;align-items:center;gap:1.4vh;text-align:center;width:min(92vw,560px);box-sizing:border-box;padding:clamp(20px,3.4vh,40px)}
+.rm-t{margin:0;font-size:clamp(20px,3.4vh,34px);line-height:1.25}.rm-s{margin:0;font-size:clamp(14px,2vh,20px)}
+.rm-b{display:flex;gap:14px;margin-top:1vh;flex-wrap:wrap;justify-content:center}
+.rm-yes{background:linear-gradient(180deg,#ff6b6b,#d63c3c)!important;color:#fff!important}
+@media (prefers-reduced-motion:reduce){.rm-ov{animation:none}}
+.rm-card{background:#1b1840!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.rm-b .btn{font-size:clamp(16px,2.4vh,24px);padding:.7em 1.3em}

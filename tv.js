@@ -54,6 +54,7 @@ function exitApp(){try{if(window.FAHost&&FAHost.exit){FAHost.exit();return}}catc
 function back(){
  try{if(typeof qrEl!=="undefined"&&qrEl){qrSet(false);return true}}catch(e){}
  try{if(typeof stOpen!=="undefined"&&stOpen){stSet(false);return true}}catch(e){}
+ var rm=document.querySelector(".rm-ov .rm-no");if(rm){rm.click();return true}
  var vp=document.querySelector(".vpanel .vx");if(vp){vp.click();return true}
  if(document.querySelector(".ht-ov,.adm,.st-ov")){var ev=new KeyboardEvent("keydown",{key:"Escape",bubbles:true});ev.tvSynthetic=1;document.dispatchEvent(ev);return true}
  try{if(typeof host!=="undefined"&&host&&typeof S!=="undefined"&&S.g&&S.g!=="lobby"){var xb=Array.prototype.filter.call(document.querySelectorAll(".xbar button,.xbar .xb"),function(b){return /Back to menu/i.test(b.textContent)})[0];

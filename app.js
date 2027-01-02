@@ -271,7 +271,16 @@ function exitBar(){const ask=exitAsk;
  return h("div","xbar",null,b=>{if(ask&&Q[ask]){b.append(h("span","xq",Q[ask][0]),h("button","xy",Q[ask][1],x=>{x.type="button";x.onclick=()=>run(ask)}),h("button","xn","Keep playing",x=>{x.type="button";x.onclick=()=>set("")}))}
   else{if(S.g==="bingo"&&!S.done)b.append(xb("End game","end"));if(S.g==="draw"||((S.g==="emoji"||S.g==="fun"||S.g==="scr")&&S.ph!=="pick")||(S.g==="poker"&&S.pk&&S.pk.ph!=="setup"))b.append(xb("\ud83c\udfc1 Finish game","finish"));b.append(xb("\u2302 Back to menu","menu"))}})}
 function resetScores(){const ids=Object.keys(S.pl);if(!ids.length)return;if(SBASE)Object.keys(SBASE).forEach(k=>SBASE[k]=0);S.hist=[];ids.forEach(id=>S.pl[id].s=0);up()}
-function removePlayer(id){const p=S.pl[id];if(!p||!confirm("Remove "+p.n+" from the game?"))return;
+/* in-app confirm dialog (replaces the browser confirm, which looks bad on TVs); works with arrow keys + OK */
+function removePlayer(id){const p=S.pl[id];if(!p)return;const old=document.querySelector(".rm-ov");if(old)old.remove();
+ const prev=document.activeElement,close=()=>{ov.remove();document.removeEventListener("keydown",key,true);try{prev&&prev.focus&&prev.focus()}catch(e){}};
+ const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close()}};
+ const ov=h("div","rm-ov",null,o=>{o.onclick=e=>{if(e.target===o)close()};
+  o.append(h("div","rm-card glass",null,c=>{c.setAttribute("role","alertdialog");c.setAttribute("aria-modal","true");c.setAttribute("aria-label","Remove player");
+   c.append(h("div","rm-av",null,a=>a.append(av(p.a,72))),h("h3","rm-t","Are you sure you want to remove "+p.n+"?"),h("p","mut rm-s","They will leave the game and lose their score. They can rejoin with the room code."),
+    h("div","rm-b",null,b=>b.append(h("button","btn alt rm-no","Keep "+p.n,x=>{x.type="button";x.onclick=close}),h("button","btn rm-yes","Yes, remove",x=>{x.type="button";x.onclick=()=>{close();doRemove(id)}}))))}))});
+ document.body.appendChild(ov);document.addEventListener("keydown",key,true);const no=ov.querySelector(".rm-no");if(no)no.focus()}
+function doRemove(id){const p=S.pl[id];if(!p)return;
  const wasDrawer=S.g==="draw"&&S.ph==="d"&&S.dr===id;delete S.pl[id];S.kk=(S.kk||[]).concat(id);
  if(A[id]){delete A[id];S.na=Object.keys(A).length;S.an=Object.keys(A)}
  if(S.g==="draw"&&S.dr===id&&!wasDrawer)S.dr="";
