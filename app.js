@@ -277,7 +277,7 @@ const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
 /* ---------- host logic ---------- */
 async function startHost(){host=true;try{chime.c=chime.c||new(window.AudioContext||window.webkitAudioContext)();chime.c.resume();mkMute()}catch(e){}S={g:"lobby",v:0,th:"general",sel:"trivia",pl:{},code:Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz"[Math.random()*23|0]).join("")};
  if(!await conn(S.code))return fail();R.on("a",onA);setInterval(()=>R.emit("st",S).catch(()=>{}),2000);render()}
-const up=()=>{if(S.g==="lobby"||S.g==="final")wtBack();S.gs=curGS();S.v++;R.emit("st",S).catch(()=>{});render();stRefresh();if(qrEl&&qrFrom==="lobby"&&S.g!=="lobby")qrSet(false)};
+const up=()=>{if(S.g==="lobby"||S.g==="final")wtBack();acSync();S.gs=curGS();S.v++;R.emit("st",S).catch(()=>{});render();stRefresh();if(qrEl&&qrFrom==="lobby"&&S.g!=="lobby")qrSet(false)};
 /* scores earned in a game are only kept if the game finishes; leaving mid-game restores the scores from when it started */
 let SBASE=null,SBANKED=true,exitAsk="",exitT;
 const curGS=()=>{const o={};if(SBASE&&S.g!=="lobby"&&S.g!=="final")Object.entries(S.pl).forEach(([id,p])=>o[id]=Math.max(0,(p.s||0)-(SBASE[id]||0)));return o};
@@ -542,9 +542,17 @@ function fuPhone(){if(S.ph==="pick"||!S.ub)return h("div","",null,w=>w.append(h(
 function reveal(){const c=Q[S.q][2];S.cr=c;for(const id in A)if(A[id].c===c&&S.pl[id])S.pl[id].s+=100+Math.max(0,Math.round(100*(1-A[id].t/20000)));S.ph="r";up()}
 const rowm=r=>[0,1,2,3,4].map(c=>r*5+c);
 const PT=[{id:"c4",n:"Four Corners",m:[0,4,20,24],pts:150},{id:"e5",n:"Early 5",m:[2,6,12,16,22],pts:100},{id:"top",n:"Top Horizontal Line",m:rowm(0),pts:200},{id:"mid",n:"Middle Horizontal Line",m:rowm(2),pts:200},{id:"bot",n:"Bottom Horizontal Line",m:rowm(4),pts:200},{id:"f1",n:"First Full House",m:null,r:"1st",pts:500},{id:"f2",n:"Second Full House",m:null,r:"2nd",pts:300},{id:"f3",n:"Third Full House",m:null,r:"3rd",pts:200}];
-function bingo(){S.g="bingo";S.ph="pick";if(!S.pat||!S.pat.length)S.pat=["f1"];S.called=[];S.last=0;S.done=false;S.wn={};S.wi={};S.wc={};S.fh=[];S.msg="";S.bg=(S.bg||0)+1;up()}
+function bingo(){S.g="bingo";S.ph="pick";S.cm=S.cm||"manual";S.ci=S.ci||5;S.ap=false;if(!S.pat||!S.pat.length)S.pat=["f1"];S.called=[];S.last=0;S.done=false;S.wn={};S.wi={};S.wc={};S.fh=[];S.msg="";S.bg=(S.bg||0)+1;up()}
 function togglePat(id){S.pat=PT.map(x=>x.id).filter(x=>x===id?!S.pat.includes(x):S.pat.includes(x));up()}
-function startBingo(){if(!S.pat.length)return;S.ph="play";S.called=[];S.last=0;S.done=false;S.wn={};S.wi={};S.wc={};S.fh=[];S.msg="";up()}
+function startBingo(){if(!S.pat.length)return;S.ap=false;S.ph="play";S.called=[];S.last=0;S.done=false;S.wn={};S.wi={};S.wc={};S.fh=[];S.msg="";up()}
+/* number calling: Manual (host presses Draw a number) or Auto (a number every 3, 5, 7 or 9 seconds, can be paused) */
+let acT=0,acK="";
+function acSync(){const on=S.g==="bingo"&&S.ph==="play"&&S.cm==="auto"&&!S.ap&&!S.done&&S.called&&S.called.length<75;
+ if(!on){clearTimeout(acT);acT=0;acK="";return}
+ const k=S.called.length+":"+S.ci;if(acT&&acK===k)return;clearTimeout(acT);acK=k;acT=setTimeout(()=>{acT=0;acK="";drawNum()},(S.ci||5)*1000)}
+function setCm(m){S.cm=m;S.ap=false;up()}
+function setCi(n){S.ci=n;up()}
+function togAp(){S.ap=!S.ap;up()}
 function drawNum(){const left=[];for(let i=1;i<=75;i++)if(!S.called.includes(i))left.push(i);if(!left.length||S.done)return;S.last=left[Math.random()*left.length|0];S.called.push(S.last);S.msg="";say(S.last);up()}
 function claim(id,c,m){const ms=new Set(Array.isArray(m)?m.filter(i=>Number.isInteger(i)&&i>=0&&i<25):[]);const ok=Array.isArray(c)&&c.length===25&&new Set(c).size===25&&c.every((n,i)=>i===12?n===0:Number.isInteger(n)&&n>(i%5)*15&&n<=(i%5)*15+15);
  if(!ok||!S.pl[id])return;const cnt=S.called.length,cs=new Set(S.called),mk=i=>i===12||(ms.has(i)&&cs.has(c[i])),all=m=>m.every(mk),won=[],wonIds=[];
@@ -781,6 +789,8 @@ function bingoPick(){const n=S.pat.length;
  return h("div",0,null,w=>w.append(h("h2",0,"🎱 Choose the winning patterns"),h("p","mut","Tap to select. The game starts when you press Start."),
   h("div","pkg",null,g=>PT.forEach(p=>g.append(h("button","pk"+(S.pat.includes(p.id)?" sel":""),null,b=>{b.onclick=()=>togglePat(p.id);
    b.append(mini(p),h("div","pn",p.n),h("span","ck","✓"))})))),
+ h("div","ncm",null,c=>{c.append(h("div","ncl","Number calling"),h("div","seg",null,g=>[["manual","Manual"],["auto","Auto"]].forEach(([m,t])=>g.append(h("button","segb"+(S.cm===m?" on":""),t,b=>{b.type="button";b.setAttribute("aria-pressed",S.cm===m?"true":"false");b.onclick=()=>setCm(m)})))));
+   if(S.cm==="auto")c.append(h("div","ncl","Call a number every"),h("div","seg",null,g=>[3,5,7,9].forEach(n=>g.append(h("button","segb"+(S.ci===n?" on":""),n+"s",b=>{b.type="button";b.setAttribute("aria-pressed",S.ci===n?"true":"false");b.onclick=()=>setCi(n)})))))}),
   h("div","row",null,r=>r.append(btn(n?"▶  Start game ("+n+" pattern"+(n>1?"s":"")+")":"Pick at least one pattern",startBingo,"btn big cta",0)))));}
 /* phone Bingo header: the latest ball big and gold, with the previous five like the TV shows them */
 function bcHead(){const L=S.last,pop=L&&bPop!==L,ltr=n=>"BINGO"[(n-1)/15|0];bPop=L||0;
@@ -790,7 +800,7 @@ function bcHead(){const L=S.last,pop=L&&bPop!==L,ltr=n=>"BINGO"[(n-1)/15|0];bPop
 function bingoPlay(){return h("div",0,null,w=>w.append(h("div","bhead",null,t=>{t.append(h("div","ball"+(S.last?"":" idle"),null,b=>{b.append(h("small",0,S.last?"BINGO"[(S.last-1)/15|0]:"🎱"),h("b",0,S.last||"Ready?"))}),h("div","rec",null,r=>S.called.slice(-6,-1).reverse().forEach(n=>r.append(h("div","bn on bnl",null,x=>x.append(h("small",0,"BINGO"[(n-1)/15|0]),h("b",0,n)))))),pwall())}),
   h("div",S.done?"win":"mut",S.msg||"Called "+S.called.length+" of 75"),
   h("div","bb",null,g=>{for(let r=0;r<5;r++){g.append(h("div","bl","BINGO"[r]));for(let c=1;c<=15;c++){const n=r*15+c;g.append(h("div","bn"+(S.called.includes(n)?" on":"")+(n===S.last?" cur":""),n))}}}),
-  h("div","row",null,r=>{if(S.done)r.append(btn("New game",launch(bingo),"btn alt"));else r.append(btn("Draw a number",drawNum))})))}
+  h("div","row",null,r=>{if(S.done)r.append(btn("New game",launch(bingo),"btn alt"));else if(S.cm==="auto"){if(!S.ap)r.append(h("div","abar",null,b=>b.append(h("i",0,null,i=>i.style.animationDuration=(S.ci||5)+"s"))));r.append(btn(S.ap?"\u25b6  Resume auto":"\u23f8  Pause auto",togAp,"btn"+(S.ap?" cta":" alt")),btn("Draw now",drawNum,"btn alt"),btn("Switch to manual",()=>setCm("manual"),"btn alt small"))}else r.append(btn("Draw a number",drawNum),btn("Auto calling",()=>setCm("auto"),"btn alt small"))})))}
 function mk(){const c=Array(25).fill(0);for(let k=0;k<5;k++)Array.from({length:15},(_,i)=>k*15+i+1).sort(()=>Math.random()-.5).slice(0,5).forEach((n,r)=>c[r*5+k]=n);c[12]=0;return c}
 /* Draw & Guess: every guess in a wrapping grid (newest first) that scrolls on its own, plus who is typing right now */
 function tyChips(){const now=Date.now();return Object.keys(TY).filter(i=>S.pl[i]&&now-TY[i]<2800&&!(S.ph==="d"&&S.dr===i)).map(i=>h("div","gsc gty",null,c=>c.append(h("b",0,S.pl[i].n),h("span","tydots",null,s=>s.append(h("i"),h("i"),h("i"))))))}

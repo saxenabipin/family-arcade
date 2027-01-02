@@ -861,3 +861,14 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 
 /* themed animation sits on top of the photo, semi-transparent; a bit softer during games */
 .bk-cv.on{opacity:.85}.bk-cv.on.sub{opacity:.55}
+
+/* Bingo number calling: Manual / Auto and interval */
+.ncm{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 6px}
+.ncl{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);font-weight:700}
+.seg{display:inline-flex;gap:6px;padding:4px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--ln)}
+.segb{border:0;background:transparent;color:inherit;font:inherit;font-weight:800;padding:.55em 1.4em;border-radius:999px;cursor:pointer;min-width:3.2em}
+.segb.on{background:var(--go);color:#1c1c1c}
+.abar{flex:0 0 100%;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;margin-bottom:4px}
+.abar i{display:block;height:100%;width:100%;background:var(--go);transform-origin:left;animation:abar linear forwards}
+@keyframes abar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ncm{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin:10px 0 4px}
