@@ -795,7 +795,7 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 /* Bingo phone header */
 .pbh{display:flex;align-items:flex-start;justify-content:center;gap:12px;margin:2px 0 8px}
 .pbc{display:flex;flex-direction:column;align-items:center;gap:4px}.pbc>small{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase}
-.pball{width:clamp(84px,25vw,116px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.75),transparent 38%),var(--go);color:#1c1c1c;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:clamp(34px,10.5vw,48px);line-height:1;box-shadow:0 0 22px rgba(255,215,106,.6),0 4px 0 rgba(0,0,0,.28)}
+.pball{width:clamp(64px,18vw,80px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.75),transparent 38%),var(--go);color:#1c1c1c;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:clamp(26px,7.6vw,33px);line-height:1;box-shadow:0 0 18px rgba(255,215,106,.6),0 4px 0 rgba(0,0,0,.28)}
 .pball small{font-size:.38em;letter-spacing:.1em;font-weight:800}
 .pball.idle{font-size:.95rem;text-align:center}.pball.idle small{font-size:1.6rem}
 .pball.pop{animation:ppop .55s cubic-bezier(.3,1.4,.5,1)}
