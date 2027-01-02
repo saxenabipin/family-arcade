@@ -2,7 +2,19 @@
   "headers": [
     {
       "source": "/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/apk",
+      "destination": "https://github.com/saxenabipin/family-arcade/releases/download/tv-latest/FamilyArcade-AndroidTV-GoogleTV-FireTV.apk",
+      "permanent": false
     }
   ]
 }

@@ -27,7 +27,7 @@ Store listings are optional and separate. Sideloading works for your own TVs and
 
 **Fire TV**
 1. Settings > My Fire TV > Developer Options: turn on *ADB debugging* and *Apps from Unknown Sources*.
-2. Easiest: install the free **Downloader** app, enter the release download link for the `.apk`, and install. Or use `adb connect` + `adb install` as above.
+2. Easiest: install the free **Downloader** app, enter `arcade.bipinsaxena.com/apk` (a redirect in `vercel.json` to the latest release `.apk`), and install. Or use `adb connect` + `adb install` as above.
 
 **LG webOS**
 1. Make a free LG developer account and install the **Developer Mode** app from the LG Content Store on the TV. Sign in and turn *Dev Mode Status* on (the TV restarts). Note the TV's IP address and passphrase.
