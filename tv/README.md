@@ -45,6 +45,9 @@ Arrow keys move the highlight, OK selects, Back closes a popup or steps back to 
 ## Supported TVs
 The game needs a reasonably modern browser engine. It works best on **LG webOS 22 or newer, Samsung Tizen 6.5 or newer, and current Android TV, Google TV and Fire TV software** (roughly 2022 TVs and newer). Older TVs may run it with tighter spacing, and the **Poker** game needs a very new engine (Chromium 105 or newer). These limits are from browser-version notes and have not been checked on real TVs.
 
+## Bingo caller voice
+The Android and Fire TV apps have no speech engine, so when a browser offers no voices the caller plays recorded clips from `voice/f` and `voice/m` (`1`..`75`, `l0`..`l5` lead-ins, `t` test line). They were made with the open-source Kokoro voice model (Apache 2.0). Anything new that is spoken aloud needs a clip there too.
+
 ## Keeping it working
 - Every new screen must be usable with arrow keys and OK. Use real `<button>` or `<input>` elements (or add `tabindex="0"`), and avoid hover-only controls.
 - Avoid very new JavaScript and CSS features without a fallback (for example `?.`, `??`, `inset`, `aspect-ratio`, container query units) so older TVs keep working.

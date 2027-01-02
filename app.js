@@ -542,7 +542,7 @@ function guess(id,t){if(!S.pl[id])return;S.gd=S.gd||[];if(S.gd.includes(id))retu
  up()}
 
 /* ---------- views ---------- */
-function render(){bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&(S.g==="bingo"||S.g==="poker")?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick"&&!((S.g==="emoji"||S.g==="fun"||S.g==="scr")&&S.ph==="pick");app.className=showSel?"lob":inGame?"inl"+(S.g==="poker"?" pkgm":""):"";lbUpdate(inGame&&S.g!=="poker");tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length,(S.gd||[]).length,myGuessRd===S.rd,S.g==="ff"?S.v:"",S.g==="fun"?[S.ui,fuDone()?(S.uan||[]).length:0,(S.uvd||[]).length,(S.uo||[]).length,(S.ur||[]).length].join(","):"",S.g==="scr"?[S.xi,S.xh,S.ph,(S.xs||[]).length,S.xm&&S.xm[myId]?S.xm[myId].q+S.xm[myId].m:""].join(","):"",S.g==="emoji"?[S.ei,S.eh,S.ew||0,(S.es||[]).length,S.ex&&S.ex[myId]?S.ex[myId].q+S.ex[myId].m:""].join(","):"",S.br?S.br.seq:"",S.g==="poker"&&S.pk?[S.pk.k,S.pk.ph,S.pk.tn,(S.pk.sel||[]).join(),PKME?PKME.j:""].join(","):"",S.gs&&S.gs[myId]].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
+function render(){if(S.g==="bingo")clWarm();bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&(S.g==="bingo"||S.g==="poker")?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick"&&!((S.g==="emoji"||S.g==="fun"||S.g==="scr")&&S.ph==="pick");app.className=showSel?"lob":inGame?"inl"+(S.g==="poker"?" pkgm":""):"";lbUpdate(inGame&&S.g!=="poker");tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length,(S.gd||[]).length,myGuessRd===S.rd,S.g==="ff"?S.v:"",S.g==="fun"?[S.ui,fuDone()?(S.uan||[]).length:0,(S.uvd||[]).length,(S.uo||[]).length,(S.ur||[]).length].join(","):"",S.g==="scr"?[S.xi,S.xh,S.ph,(S.xs||[]).length,S.xm&&S.xm[myId]?S.xm[myId].q+S.xm[myId].m:""].join(","):"",S.g==="emoji"?[S.ei,S.eh,S.ew||0,(S.es||[]).length,S.ex&&S.ex[myId]?S.ex[myId].q+S.ex[myId].m:""].join(","):"",S.br?S.br.seq:"",S.g==="poker"&&S.pk?[S.pk.k,S.pk.ph,S.pk.tn,(S.pk.sel||[]).join(),PKME?PKME.j:""].join(","):"",S.gs&&S.gs[myId]].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
  const fe=document.activeElement,keep=!host&&fe&&fe.tagName==="INPUT"&&app.contains(fe)?fe:null,sel=keep?[fe.selectionStart,fe.selectionEnd]:null;
  app.replaceChildren(host?tv():phone());
  if(keep&&document.contains(keep)){try{keep.focus({preventScroll:true});keep.setSelectionRange(sel[0],sel[1])}catch(e){}}}
@@ -680,9 +680,22 @@ if(window.speechSynthesis){speechSynthesis.onvoiceschanged=()=>{VOICE=pickVoice(
 const LW={B:"Bee",I:"Eye",N:"En",G:"Gee",O:"Oh"};
 /* caller styles: free, built on pitch and speed of whichever voice is selected */
 const STY={"Normal":{r:.88,p:1},"Game-show host":{r:1.02,p:1.3,lead:["Here it comes!","Next up!","Drumroll please!","And the ball says...","Ooh, look at that!","Hold on to your cards!"],test:"Ladies and gentlemen, welcome to bingo! Bee, 7!"},"Deep announcer":{r:.8,p:.55},"Chipmunk":{r:1.08,p:1.9}};
+/* recorded caller (voice/f and voice/m), for devices whose browser cannot speak: the Fire TV and Android TV apps have no speech engine.
+   Files: 1..75 (letter and number), l0..l5 (game-show lead-ins, same order as above), t (test line). Styles change the playback speed. */
+const noTTS=()=>!enVoices().length,CLR={"Normal":1,"Game-show host":1.06,"Deep announcer":.84,"Chipmunk":1.5},CLB={};let clSrc=null,clN=0;
+const clDir=()=>VP.gen==="Male"?"m":"f";
+function clip(k){const u="voice/"+clDir()+"/"+k+".mp3";return CLB[u]||(CLB[u]=fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const c=ac()||chime.c;if(!c)return no(new Error("no audio"));c.decodeAudioData(b,ok,no)})).catch(e=>{delete CLB[u];throw e}))}
+function clStop(){clN++;if(clSrc){try{clSrc.stop()}catch(e){}clSrc=null}}
+async function clPlay(keys){clStop();const me=clN;try{const bs=await Promise.all(keys.map(clip));
+  for(const b of bs){const c=ac();if(!c||me!==clN)return;await new Promise(done=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=CLR[VP.sty]||1;g.gain.value=1;s.connect(g);g.connect(c.destination);s.onended=done;clSrc=s;s.start()})}}catch(e){console.warn("caller clip",e)}}
+/* fetch the clips quietly when bingo starts, a few at a time, so each call plays at once */
+let clW="";function clWarm(){if(!host||!talk||muted||!noTTS()||clW===clDir())return;clW=clDir();const d=clW,q=[...Array(75)].map((_,i)=>i+1);if((STY[VP.sty]||{}).lead)q.unshift("l0","l1","l2","l3","l4","l5");
+ const nx=()=>{if(!q.length||d!==clDir())return;clip(q.shift()).catch(()=>{}).then(nx)};nx();nx()}
+const hush=()=>{clStop();if(window.speechSynthesis)speechSynthesis.cancel()};
 const testLine=()=>(STY[VP.sty]||STY.Normal).test||"Bee. 7. Welcome to bingo.";
 function speak(txt){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();if(!VOICE)VOICE=pickVoice();const u=new SpeechSynthesisUtterance(txt);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}const ST=STY[VP.sty]||STY.Normal;u.rate=ST.r;u.pitch=ST.p;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
 function say(n){if(!talk||muted)return;const L="BINGO"[(n-1)/15|0],ST=STY[VP.sty]||STY.Normal;
+ if(noTTS())return clPlay(ST.lead?["l"+(Math.random()*ST.lead.length|0),n]:[n]);
  if(ST.lead)return speak(ST.lead[Math.random()*ST.lead.length|0]+" "+LW[L]+"! "+n+"!"+(n>9?" That's "+String(n).split("").join(", ")+"!":""));
  speak(LW[L]+". "+n+"."+(n>9?" "+String(n).split("").join(", ")+".":""))}
 function mkMute(){if(document.querySelector(".mute"))return;
@@ -693,24 +706,25 @@ function mkMute(){if(document.querySelector(".mute"))return;
  const sw=(ic,label,desc,on,fn)=>h("div","sr",null,r=>{r.append(h("span","si",ic),h("div","sxt",null,t=>t.append(h("b",0,label),h("small",0,desc))),h("button","swt"+(on?" on":""),null,x=>{x.setAttribute("role","switch");x.setAttribute("aria-checked",on?"true":"false");x.setAttribute("aria-label",label);x.append(h("i"));x.onclick=fn}))});
  const chips=(list,cur,fn,off)=>h("div","vcs",null,c=>list.forEach(x=>{const dis=off&&off.includes(x);c.append(h("button","vc"+(cur===x?" on":""),(x==="any"?"Any":x)+(dis?" (n/a)":""),e=>{e.disabled=!!dis;e.onclick=()=>fn(x)}))}));
  const seg=(list,cur,fn)=>h("div","seg",null,c=>list.forEach(x=>c.append(h("button",cur===x?"on":"",x==="any"?"Any":x,e=>{e.onclick=()=>fn(x)}))));
- const apply=()=>{VOICE=pickVoice();saveVP();draw();if(!muted)speak(testLine())};
+ const test=()=>noTTS()?clPlay([7,"t"]):speak(testLine());
+ const apply=()=>{VOICE=pickVoice();saveVP();draw();clWarm();if(!muted)test()};
  function draw(){const vs=enVoices();
   let list=vs.filter(v=>VP.gen==="any"||!VP.gen||gOf(v)===VP.gen);if(!list.length)list=vs;
   const vol=h("span","mvv",mvol+"%");
   panel.replaceChildren(
    h("div","vh",null,x=>x.append(h("h3",0,"Sound & voice"),h("button","vx","✕",c=>{c.setAttribute("aria-label","Close");c.onclick=close}))),
-   h("section","vs",null,s=>s.append(h("div","vt","Sound"),sw(muted?"🔇":"🔊","Sound effects","Chimes, cheers and applause",!muted,()=>{muted=!muted;if(muted&&window.speechSynthesis)speechSynthesis.cancel();saveVP();sync();lmSync();draw()}))),
+   h("section","vs",null,s=>s.append(h("div","vt","Sound"),sw(muted?"🔇":"🔊","Sound effects","Chimes, cheers and applause",!muted,()=>{muted=!muted;if(muted)hush();saveVP();sync();lmSync();draw()}))),
    h("section","vs"+(muted?" dim":""),null,s=>s.append(h("div","vt","Music"),
     sw("🎵","Lounge music","Soft background music while players join",music,()=>{music=!music;saveVP();lmSync();draw()}),
     h("div","vol"+(music?"":" dim"),null,v=>v.append(h("span","vi","🔈"),h("input","mvr",null,i=>{i.type="range";i.min=0;i.max=100;i.step=1;i.value=mvol;i.disabled=!music;i.setAttribute("aria-label","Music volume");i.oninput=()=>{mvol=+i.value;vol.textContent=mvol+"%";mvApply()};i.onchange=()=>saveVP()}),h("span","vi","🔊"),vol)))),
-   h("section","vs"+(muted?" dim":""),null,s=>{s.append(h("div","vt","Bingo number caller"),sw("🎙️","Read numbers aloud","The TV calls each ball out loud",talk,()=>{talk=!talk;if(!talk&&window.speechSynthesis)speechSynthesis.cancel();saveVP();draw()}));
-    s.append(h("div","vopt"+(talk?"":" dim"),null,o=>{o.append(h("div","vl","Voice type"),seg(["any","Female","Male"],VP.gen||"any",g=>{VP.gen=g;VP.name="";apply()}),h("div","vl","Caller style"),chips(Object.keys(STY),VP.sty||"Normal",k=>{VP.sty=k;apply()}),h("div","vl","Voice"),
+   h("section","vs"+(muted?" dim":""),null,s=>{s.append(h("div","vt","Bingo number caller"),sw("🎙️","Read numbers aloud","The TV calls each ball out loud",talk,()=>{talk=!talk;if(!talk)hush();saveVP();draw()}));
+    s.append(h("div","vopt"+(talk?"":" dim"),null,o=>{o.append(h("div","vl","Voice type"),seg(vs.length?["any","Female","Male"]:["Female","Male"],vs.length?VP.gen||"any":VP.gen==="Male"?"Male":"Female",g=>{VP.gen=g;VP.name="";apply()}),h("div","vl","Caller style"),chips(Object.keys(STY),VP.sty||"Normal",k=>{VP.sty=k;apply()}),vs.length?h("div","vl","Voice"):"",
      vs.length?h("select","vsel",null,s2=>{const grp={};list.forEach(v=>(grp[accOf(v)]=grp[accOf(v)]||[]).push(v));
       const ord=[...CORE.filter(k=>grp[k]),...Object.keys(grp).filter(k=>!CORE.includes(k)&&k!=="Other").sort(),...(grp.Other?["Other"]:[])];
       ord.forEach(k=>{const og=h("optgroup",0,null,g=>{g.label=k==="Other"?"Other regions":k+(k==="Indian"?" (India)":"")});grp[k].forEach(v=>{const op=h("option",0,v.name.replace(/^(Microsoft|Google)\s+/,"")+(inLang(v)?" ("+INL[inLang(v)]+")":"")+(gOf(v)?" · "+gOf(v):""));op.value=v.name;if(VOICE&&v.name===VOICE.name)op.selected=true;og.append(op)});s2.append(og)});
-      s2.onchange=()=>{VP.name=s2.value;apply()}}):h("p","mut","No English voices found on this device."),
-     btn("▶ Test voice",()=>speak(testLine()),"btn alt small"))}))}),
-   h("p","mut vnote","Voices come from this device’s browser. Edge or Chrome have the most natural ones."))}
+      s2.onchange=()=>{VP.name=s2.value;apply()}}):"",
+     btn("▶ Test voice",test,"btn alt small"))}))}),
+   h("p","mut vnote",vs.length?"Voices come from this device’s browser. Edge or Chrome have the most natural ones.":"This device has no built-in voices, so the caller uses recorded ones."))}
  b.onclick=()=>{if(panel)return close();panel=h("div","vpanel glass");draw();document.body.append(panel);document.addEventListener("click",outside,true)};
  document.body.append(b)}
 function bingoPick(){const n=S.pat.length;

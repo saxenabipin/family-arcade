@@ -16,7 +16,7 @@ var KEY={13:"ok",37:"left",38:"up",39:"right",40:"down",27:"back",461:"back",100
 var SEL='button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])';
 
 /* ---------- which controls can be reached ---------- */
-var OV=".tv-splash,.ht-ov,.st-ov,.qr-ov,.winpop,.adm";
+var OV=".tv-splash,.ht-ov,.st-ov,.qr-ov,.winpop,.adm,.vpanel";
 /* a game tile is measured by its wrapper, because its description covers the button while it is highlighted */
 function box(el){return el.classList.contains("gt")&&el.parentNode?el.parentNode:el}
 function visible(el){if(el.disabled||el.hidden)return false;var bx=box(el),r=bx.getBoundingClientRect();if(r.width<4||r.height<4)return false;
@@ -29,7 +29,7 @@ function visible(el){if(el.disabled||el.hidden)return false;var bx=box(el),r=bx.
  return !!t&&(t===bx||bx.contains(t)||t.contains(bx))}
 function cands(){return Array.prototype.filter.call(document.querySelectorAll(SEL),visible)}
 function center(r){return{x:r.left+r.width/2,y:r.top+r.height/2}}
-function move(dir){var list=cands(),cur=document.activeElement;if(!cur||cur===document.body||!document.contains(cur)||!visible(cur))cur=null;
+function move(dir){var list=cands(),vp=document.querySelector(".vpanel");if(vp)list=list.filter(function(e){return vp.contains(e)});var cur=document.activeElement;if(!cur||cur===document.body||!document.contains(cur)||!visible(cur)||(vp&&!vp.contains(cur)))cur=null;
  if(!cur){var f=pick(list);if(f)f.focus();return}
  var cr=box(cur).getBoundingClientRect(),c=center(cr),best=null,bs=1e12;
  list.forEach(function(el){if(el===cur)return;var r=box(el).getBoundingClientRect(),p=center(r),dx=p.x-c.x,dy=p.y-c.y,a,b,ok;
@@ -54,6 +54,7 @@ function exitApp(){try{if(window.FAHost&&FAHost.exit){FAHost.exit();return}}catc
 function back(){
  try{if(typeof qrEl!=="undefined"&&qrEl){qrSet(false);return true}}catch(e){}
  try{if(typeof stOpen!=="undefined"&&stOpen){stSet(false);return true}}catch(e){}
+ var vp=document.querySelector(".vpanel .vx");if(vp){vp.click();return true}
  if(document.querySelector(".ht-ov,.adm,.st-ov")){var ev=new KeyboardEvent("keydown",{key:"Escape",bubbles:true});ev.tvSynthetic=1;document.dispatchEvent(ev);return true}
  try{if(typeof host!=="undefined"&&host&&typeof S!=="undefined"&&S.g&&S.g!=="lobby"){var xb=Array.prototype.filter.call(document.querySelectorAll(".xbar button,.xbar .xb"),function(b){return /Back to menu/i.test(b.textContent)})[0];
   if(xb){xb.click();return true}}}catch(e){}
@@ -85,7 +86,12 @@ var mt;
 function settle(){var a=document.activeElement,gone=!a||a===document.body||!document.contains(a);
  var ap=document.getElementById("app");
  if(ap&&/Can\u2019t connect/.test(ap.textContent)&&!ap.querySelector(".tvretry")){var rb=document.createElement("button");rb.className="btn big cta tvretry";rb.textContent="\u21bb  Try again";rb.onclick=function(){location.reload()};ap.appendChild(rb);rb.focus();return}
- if(gone){var f=pick(cands());if(f)f.focus()}}
+ if(!gone){last=label(a);return}
+ var ov=document.querySelectorAll(OV),o=ov[ov.length-1],l=cands();if(o)l=l.filter(function(e){return o.contains(e)});
+ /* inside a popup that redraws itself after each choice, stay on the control that was just used */
+ var f=o&&last?l.filter(function(e){return label(e)===last})[0]:null;f=f||pick(l);if(f)f.focus()}
+var last="";function label(e){return e.getAttribute("aria-label")||e.textContent}
+document.addEventListener("focusin",function(e){if(e.target&&e.target.getAttribute)last=label(e.target)})
 function watch(){new MutationObserver(function(){clearTimeout(mt);mt=setTimeout(settle,140)}).observe(document.body,{childList:true,subtree:true})}
 
 /* ---------- keep the screen awake ---------- */
