@@ -35,7 +35,7 @@ const LS={get(){try{return JSON.parse(localStorage.getItem("fa_player")||"null")
 const SAVED=(()=>{const v=LS.get();return v&&v.id&&v.code&&Date.now()-v.t<432e5?v:null})();
 const myId=SAVED?SAVED.id:Math.random().toString(36).slice(2,9);
 const myTk=SAVED&&SAVED.tk?SAVED.tk:Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,"0")).join("");
-let joined=false;
+let joined=false,phLeft=false,phLeave=null;
 let muted=false;
 function ac(){if(muted)return null;try{const c=chime.c||(chime.c=new(window.AudioContext||window.webkitAudioContext)());if(c.resume)c.resume();return c}catch(e){return null}}
 function tone(c,f,t,d,type,vol,to){const o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
@@ -73,10 +73,11 @@ let myAv=Math.random()*12|0;
 if(SAVED){myAv=avv(SAVED.a);myName=SAVED.n||""}
 async function doJoin(code){
  if(!await conn(code))return fail();
- R.on("st",m=>{if(m.sameTab)return;const d=m.data;if(!d||d.v==null||!d.pl)return;if((d.kk||[]).includes(myId)){removed();return}if(!d.pl[myId])sendJ();if(d.v===S.v)return;S=d;render()});
+ R.on("st",m=>{if(m.sameTab)return;const d=m.data;if(!d||d.v==null||!d.pl)return;if(phLeft)return;if((d.kk||[]).includes(myId)){removed();return}if(!d.pl[myId]&&!(d.wt&&d.wt[myId]))sendJ();if(d.v===S.v)return;S=d;render()});
  R.on("pv",m=>{const d=m.data;if(d&&d.to===myId&&window.pkPv)pkPv(d)});
  sendJ();LS.set({code,id:myId,tk:myTk,n:myName,a:myAv,t:Date.now()});
  const leave=()=>{LS.del();location.href=location.pathname};
+ phLeave=()=>{phLeft=true;R.emit("a",{k:"lv",id:myId,n:myName}).catch(()=>{});LS.del();S={g:"lobby",v:99999,pl:{}};app.className="";app.replaceChildren(h("h2","hero","\ud83d\udc4b You left the arcade"),h("p","mut","You are off the player list. Rejoin any time with the room code."),btn("Back to the start",leave,"btn"))};
  const removed=()=>{LS.del();S={g:"lobby",v:99999,pl:{}};app.className="";app.replaceChildren(h("h2","hero","\ud83d\udc4b You\u2019ve been removed"),h("p","mut","The host removed you from this game."),btn("Back to the start",leave,"btn"))};
  app.replaceChildren(h("p","mut","Connecting… waiting for the TV."),btn("Cancel",leave,"btn alt small"));
  setTimeout(()=>{if(S.v<0)app.insertBefore(h("p","mut","Room "+code.toUpperCase()+" isn\u2019t open yet. Check the code, and ask the host to tap Start the party on the TV."),app.lastChild)},5000)}
@@ -251,7 +252,7 @@ const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
 /* ---------- host logic ---------- */
 async function startHost(){host=true;try{chime.c=chime.c||new(window.AudioContext||window.webkitAudioContext)();chime.c.resume();mkMute()}catch(e){}S={g:"lobby",v:0,th:"general",sel:"trivia",pl:{},code:Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz"[Math.random()*23|0]).join("")};
  if(!await conn(S.code))return fail();R.on("a",onA);setInterval(()=>R.emit("st",S).catch(()=>{}),2000);render()}
-const up=()=>{S.gs=curGS();S.v++;R.emit("st",S).catch(()=>{});render();stRefresh();if(qrEl&&S.g!=="lobby")qrSet(false)};
+const up=()=>{if(S.g==="lobby"||S.g==="final")wtBack();S.gs=curGS();S.v++;R.emit("st",S).catch(()=>{});render();stRefresh();if(qrEl&&S.g!=="lobby")qrSet(false)};
 /* scores earned in a game are only kept if the game finishes; leaving mid-game restores the scores from when it started */
 let SBASE=null,SBANKED=true,exitAsk="",exitT;
 const curGS=()=>{const o={};if(SBASE&&S.g!=="lobby"&&S.g!=="final")Object.entries(S.pl).forEach(([id,p])=>o[id]=Math.max(0,(p.s||0)-(SBASE[id]||0)));return o};
@@ -261,7 +262,7 @@ const launch=f=>()=>{snap();f()};
 const rollback=()=>{if(SBASE)Object.entries(S.pl).forEach(([id,p])=>p.s=SBASE[id]||0)};
 const finished=()=>S.g==="final"||(S.g==="bingo"&&S.done);
 const inPlay=()=>S.g==="bingo"?(S.ph==="play"&&!S.done&&S.called.length>0):S.g==="trivia"||S.g==="draw"?true:S.g==="ff"?S.ph!=="setup":S.g==="emoji"||S.g==="fun"||S.g==="scr"?S.ph!=="pick":S.g==="poker"?!!(S.pk&&S.pk.ph!=="setup"):false;
-const menu=()=>{emClr();fuClr();pkClr();scClr();if(finished())bank();else rollback();SBASE=null;exitAsk="";S.g="lobby";up()};
+const menu=()=>{wtBack();emClr();fuClr();pkClr();scClr();if(finished())bank();else rollback();SBASE=null;exitAsk="";S.g="lobby";up()};
 function exitBar(){const ask=exitAsk;
  const set=v=>{exitAsk=v;clearTimeout(exitT);if(v)exitT=setTimeout(()=>{exitAsk="";render()},8000);render()};
  const run=k=>{exitAsk="";if(k==="end"){rollback();S.done=true;S.msg="Game ended by the host. Points from this game were removed.";up()}else if(k==="finish")finish();else menu()};
@@ -270,18 +271,24 @@ function exitBar(){const ask=exitAsk;
  const Q={end:["End this game? Points earned in it will be removed.","Yes, end game"],menu:["Leave to the menu? Points earned in this game will be removed.","Yes, leave"],finish:["Finish the game and show the results?","Yes, finish"]};
  return h("div","xbar",null,b=>{if(ask&&Q[ask]){b.append(h("span","xq",Q[ask][0]),h("button","xy",Q[ask][1],x=>{x.type="button";x.onclick=()=>run(ask)}),h("button","xn","Keep playing",x=>{x.type="button";x.onclick=()=>set("")}))}
   else{if(S.g==="bingo"&&!S.done)b.append(xb("End game","end"));if(S.g==="draw"||((S.g==="emoji"||S.g==="fun"||S.g==="scr")&&S.ph!=="pick")||(S.g==="poker"&&S.pk&&S.pk.ph!=="setup"))b.append(xb("\ud83c\udfc1 Finish game","finish"));b.append(xb("\u2302 Back to menu","menu"))}})}
-function resetScores(){const ids=Object.keys(S.pl);if(!ids.length)return;if(SBASE)Object.keys(SBASE).forEach(k=>SBASE[k]=0);S.hist=[];ids.forEach(id=>S.pl[id].s=0);up()}
-/* in-app confirm dialog (replaces the browser confirm, which looks bad on TVs); works with arrow keys + OK */
-function removePlayer(id){const p=S.pl[id];if(!p)return;const old=document.querySelector(".rm-ov");if(old)old.remove();
+function resetScores(){const ids=Object.keys(S.pl);if(!ids.length)return;if(S.wt)Object.keys(S.wt).forEach(k=>S.wt[k].s=0);if(SBASE)Object.keys(SBASE).forEach(k=>SBASE[k]=0);S.hist=[];ids.forEach(id=>S.pl[id].s=0);up()}
+/* in-app confirm dialog (replaces the browser confirm, which looks bad on TVs); works with arrow keys + OK.
+   o: {icon (node), title, text, yes, no, onYes, danger} */
+function askBox(o){const old=document.querySelector(".rm-ov");if(old)old.remove();
  const prev=document.activeElement,close=()=>{ov.remove();document.removeEventListener("keydown",key,true);try{prev&&prev.focus&&prev.focus()}catch(e){}};
  const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close()}};
- const ov=h("div","rm-ov",null,o=>{o.onclick=e=>{if(e.target===o)close()};
-  o.append(h("div","rm-card glass",null,c=>{c.setAttribute("role","alertdialog");c.setAttribute("aria-modal","true");c.setAttribute("aria-label","Remove player");
-   c.append(h("div","rm-av",null,a=>a.append(av(p.a,72))),h("h3","rm-t","Are you sure you want to remove "+p.n+"?"),h("p","mut rm-s","They will leave the game and lose their score. They can rejoin with the room code."),
-    h("div","rm-b",null,b=>b.append(h("button","btn alt rm-no","Keep "+p.n,x=>{x.type="button";x.onclick=close}),h("button","btn rm-yes","Yes, remove",x=>{x.type="button";x.onclick=()=>{close();doRemove(id)}}))))}))});
- document.body.appendChild(ov);document.addEventListener("keydown",key,true);const no=ov.querySelector(".rm-no");if(no)no.focus()}
-function doRemove(id){const p=S.pl[id];if(!p)return;
- const wasDrawer=S.g==="draw"&&S.ph==="d"&&S.dr===id;delete S.pl[id];S.kk=(S.kk||[]).concat(id);
+ const ov=h("div","rm-ov",null,w=>{w.onclick=e=>{if(e.target===w)close()};
+  w.append(h("div","rm-card glass",null,c=>{c.setAttribute("role","alertdialog");c.setAttribute("aria-modal","true");c.setAttribute("aria-label",o.title);
+   c.append(h("div","rm-av",null,a=>{if(o.icon)a.append(o.icon)}),h("h3","rm-t",o.title),h("p","mut rm-s",o.text),
+    h("div","rm-b",null,b=>b.append(h("button","btn alt rm-no",o.no,x=>{x.type="button";x.onclick=close}),h("button","btn rm-yes",o.yes,x=>{x.type="button";x.onclick=()=>{close();o.onYes()}}))))}))});
+ document.body.appendChild(ov);document.addEventListener("keydown",key,true);const no=ov.querySelector(".rm-no");if(no)no.focus();return close}
+function removePlayer(id){const p=S.pl[id];if(!p)return;
+ askBox({icon:av(p.a,72),title:"Are you sure you want to remove "+p.n+"?",text:"They will leave the game and lose their score. They can rejoin with the room code.",no:"Keep "+p.n,yes:"Yes, remove",onYes:()=>doRemove(id)})}
+/* a player can sit out the running game (they wait on a waiting screen and can hop back in) or leave the arcade for good */
+function wtBack(){if(S.wt&&Object.keys(S.wt).length){Object.assign(S.pl,S.wt);S.wt={}}}
+function wtJoin(id){const p=S.wt&&S.wt[id];if(!p)return;if(S.g==="poker")return;if(S.g!=="lobby"&&S.g!=="final"&&Object.keys(S.pl).length>=MAXP)return;delete S.wt[id];S.pl[id]=p;chime();up()}
+function doRemove(id,mode){const p=S.pl[id];if(!p)return;
+ const wasDrawer=S.g==="draw"&&S.ph==="d"&&S.dr===id;delete S.pl[id];if(mode==="sit")(S.wt=S.wt||{})[id]=p;else S.kk=(S.kk||[]).concat(id);
  if(A[id]){delete A[id];S.na=Object.keys(A).length;S.an=Object.keys(A)}
  if(S.g==="draw"&&S.dr===id&&!wasDrawer)S.dr="";
  if(S.g==="ff"&&S.fw===id&&(S.ph==="play"||S.ph==="steal"))ffTurn(S.ph==="play"?S.fa:S.fst);
@@ -296,6 +303,9 @@ function onA(m){const d=m.data;if(!d||!d.id)return;const id=String(d.id).slice(0
  /* each phone proves who it is with a secret token; the first one seen for an id is the owner, so nobody can act as another player */
  const tk=String(d.tk||"").slice(0,40);if(tk.length<8||(PTK[id]&&PTK[id]!==tk))return;PTK[id]=tk;
  if(d.k==="ty"){if(S.pl[id])tyMark(id);return}tyClr(id);
+ if(S.wt&&S.wt[id]){if(d.k==="back")wtJoin(id);else if(d.k==="lv"){delete S.wt[id];S.kk=(S.kk||[]).concat(id);up()}return}
+ if(d.k==="sit"){if(S.pl[id]&&S.g!=="lobby"&&S.g!=="final")doRemove(id,"sit");return}
+ if(d.k==="lv"){if(S.pl[id])doRemove(id,"leave");return}
  if(!S.pl[id]){if(Object.keys(S.pl).length>=MAXP)return;S.pl[id]={n:String(d.n||"?").slice(0,14),s:0,a:PH_OK(d.a)?d.a:((+d.a>=0&&+d.a<12)?+d.a|0:0)};chime();up()}
  if(d.k==="ans"&&S.g==="trivia"&&S.ph==="q"&&!A[id]&&d.q===S.q&&d.c>=0&&d.c<4){A[id]={c:d.c,t:Date.now()-S.t0};S.na=Object.keys(A).length;S.an=Object.keys(A);up()}
  else if(d.k==="bg"&&S.g==="bingo"&&S.ph==="play"&&!S.done)claim(id,d.card,d.mk);
@@ -320,7 +330,7 @@ function qpickView(){const bank=qbank().length,o=NQ.filter(n=>n<=bank);if(!o.inc
  return h("div","qp",null,q=>q.append(h("div","qp-t hero","How many questions?"),h("div","mut","Pick the length of the game. About 45 seconds per question."),
   h("div","opts kb qn-g",null,g=>o.forEach(n=>g.append(h("button","opt hx qn"+(n===S.nq?" sel":""),null,b=>{b.append(h("b","ol",n),h("span",0,"~"+Math.max(1,Math.round(n*.75))+" min"));b.onclick=()=>{S.nq=n;up()}})))),
   h("div","row",null,r=>r.append(btn("▶  Start with "+S.nq+" questions",startTrivia,"btn big cta")))))}
-function finish(){emClr();fuClr();pkClr();scClr();if(S.g==="poker"&&S.pk)pkScore();S.fgs=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:Math.max(0,(p.s||0)-((SBASE||{})[id]||0))})).sort((x,y)=>y.s-x.s);bank();S.fin=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:p.s})).sort((x,y)=>y.s-x.s);S.fgame=gmeta().n;S.pkt=S.g==="poker"&&S.pk&&S.pk.fin?S.pk.fin:null;S.ffin=S.g==="poker"?null:S.g==="ff"&&S.fs?S.fg.map((g,i)=>({n:g.n,s:S.fs[i],c:FFC[i%FFC.length]})).sort((a,b)=>b.s-a.s):null;S.g="final";applause();up()}
+function finish(){wtBack();emClr();fuClr();pkClr();scClr();if(S.g==="poker"&&S.pk)pkScore();S.fgs=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:Math.max(0,(p.s||0)-((SBASE||{})[id]||0))})).sort((x,y)=>y.s-x.s);bank();S.fin=Object.entries(S.pl).map(([id,p])=>({id,n:p.n,a:p.a,s:p.s})).sort((x,y)=>y.s-x.s);S.fgame=gmeta().n;S.pkt=S.g==="poker"&&S.pk&&S.pk.fin?S.pk.fin:null;S.ffin=S.g==="poker"?null:S.g==="ff"&&S.fs?S.fg.map((g,i)=>({n:g.n,s:S.fs[i],c:FFC[i%FFC.length]})).sort((a,b)=>b.s-a.s):null;S.g="final";applause();up()}
 const rankd=ps=>{let rk=0,pv=null;return ps.map((p,i)=>{if(p.s!==pv){rk=i+1;pv=p.s}return{...p,r:rk}})};
 function finalView(){const R=rankd(S.fin||[]),G=rankd(S.fgs||[]),top=R.slice(0,3),order=[1,0,2].filter(i=>top[i]),dl=[.9,.5,.15],gm=S.fgame||"this game";
  const gpanel=()=>h("div","fgm glass",null,c=>{c.append(h("div","fgm-t","\ud83c\udfae "+gm),h("div","fgm-s","This game\u2019s standings"));
@@ -551,13 +561,13 @@ function guess(id,t){if(!S.pl[id])return;S.gd=S.gd||[];if(S.gd.includes(id))retu
  up()}
 
 /* ---------- views ---------- */
-function render(){if(S.g==="bingo")clWarm();bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&(S.g==="bingo"||S.g==="poker")?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick"&&!((S.g==="emoji"||S.g==="fun"||S.g==="scr")&&S.ph==="pick");app.className=showSel?"lob":inGame?"inl"+(S.g==="poker"?" pkgm":""):"";lbUpdate(inGame&&S.g!=="poker");tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length,(S.gd||[]).length,myGuessRd===S.rd,S.g==="ff"?S.v:"",S.g==="fun"?[S.ui,fuDone()?(S.uan||[]).length:0,(S.uvd||[]).length,(S.uo||[]).length,(S.ur||[]).length].join(","):"",S.g==="scr"?[S.xi,S.xh,S.ph,(S.xs||[]).length,S.xm&&S.xm[myId]?S.xm[myId].q+S.xm[myId].m:""].join(","):"",S.g==="emoji"?[S.ei,S.eh,S.ew||0,(S.es||[]).length,S.ex&&S.ex[myId]?S.ex[myId].q+S.ex[myId].m:""].join(","):"",S.g==="lobby"?Object.keys(S.pl).map(k=>k+":"+S.pl[k].n+":"+S.pl[k].a).join(","):"",S.br?S.br.seq:"",S.g==="poker"&&S.pk?[S.pk.k,S.pk.ph,S.pk.tn,(S.pk.sel||[]).join(),PKME?PKME.j:""].join(","):"",S.gs&&S.gs[myId]].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
+function render(){if(S.g==="bingo")clWarm();bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&(S.g==="bingo"||S.g==="poker")?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick"&&!((S.g==="emoji"||S.g==="fun"||S.g==="scr")&&S.ph==="pick");app.className=showSel?"lob":inGame?"inl"+(S.g==="poker"?" pkgm":""):"";lbUpdate(inGame&&S.g!=="poker");tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length,(S.gd||[]).length,myGuessRd===S.rd,S.g==="ff"?S.v:"",S.g==="fun"?[S.ui,fuDone()?(S.uan||[]).length:0,(S.uvd||[]).length,(S.uo||[]).length,(S.ur||[]).length].join(","):"",S.g==="scr"?[S.xi,S.xh,S.ph,(S.xs||[]).length,S.xm&&S.xm[myId]?S.xm[myId].q+S.xm[myId].m:""].join(","):"",S.g==="emoji"?[S.ei,S.eh,S.ew||0,(S.es||[]).length,S.ex&&S.ex[myId]?S.ex[myId].q+S.ex[myId].m:""].join(","):"",S.wt&&S.wt[myId]?"w"+Object.keys(S.pl).length+S.g:"",S.g==="lobby"?Object.keys(S.pl).map(k=>k+":"+S.pl[k].n+":"+S.pl[k].a).join(","):"",S.br?S.br.seq:"",S.g==="poker"&&S.pk?[S.pk.k,S.pk.ph,S.pk.tn,(S.pk.sel||[]).join(),PKME?PKME.j:""].join(","):"",S.gs&&S.gs[myId]].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
  const fe=document.activeElement,keep=!host&&fe&&fe.tagName==="INPUT"&&app.contains(fe)?fe:null,sel=keep?[fe.selectionStart,fe.selectionEnd]:null;
  app.replaceChildren(host?tv():phone());
  if(keep&&document.contains(keep)){try{keep.focus({preventScroll:true});keep.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 const board=()=>h("div","board",null,b=>Object.values(S.pl).sort((a,b)=>b.s-a.s).forEach(p=>b.append(h("span","chip",null,c=>c.append(av(p.a),h("span",0,p.n),h("b",0,p.s))))));
 const gmeta=()=>S.g==="trivia"||S.g==="qpick"?(S.pk==="cu"?{e:"✨",n:S.cn||"Custom Trivia",t:"✨ Our questions"}:S.cat==="Bollywood"?{e:"🎬",n:"Bollywood Trivia",t:"🎬 Bollywood"}:{e:"🧠",n:"Family Trivia",t:T().e+" "+T().n}):S.g==="emoji"?{e:"🤔",n:"Emoji Challenge",t:T().e+" "+T().n}:S.g==="fun"?{e:"😂",n:"Funny Answers",t:T().e+" "+T().n}:S.g==="scr"?{e:"🔤",n:"Word Scramble",t:T().e+" "+T().n}:S.g==="ff"?{e:"🎤",n:"Family Face-Off",t:T().e+" "+T().n}:S.g==="bingo"?{e:"🎱",n:"Bingo",t:T().e+" "+T().n}:S.g==="poker"?{e:"♠️",n:"Poker",t:"♠️ "+(S.pk&&S.pk.v==="omaha"?"Omaha":"Texas Hold'em")}:{e:"🎨",n:"Draw & Guess",t:T().e+" "+T().n};
-const gbar=()=>{const m=gmeta();return h("div","gbar",null,b=>{b.append(logo("l-bar"),h("span","gname",m.e+" "+m.n));if(S.g==="ff"&&S.fb&&S.ph!=="setup")b.append(h("span","gq","Round "+(S.fi+1)+" / "+S.fb.length));if(S.g==="fun"&&S.ub&&S.ph!=="pick")b.append(h("span","gq","Round "+(S.ui+1)+" / "+S.ub.length));if(S.g==="scr"&&S.xn&&S.ph!=="pick")b.append(h("span","gq","Round "+(S.xi+1)+" / "+S.xn));if(S.g==="emoji"&&S.eb&&S.ph!=="pick")b.append(h("span","gq","Round "+(S.ei+1)+" / "+S.eb.length));if(S.g==="poker"&&S.pk&&S.pk.ph!=="setup")b.append(h("span","gq","Hand "+S.pk.hn));if(S.g==="trivia")b.append(h("span","gq","Question "+(S.q+1)+" / "+Q.length),h("span","pips",null,p=>Q.forEach((_,i)=>p.append(h("i",i<S.q?"d":i===S.q?"c":"")))))})};
+const gbar=()=>{const m=gmeta();return h("div","gbar",null,b=>{b.append(logo("l-bar"),h("span","gname",m.e+" "+m.n));{const wn=Object.values(S.wt||{}).map(p=>p.n);if(wn.length)b.append(h("span","gq gwt","\u23f8 "+(wn.length<=2?wn.join(", "):wn.length+" players")+" sitting out"))}if(S.g==="ff"&&S.fb&&S.ph!=="setup")b.append(h("span","gq","Round "+(S.fi+1)+" / "+S.fb.length));if(S.g==="fun"&&S.ub&&S.ph!=="pick")b.append(h("span","gq","Round "+(S.ui+1)+" / "+S.ub.length));if(S.g==="scr"&&S.xn&&S.ph!=="pick")b.append(h("span","gq","Round "+(S.xi+1)+" / "+S.xn));if(S.g==="emoji"&&S.eb&&S.ph!=="pick")b.append(h("span","gq","Round "+(S.ei+1)+" / "+S.eb.length));if(S.g==="poker"&&S.pk&&S.pk.ph!=="setup")b.append(h("span","gq","Hand "+S.pk.hn));if(S.g==="trivia")b.append(h("span","gq","Question "+(S.q+1)+" / "+Q.length),h("span","pips",null,p=>Q.forEach((_,i)=>p.append(h("i",i<S.q?"d":i===S.q?"c":"")))))})};
 function ansStrip(){const an=S.an||[];return h("div","ans-strip",null,d=>Object.keys(S.pl).forEach(id=>{const p=S.pl[id],ok=an.includes(id);d.append(h("span","ans-chip"+(ok?" ok":""),null,c=>c.append(av(p.a,28),h("b",0,p.n),h("i",0,ok?"\u2713":"\u2026"))))}))}
 function tv(){if(S.g==="final")return h("div","tv",null,w=>w.append(finalView()));const w=h("div","tv"+(S.g==="trivia"||S.g==="qpick"||((S.g==="emoji"||S.g==="fun"||S.g==="scr")&&S.ph==="pick")?" kbc"+(S.cat==="Bollywood"?" bw":""):""));if(S.g!=="lobby")w.append(gbar());
  if(S.g==="lobby"){w.append(lobby())}else if(S.g==="qpick"){w.append(h("div","kbbg"),qpickView())}else if(S.g==="trivia"){const el=S.ph==="q"?Math.max(0,Date.now()-S.t0):0;
@@ -775,10 +785,31 @@ let lbSeen=null;
 function lbJoined(){const ids=Object.keys(S.pl),first=lbSeen===null,fresh=id=>!first&&!lbSeen.has(id);
  const box=h("div","lbj",null,b=>{b.setAttribute("aria-live","polite");b.append(h("div","lbjt",ids.length+(ids.length===1?" player":" players")+" joined"),h("div","lbjl",null,l=>ids.forEach(id=>{const p=S.pl[id];l.append(h("div","lbjp"+(id===myId?" me":"")+(fresh(id)?" new":""),null,c=>c.append(av(p.a,30),h("span",0,(p.n||"Player")+(id===myId?" (you)":"")))))})))});
  lbSeen=new Set(ids);return box}
-function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true;try{navigator.vibrate&&navigator.vibrate([70,40,70])}catch(e){}}
+/* phone: the "..." menu, the waiting screen for a player who sat out, and the leave-arcade warning */
+function phLeaveAsk(){askBox({icon:av(myAv,72),title:"Leave the arcade?",text:"You will be removed from the player list and your score goes with you. To play again you would need to rejoin with the room code.",no:"Stay in",yes:"Yes, leave",onYes:()=>{if(phLeave)phLeave()}})}
+function phMenu(){const old=document.querySelector(".rm-ov");if(old)old.remove();
+ const prev=document.activeElement,close=()=>{ov.remove();document.removeEventListener("keydown",key,true);try{prev&&prev.focus&&prev.focus()}catch(e){}};
+ const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close()}};
+ const inGame=S.g!=="lobby"&&S.g!=="final"&&!(S.wt&&S.wt[myId]);
+ const ov=h("div","rm-ov pm-ov",null,o=>{o.onclick=e=>{if(e.target===o)close()};
+  o.append(h("div","rm-card glass pm-card",null,c=>{c.setAttribute("role","dialog");c.setAttribute("aria-label","Menu");
+   c.append(h("div","pm-h",myName||"Menu"));
+   if(inGame){const m=gmeta();c.append(h("button","pm-i",null,b=>{b.type="button";b.append(h("b",0,"\u23f8 Sit out "+m.n),h("small",0,"Wait on the side and join back in any time"));b.onclick=()=>{close();R.emit("a",{k:"sit",id:myId,n:myName}).catch(()=>{})}}))}
+   c.append(h("button","pm-i pm-d",null,b=>{b.type="button";b.append(h("b",0,"\ud83d\udeaa Leave the arcade"),h("small",0,"Removes you from the player list"));b.onclick=()=>{close();phLeaveAsk()}}),
+    h("button","btn alt rm-no pm-x","Close",x=>{x.type="button";x.onclick=close}))}))});
+ document.body.appendChild(ov);document.addEventListener("keydown",key,true)}
+function waitView(){const m=gmeta(),n=Object.keys(S.pl).length,ids=Object.keys(S.pl),poker=S.g==="poker";
+ return h("div","wtv",null,v=>{v.append(h("div","wt-ic","\u23f8"),h("h2","hero","You\u2019re sitting out"),
+  h("div","wt-g",null,g=>g.append(h("div","wt-gn",m.e+" "+m.n+" is in progress"),h("div","mut",n+(n===1?" player is":" players are")+" playing"),
+   h("div","wt-av",null,a=>ids.slice(0,12).forEach(id=>a.append(av(S.pl[id].a,30)))))),
+  poker?h("p","mut","Poker has fixed seats, so you will be back in when the next game starts."):btn("Join back in",()=>R.emit("a",{k:"back",id:myId,n:myName}).catch(()=>{}),"btn big"),
+  h("p","mut","Your score is kept. You rejoin automatically when the host goes back to the menu."),
+  h("button","wt-lv","Leave the arcade",x=>{x.type="button";x.onclick=phLeaveAsk}))})}
+function phone(){const w=h("div","ph"),wtm=S.wt&&S.wt[myId],me=S.pl[myId]||wtm;if(me&&!joined){joined=true;try{navigator.vibrate&&navigator.vibrate([70,40,70])}catch(e){}}
  w.append(h("div","phbar",null,bar=>{bar.append(logo("l-ph"));
   if(S.g!=="lobby"&&S.g!=="final"){const m=gmeta();bar.append(h("div","gtag",null,g=>g.append(h("span",0,m.e+" "+m.n),h("small",0,m.t))))}else bar.append(h("div","gtag"));
-  bar.append(h("div","pmini",null,e=>e.append(av(myAv,30),h("b",0,(me?me.s:0)+" pts"),S.gs&&S.gs[myId]!=null?h("small","pgs","+"+S.gs[myId]):"")))}));
+  bar.append(h("div","pmini",null,e=>e.append(av(myAv,30),h("b",0,(me?me.s:0)+" pts"),S.gs&&S.gs[myId]!=null?h("small","pgs","+"+S.gs[myId]):"")),h("button","phmore","\u22ef",x=>{x.type="button";x.setAttribute("aria-label","Menu");x.onclick=phMenu}))}));
+ if(wtm){w.append(waitView());return w}
  if(S.g==="lobby")w.append(h("div","me",null,e=>e.append(av(myAv))),h("h2","hero",T().e+" You\u2019re in!"),h("p","mut","Watch the TV. The host will pick a game."),lbJoined());
  else if(S.g==="trivia"){w.append(h("h3",0,S.qt));
   S.op.forEach((t,i)=>{const b=btn("ABCD"[i]+"   "+t,()=>{mine={q:S.q,c:i};R.emit("a",{k:"ans",id:myId,n:myName,q:S.q,c:i}).catch(()=>{});lastSig="";render()},"opt"+(mine.q===S.q&&mine.c===i?" sel":"")+(S.ph==="r"?(i===S.cr?" ok":" dim"):""));b.disabled=mine.q===S.q||S.ph==="r";w.append(b)});

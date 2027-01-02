@@ -834,3 +834,17 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 @media (prefers-reduced-motion:reduce){.rm-ov{animation:none}}
 .rm-card{background:#1b1840!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .rm-b .btn{font-size:clamp(16px,2.4vh,24px);padding:.7em 1.3em}
+
+/* phone menu, waiting screen */
+.phmore{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--ln);background:var(--cd);color:var(--mu);font-size:20px;line-height:1;padding:0;cursor:pointer}
+.pm-card{gap:10px;width:min(92vw,380px)}.pm-h{font-weight:800;color:var(--mu);letter-spacing:.04em}
+.pm-i{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:12px 16px;border-radius:16px;border:1px solid var(--ln);background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer}
+.pm-i b{font-size:1.02rem}.pm-i small{color:var(--mu);font-size:.8rem}.pm-d b{color:#ff8a8a}
+.pm-x{width:100%;margin-top:2px}
+.wtv{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:10px 4px}
+.wt-ic{font-size:44px;line-height:1}.wtv .hero{margin:0}
+.wt-g{width:100%;box-sizing:border-box;padding:14px;border-radius:18px;background:var(--cd);border:1px solid var(--ln)}
+.wt-gn{font-weight:800;font-size:1.1rem;margin-bottom:4px}
+.wt-av{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:10px}
+.wt-lv{background:none;border:0;color:#ff8a8a;font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:8px}
+.gwt{opacity:.85}
