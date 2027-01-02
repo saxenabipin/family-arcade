@@ -30,7 +30,7 @@ const tbox=h("label","tbox");tbox.append(h("span",0,"Select Theme:"),tsel,h("but
 const HEXC=/^#[0-9a-f]{6}$/i;
 const COL=["#ffffff","#ff5a5f","#4ade80","#facc15","#60a5fa"],ERASE="#12233d";
 const L=[];for(let i=0;i<5;i++)L.push([0,1,2,3,4].map(c=>i*5+c),[0,1,2,3,4].map(r=>r*5+i));L.push([0,6,12,18,24],[4,8,12,16,20]);
-let bmarks=new Set(),bFlash=new Set(),bBad=false,brSeen=null,bnote="",WHY="",R,S={g:"lobby",v:-1,pl:{}},host=false,A={},mine={},myName="",lastSig,card=null,cardBg=-1,rdSeen=-1;
+let bPop=0,bmarks=new Set(),bFlash=new Set(),bBad=false,brSeen=null,bnote="",WHY="",R,S={g:"lobby",v:-1,pl:{}},host=false,A={},mine={},myName="",lastSig,card=null,cardBg=-1,rdSeen=-1;
 const LS={get(){try{return JSON.parse(localStorage.getItem("fa_player")||"null")}catch(e){return null}},set(o){try{localStorage.setItem("fa_player",JSON.stringify(o))}catch(e){}},del(){try{localStorage.removeItem("fa_player")}catch(e){}}};
 const SAVED=(()=>{const v=LS.get();return v&&v.id&&v.code&&Date.now()-v.t<432e5?v:null})();
 const myId=SAVED?SAVED.id:Math.random().toString(36).slice(2,9);
@@ -732,6 +732,11 @@ function bingoPick(){const n=S.pat.length;
   h("div","pkg",null,g=>PT.forEach(p=>g.append(h("button","pk"+(S.pat.includes(p.id)?" sel":""),null,b=>{b.onclick=()=>togglePat(p.id);
    b.append(mini(p),h("div","pn",p.n),h("span","ck","✓"))})))),
   h("div","row",null,r=>r.append(btn(n?"▶  Start game ("+n+" pattern"+(n>1?"s":"")+")":"Pick at least one pattern",startBingo,"btn big cta",0)))));}
+/* phone Bingo header: the latest ball big and gold, with the previous five like the TV shows them */
+function bcHead(){const L=S.last,pop=L&&bPop!==L,ltr=n=>"BINGO"[(n-1)/15|0];bPop=L||0;
+ return h("div","pbh",null,w=>{w.setAttribute("aria-label",L?"Last called "+ltr(L)+" "+L:"Waiting for the first number");
+  w.append(h("div","pbc",null,c=>c.append(h("div","pball"+(L?"":" idle")+(pop?" pop":""),null,b=>{b.setAttribute("aria-live","polite");b.append(h("small",0,L?ltr(L):"🎱"),h("b",0,L||"Ready?"))}),h("small","mut","Last called"))),
+   h("div","pbc",null,c=>c.append(h("div","prec",null,r=>(S.called||[]).slice(-6,-1).reverse().forEach(n=>r.append(h("div","pb",null,x=>x.append(h("small",0,ltr(n)),h("b",0,n)))))),h("small","mut",S.called&&S.called.length>1?"Previous":"\u00a0"))))})}
 function bingoPlay(){return h("div",0,null,w=>w.append(h("div","bhead",null,t=>{t.append(h("div","ball"+(S.last?"":" idle"),null,b=>{b.append(h("small",0,S.last?"BINGO"[(S.last-1)/15|0]:"🎱"),h("b",0,S.last||"Ready?"))}),h("div","rec",null,r=>S.called.slice(-6,-1).reverse().forEach(n=>r.append(h("div","bn on bnl",null,x=>x.append(h("small",0,"BINGO"[(n-1)/15|0]),h("b",0,n)))))),pwall())}),
   h("div",S.done?"win":"mut",S.msg||"Called "+S.called.length+" of 75"),
   h("div","bb",null,g=>{for(let r=0;r<5;r++){g.append(h("div","bl","BINGO"[r]));for(let c=1;c<=15;c++){const n=r*15+c;g.append(h("div","bn"+(S.called.includes(n)?" on":"")+(n===S.last?" cur":""),n))}}}),
@@ -780,7 +785,7 @@ function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true
    else if(S.br&&S.br.seq!==brSeen){brSeen=S.br.seq;if(S.br.id===myId){
     if(S.br.ok){bFlash=new Set(S.br.cells);bnote="";setTimeout(()=>{bFlash=new Set();lastSig="";render()},2400)}
     else{bnote="Not a BINGO yet. Mark every called number in a pattern first.";bBad=true;setTimeout(()=>{bBad=false;lastSig="";render()},1000)}}}
-   w.append(h("div","mut",S.last?"Last called: "+"BINGO"[(S.last-1)/15|0]+" "+S.last:"Waiting for the first number"),
+   w.append(bcHead(),
    h("div","card5",null,g=>{[..."BINGO"].forEach(l=>g.append(h("b",0,l)));card.forEach((n,i)=>g.append(h("button","cell"+(i===12?" on star":bmarks.has(i)?" on":"")+(bFlash.has(i)?" winf":""),i===12?"★":n,c=>{c.type="button";c.disabled=i===12||S.done||bmarks.has(i);c.setAttribute("aria-pressed",i===12||bmarks.has(i)?"true":"false");c.onclick=()=>{if(bmarks.has(i))return;if(S.called.includes(n))bmarks.add(i);else{bnote="Number "+n+" hasn\u2019t been called yet";lastSig="";render();const el=document.querySelectorAll(".card5 button.cell")[i];if(el){el.classList.add("nope");setTimeout(()=>el.classList.remove("nope"),1000)}if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}return}bnote="";lastSig="";render()}})))}),
    bnote?h("p","bad",bnote):h("p","mut","Tap a number on your card when it is called."),S.done?h("div","win","🎉 Game over!"):btn("BINGO!",()=>R.emit("a",{k:"bg",id:myId,n:myName,card,mk:[...bmarks]}).catch(()=>{}),"btn big"+(bBad?" nope":"")),pwall());
    if(S.msg)w.append(h("p","mut",S.msg))}} else{if(giRd!==S.rd){GI.value="";giRd=S.rd}if(S.dr===myId){if(rdSeen!==S.rd){wipe(PC,PS);rdSeen=S.rd;pend=[]}
