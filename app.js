@@ -110,12 +110,12 @@ const FXD={
    if((s.nq-=dt)<0){s.nq=rnd(1.6,3.2);const c=["236,72,153","253,224,71","20,184,166","168,85,247","249,115,22","59,130,246"][Math.random()*6|0];s.q.push({x:rnd(.08*W,.92*W),y:rnd(.1*H,.85*H),l:0,c,d:[...Array(12)].map(()=>({a:rnd(0,6.283),v:rnd(50,150),r:rnd(2.5,6)}))})}
    s.q=s.q.filter(o=>{o.l+=dt;const k=o.l/2.6;if(k>1)return false;const f=1-k,e=1-(1-Math.min(1,o.l/.6))*(1-Math.min(1,o.l/.6));glow(x,o.x,o.y,30+e*110,o.c,.34*f);o.d.forEach(p=>{const r=p.v*Math.min(o.l,.9);x.fillStyle="rgba("+o.c+","+(.6*f)+")";x.beginPath();x.arc(o.x+Math.cos(p.a)*r,o.y+Math.sin(p.a)*r+o.l*o.l*14,p.r*f+1,0,7);x.fill()});return true})}}
 };
+function fxSize(){if(!FX.cv)return;const d=fxD();FX.d=d;FX.cv.width=Math.round(innerWidth*d);FX.cv.height=Math.round(innerHeight*d)}
 /* themed background animation: drawn on a canvas ABOVE the theme photo (the photo itself is untouched), semi-transparent.
    Runs on the host (lobby and games) and lightly on phones; TVs get a low-resolution version. A frame-rate guard drops
    to half frame rate and then switches the animation off if the device cannot keep up. Disable: localStorage.faFx="0". */
 const fxTv=()=>document.documentElement.classList.contains("tv");
 function fxD(){return (fxTv()?.5:host?Math.min(devicePixelRatio||1,1.5):.7)*(FX.lo?.7:1)}
-function fxSize(){if(!FX.cv)return;const d=fxD();FX.d=d;FX.cv.width=Math.round(innerWidth*d);FX.cv.height=Math.round(innerHeight*d)}
 function fxLoop(now){if(!FX.on)return;const raw=Math.min(.1,(now-FX.pn)/1000||.016);FX.pn=now;
  if(++FX.n>20){FX.sum+=raw;if(FX.n>=110){const avg=FX.sum/90;FX.n=0;FX.sum=0;if(avg>(FX.lo?.09:.05)&&!FX.ng){if(!FX.lo){FX.lo=true;fxSize();FX.st=FXD[FX.th].init(innerWidth,innerHeight)}else{FX.dead=true;fxStop();return}}}}
  if(FX.lo){FX.ph=!FX.ph;if(FX.ph){FX.raf=requestAnimationFrame(fxLoop);return}}
