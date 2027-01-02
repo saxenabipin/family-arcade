@@ -815,3 +815,12 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .lbjp.new{animation:lbin .5s cubic-bezier(.3,1.4,.5,1)}
 @keyframes lbin{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.lbjp.new{animation:none}}
+
+/* phone header: logo, game tag and score on one slim row */
+.phbar{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:4px 2px 8px;margin:0 0 6px;border-bottom:1px solid var(--ln)}
+.phbar img.l-ph{height:34px;width:auto;margin:0;flex:0 0 auto}
+.phbar .gtag{flex:1 1 auto;min-width:0;margin:0;display:flex;flex-direction:column;align-items:center;line-height:1.15;color:var(--tx,#fff)}
+.phbar .gtag span{font-size:.82rem;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phbar .gtag small{font-size:.66rem;color:var(--mu);font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phbar .pmini{flex:0 0 auto;margin:0;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--cd);border:1px solid var(--ln)}
+.phbar .pmini .av{--s:30px}.phbar .pmini b{font-size:.9rem;white-space:nowrap}.phbar .pmini .pgs{margin:0;font-size:.7rem;color:var(--go)}

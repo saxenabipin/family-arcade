@@ -767,9 +767,9 @@ function lbJoined(){const ids=Object.keys(S.pl),first=lbSeen===null,fresh=id=>!f
  const box=h("div","lbj",null,b=>{b.setAttribute("aria-live","polite");b.append(h("div","lbjt",ids.length+(ids.length===1?" player":" players")+" joined"),h("div","lbjl",null,l=>ids.forEach(id=>{const p=S.pl[id];l.append(h("div","lbjp"+(id===myId?" me":"")+(fresh(id)?" new":""),null,c=>c.append(av(p.a,30),h("span",0,(p.n||"Player")+(id===myId?" (you)":"")))))})))});
  lbSeen=new Set(ids);return box}
 function phone(){const w=h("div","ph"),me=S.pl[myId];if(me&&!joined){joined=true;try{navigator.vibrate&&navigator.vibrate([70,40,70])}catch(e){}}
- w.append(logo("l-ph"));
- w.append(h("div","pmini",null,e=>e.append(av(myAv),h("span",0,myName),h("b",0,(me?me.s:0)+" pts"),S.gs&&S.gs[myId]!=null?h("small","pgs"," \u00b7 this game +"+S.gs[myId]):"")));
- if(S.g!=="lobby"&&S.g!=="final"){const m=gmeta();w.append(h("div","gtag",m.e+" "+m.n+" · "+m.t))}
+ w.append(h("div","phbar",null,bar=>{bar.append(logo("l-ph"));
+  if(S.g!=="lobby"&&S.g!=="final"){const m=gmeta();bar.append(h("div","gtag",null,g=>g.append(h("span",0,m.e+" "+m.n),h("small",0,m.t))))}else bar.append(h("div","gtag"));
+  bar.append(h("div","pmini",null,e=>e.append(av(myAv,30),h("b",0,(me?me.s:0)+" pts"),S.gs&&S.gs[myId]!=null?h("small","pgs","+"+S.gs[myId]):"")))}));
  if(S.g==="lobby")w.append(h("div","me",null,e=>e.append(av(myAv))),h("h2","hero",T().e+" You\u2019re in!"),h("p","mut","Watch the TV. The host will pick a game."),lbJoined());
  else if(S.g==="trivia"){w.append(h("h3",0,S.qt));
   S.op.forEach((t,i)=>{const b=btn("ABCD"[i]+"   "+t,()=>{mine={q:S.q,c:i};R.emit("a",{k:"ans",id:myId,n:myName,q:S.q,c:i}).catch(()=>{});lastSig="";render()},"opt"+(mine.q===S.q&&mine.c===i?" sel":"")+(S.ph==="r"?(i===S.cr?" ok":" dim"):""));b.disabled=mine.q===S.q||S.ph==="r";w.append(b)});
