@@ -858,3 +858,6 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .jchip:hover,.jchip:focus-visible{border-color:var(--go)}
 @media(max-width:900px){.jchip{display:none}}
 .lb{max-height:calc(100vh - 204px)}
+
+/* themed animation sits on top of the photo, semi-transparent; a bit softer during games */
+.bk-cv.on{opacity:.85}.bk-cv.on.sub{opacity:.55}
