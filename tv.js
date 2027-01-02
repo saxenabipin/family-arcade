@@ -1,7 +1,7 @@
 /* Family Arcade: TV mode.
    Switches on for the smart TV apps (they open the site with ?tv=1) and for TV browsers. The normal website is unchanged.
    ?tv=1 turns it on and remembers it on this device, ?tv=0 turns it off again.
-   What it adds: a "Press OK" start screen that hosts straight away, remote-control (arrow keys, OK, Back) navigation,
+   What it adds: the normal start page with "Start the party" highlighted, remote-control (arrow keys, OK, Back) navigation,
    a Back key that closes popups, steps back to the menu, and only exits on a second press, and a keep-awake request. */
 (function(){
 var UA=navigator.userAgent,q=new URLSearchParams(location.search),tv=q.get("tv"),saved=null;
@@ -41,6 +41,7 @@ function move(dir){var list=cands(),vp=document.querySelector(".vpanel");if(vp)l
  if(best){best.focus();var q=box(best).getBoundingClientRect();if(q.top<0||q.bottom>innerHeight)best.scrollIntoView({block:"center"})}}
 /* what to highlight first: the main action, otherwise the first button (never a text box, that would pop up the TV keyboard) */
 function pick(list){var i,el;for(i=0;i<list.length;i++){el=list[i];if(el.classList.contains("cta"))return el}
+ for(i=0;i<list.length;i++){el=list[i];if(el.classList.contains("sq")&&el.classList.contains("btn"))return el}
  for(i=0;i<list.length;i++){el=list[i];if(el.classList.contains("gt")&&el.classList.contains("sel"))return el}
  for(i=0;i<list.length;i++){el=list[i];if(el.tagName==="BUTTON")return el}return list[0]||null}
 
@@ -100,6 +101,6 @@ try{if(window.tizen&&tizen.power)tizen.power.request("SCREEN","SCREEN_NORMAL")}c
 try{if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(function(){})}catch(e){}
 try{if(window.tizen&&tizen.tvinputdevice)["MediaPlayPause"].forEach(function(n){try{tizen.tvinputdevice.registerKey(n)}catch(e){}})}catch(e){}
 
-function boot(){watch();splash()}
+function boot(){watch();setTimeout(settle,250);setTimeout(settle,1500)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
