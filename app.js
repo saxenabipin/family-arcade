@@ -792,8 +792,8 @@ function phMenu(){const old=document.querySelector(".rm-ov");if(old)old.remove()
  const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close()}};
  const inGame=S.g!=="lobby"&&S.g!=="final"&&!(S.wt&&S.wt[myId]);
  const ov=h("div","rm-ov pm-ov",null,o=>{o.onclick=e=>{if(e.target===o)close()};
-  o.append(h("div","rm-card glass pm-card",null,c=>{c.setAttribute("role","dialog");c.setAttribute("aria-label","Menu");
-   c.append(h("div","pm-h",myName||"Menu"));
+  o.append(h("div","rm-card glass pm-card",null,c=>{c.setAttribute("role","dialog");c.setAttribute("aria-label","Exit options");
+   c.append(h("div","pm-h",myName||"Exit options"));
    if(inGame){const m=gmeta();c.append(h("button","pm-i",null,b=>{b.type="button";b.append(h("b",0,"\u23f8 Sit out "+m.n),h("small",0,"Wait on the side and join back in any time"));b.onclick=()=>{close();R.emit("a",{k:"sit",id:myId,n:myName}).catch(()=>{})}}))}
    c.append(h("button","pm-i pm-d",null,b=>{b.type="button";b.append(h("b",0,"\ud83d\udeaa Leave the arcade"),h("small",0,"Removes you from the player list"));b.onclick=()=>{close();phLeaveAsk()}}),
     h("button","btn alt rm-no pm-x","Close",x=>{x.type="button";x.onclick=close}))}))});
@@ -808,7 +808,7 @@ function waitView(){const m=gmeta(),n=Object.keys(S.pl).length,ids=Object.keys(S
 function phone(){const w=h("div","ph"),wtm=S.wt&&S.wt[myId],me=S.pl[myId]||wtm;if(me&&!joined){joined=true;try{navigator.vibrate&&navigator.vibrate([70,40,70])}catch(e){}}
  w.append(h("div","phbar",null,bar=>{bar.append(logo("l-ph"));
   if(S.g!=="lobby"&&S.g!=="final"){const m=gmeta();bar.append(h("div","gtag",null,g=>g.append(h("span",0,m.e+" "+m.n),h("small",0,m.t))))}else bar.append(h("div","gtag"));
-  bar.append(h("div","pmini",null,e=>e.append(av(myAv,30),h("b",0,(me?me.s:0)+" pts"),S.gs&&S.gs[myId]!=null?h("small","pgs","+"+S.gs[myId]):"")),h("button","phmore","\u22ef",x=>{x.type="button";x.setAttribute("aria-label","Menu");x.onclick=phMenu}))}));
+  bar.append(h("div","pmini",null,e=>e.append(av(myAv,30),h("b",0,(me?me.s:0)+" pts"),S.gs&&S.gs[myId]!=null?h("small","pgs","+"+S.gs[myId]):"")),h("button","phmore",null,x=>{x.type="button";x.setAttribute("aria-label","Exit options");x.title="Exit options";x.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>';x.onclick=phMenu}))}));
  if(wtm){w.append(waitView());return w}
  if(S.g==="lobby")w.append(h("div","me",null,e=>e.append(av(myAv))),h("h2","hero",T().e+" You\u2019re in!"),h("p","mut","Watch the TV. The host will pick a game."),lbJoined());
  else if(S.g==="trivia"){w.append(h("h3",0,S.qt));

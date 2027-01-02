@@ -848,3 +848,4 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .wt-av{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:10px}
 .wt-lv{background:none;border:0;color:#ff8a8a;font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:8px}
 .gwt{opacity:.85}
+.phmore{display:inline-flex;align-items:center;justify-content:center}.phmore svg{display:block}
