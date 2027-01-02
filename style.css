@@ -775,9 +775,9 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .gsc span:not(.tydots){overflow-wrap:anywhere}
 .gsc.gty{align-items:center;border:1px dashed var(--go);background:rgba(255,215,106,.12)}.gsc.gty b::after{content:" \270d\fe0f"}
 
-.lb li>.av{width:clamp(20px,calc((100vh - 290px)/var(--n,1) - 16px),34px)!important;height:clamp(20px,calc((100vh - 290px)/var(--n,1) - 16px),34px)!important;font-size:calc(clamp(20px,calc((100vh - 290px)/var(--n,1) - 16px),34px)*.6)}
-.lb ol{gap:clamp(3px,calc((100vh - 290px)/var(--n,1)/6),6px)}
-.lb li{padding-top:clamp(2px,calc((100vh - 290px)/var(--n,1)/9),5px);padding-bottom:clamp(2px,calc((100vh - 290px)/var(--n,1)/9),5px)}
+.lb li>.av{width:clamp(20px,calc((100vh - 430px)/var(--n,1) - 16px),34px)!important;height:clamp(20px,calc((100vh - 430px)/var(--n,1) - 16px),34px)!important;font-size:calc(clamp(20px,calc((100vh - 430px)/var(--n,1) - 16px),34px)*.6)}
+.lb ol{gap:clamp(3px,calc((100vh - 430px)/var(--n,1)/6),6px)}
+.lb li{padding-top:clamp(2px,calc((100vh - 430px)/var(--n,1)/9),5px);padding-bottom:clamp(2px,calc((100vh - 430px)/var(--n,1)/9),5px)}
 /* Word Scramble */
 .scr-tl{display:flex;flex-wrap:wrap;justify-content:center;gap:.18em;font-size:clamp(2.2rem,min(calc(70vw/(var(--scN,8)*1.4)),15vh,9rem),9rem);max-width:100%}
 .scr-t{width:1.15em;height:1.25em;display:grid;place-items:center;border-radius:.16em;background:linear-gradient(180deg,var(--cd2),var(--cd));border:2px solid var(--go);color:var(--fg);font-weight:900;line-height:1;box-shadow:0 .07em 0 rgba(0,0,0,.4),0 .2em .5em rgba(0,0,0,.25);animation:scrin .45s cubic-bezier(.3,1.4,.5,1) backwards}
@@ -849,3 +849,12 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .wt-lv{background:none;border:0;color:#ff8a8a;font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:8px}
 .gwt{opacity:.85}
 .phmore{display:inline-flex;align-items:center;justify-content:center}.phmore svg{display:block}
+
+/* persistent join card during games */
+.jchip{position:fixed;left:12px;bottom:calc(40px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:center;gap:10px;width:clamp(170px,13vw,250px);box-sizing:border-box;padding:8px 10px;text-align:left;color:inherit;font:inherit;cursor:pointer;border-radius:18px}
+.jc-q{flex:0 0 auto;width:clamp(56px,4.2vw,80px);background:#fff;border-radius:10px;padding:6px;line-height:0;box-sizing:border-box}.jc-q svg{width:100%;height:auto;display:block}
+.jc-t{display:flex;flex-direction:column;min-width:0;line-height:1.15}.jc-l{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);font-weight:700}
+.jc-c{font-size:clamp(1.3rem,1.7vw,2rem);font-weight:800;letter-spacing:.08em;color:var(--go)}.jc-h{font-size:.66rem;color:var(--mu);margin-top:2px}
+.jchip:hover,.jchip:focus-visible{border-color:var(--go)}
+@media(max-width:900px){.jchip{display:none}}
+.lb{max-height:calc(100vh - 204px)}

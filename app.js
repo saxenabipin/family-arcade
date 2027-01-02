@@ -252,7 +252,7 @@ const sendJ=()=>R.emit("a",{k:"j",id:myId,n:myName,a:myAv}).catch(()=>{});
 /* ---------- host logic ---------- */
 async function startHost(){host=true;try{chime.c=chime.c||new(window.AudioContext||window.webkitAudioContext)();chime.c.resume();mkMute()}catch(e){}S={g:"lobby",v:0,th:"general",sel:"trivia",pl:{},code:Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz"[Math.random()*23|0]).join("")};
  if(!await conn(S.code))return fail();R.on("a",onA);setInterval(()=>R.emit("st",S).catch(()=>{}),2000);render()}
-const up=()=>{if(S.g==="lobby"||S.g==="final")wtBack();S.gs=curGS();S.v++;R.emit("st",S).catch(()=>{});render();stRefresh();if(qrEl&&S.g!=="lobby")qrSet(false)};
+const up=()=>{if(S.g==="lobby"||S.g==="final")wtBack();S.gs=curGS();S.v++;R.emit("st",S).catch(()=>{});render();stRefresh();if(qrEl&&qrFrom==="lobby"&&S.g!=="lobby")qrSet(false)};
 /* scores earned in a game are only kept if the game finishes; leaving mid-game restores the scores from when it started */
 let SBASE=null,SBANKED=true,exitAsk="",exitT;
 const curGS=()=>{const o={};if(SBASE&&S.g!=="lobby"&&S.g!=="final")Object.entries(S.pl).forEach(([id,p])=>o[id]=Math.max(0,(p.s||0)-(SBASE[id]||0)));return o};
@@ -561,7 +561,7 @@ function guess(id,t){if(!S.pl[id])return;S.gd=S.gd||[];if(S.gd.includes(id))retu
  up()}
 
 /* ---------- views ---------- */
-function render(){if(S.g==="bingo")clWarm();bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&(S.g==="bingo"||S.g==="poker")?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick"&&!((S.g==="emoji"||S.g==="fun"||S.g==="scr")&&S.ph==="pick");app.className=showSel?"lob":inGame?"inl"+(S.g==="poker"?" pkgm":""):"";lbUpdate(inGame&&S.g!=="poker");tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length,(S.gd||[]).length,myGuessRd===S.rd,S.g==="ff"?S.v:"",S.g==="fun"?[S.ui,fuDone()?(S.uan||[]).length:0,(S.uvd||[]).length,(S.uo||[]).length,(S.ur||[]).length].join(","):"",S.g==="scr"?[S.xi,S.xh,S.ph,(S.xs||[]).length,S.xm&&S.xm[myId]?S.xm[myId].q+S.xm[myId].m:""].join(","):"",S.g==="emoji"?[S.ei,S.eh,S.ew||0,(S.es||[]).length,S.ex&&S.ex[myId]?S.ex[myId].q+S.ex[myId].m:""].join(","):"",S.wt&&S.wt[myId]?"w"+Object.keys(S.pl).length+S.g:"",S.g==="lobby"?Object.keys(S.pl).map(k=>k+":"+S.pl[k].n+":"+S.pl[k].a).join(","):"",S.br?S.br.seq:"",S.g==="poker"&&S.pk?[S.pk.k,S.pk.ph,S.pk.tn,(S.pk.sel||[]).join(),PKME?PKME.j:""].join(","):"",S.gs&&S.gs[myId]].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
+function render(){if(S.g==="bingo")clWarm();bkVid(false);theme(S.th);lmSync();fxSync();document.documentElement.dataset.bk=(S.g==="trivia"||S.g==="qpick"||S.g==="final")&&S.cat==="Bollywood"?"bw":"";bkRefresh();app.style.maxWidth=host&&(S.g==="bingo"||S.g==="poker")?"none":"";const showSel=host&&S.g==="lobby";const inGame=host&&S.g!=="lobby"&&S.g!=="final"&&S.g!=="qpick"&&!((S.g==="emoji"||S.g==="fun"||S.g==="scr")&&S.ph==="pick");app.className=showSel?"lob":inGame?"inl"+(S.g==="poker"?" pkgm":""):"";lbUpdate(inGame&&S.g!=="poker");jcUpdate(host&&S.g!=="lobby");tbox.style.display=showSel?"":"none";tsel.value=S.th||"general";if(!host){const m=S.pl[myId];const sig=[S.g,S.ph,S.q,S.dr,S.rd,S.bg,S.called&&S.called.length,S.done,S.pat&&S.pat.join(),JSON.stringify(S.wn),S.msg,S.cr,m&&m.s,S.an&&S.an.length,(S.gd||[]).length,myGuessRd===S.rd,S.g==="ff"?S.v:"",S.g==="fun"?[S.ui,fuDone()?(S.uan||[]).length:0,(S.uvd||[]).length,(S.uo||[]).length,(S.ur||[]).length].join(","):"",S.g==="scr"?[S.xi,S.xh,S.ph,(S.xs||[]).length,S.xm&&S.xm[myId]?S.xm[myId].q+S.xm[myId].m:""].join(","):"",S.g==="emoji"?[S.ei,S.eh,S.ew||0,(S.es||[]).length,S.ex&&S.ex[myId]?S.ex[myId].q+S.ex[myId].m:""].join(","):"",S.wt&&S.wt[myId]?"w"+Object.keys(S.pl).length+S.g:"",S.g==="lobby"?Object.keys(S.pl).map(k=>k+":"+S.pl[k].n+":"+S.pl[k].a).join(","):"",S.br?S.br.seq:"",S.g==="poker"&&S.pk?[S.pk.k,S.pk.ph,S.pk.tn,(S.pk.sel||[]).join(),PKME?PKME.j:""].join(","):"",S.gs&&S.gs[myId]].join("|");if(sig===lastSig&&app.firstChild)return;lastSig=sig}
  const fe=document.activeElement,keep=!host&&fe&&fe.tagName==="INPUT"&&app.contains(fe)?fe:null,sel=keep?[fe.selectionStart,fe.selectionEnd]:null;
  app.replaceChildren(host?tv():phone());
  if(keep&&document.contains(keep)){try{keep.focus({preventScroll:true});keep.setSelectionRange(sel[0],sel[1])}catch(e){}}}
@@ -589,10 +589,10 @@ function tv(){if(S.g==="final")return h("div","tv",null,w=>w.append(finalView())
  if(S.g!=="lobby"&&S.g!=="final")w.append(exitBar());return w}
 
 /* enlarge the join QR code in a centred modal */
-let qrEl=null,qrCur="";
+let qrEl=null,qrCur="",qrFrom="",jcEl=null,jcCode="",jcSvg="";
 const QRI_OUT='<span class="qr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span>';
 const QRI_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></svg>';
-function qrSet(on){if(!on){if(qrEl){qrEl.remove();qrEl=null}return}if(qrEl||!qrCur)return;
+function qrSet(on){if(!on){if(qrEl){qrEl.remove();qrEl=null}return}if(qrEl||!qrCur)return;qrFrom=S.g;
  const url=location.origin+location.pathname;
  qrEl=h("div","qr-ov",null,o=>{o.onclick=e=>{if(e.target===o)qrSet(false)};
   o.append(h("div","qr-card glass",null,c=>{c.setAttribute("role","dialog");c.setAttribute("aria-label","Scan to join");
@@ -632,6 +632,12 @@ function resetCtl(){return h("span","rsc",null,w=>{let t;
  const idle=()=>{clearTimeout(t);w.replaceChildren(h("button","rs-link","↺ Reset scores",b=>{b.type="button";b.onclick=ask}))},
  ask=()=>{w.replaceChildren(h("span","rs-q","Reset all scores to 0?"),h("button","rs-y","Yes, reset",b=>{b.type="button";b.onclick=()=>{idle();resetScores()}}),h("button","rs-n","Cancel",b=>{b.type="button";b.onclick=idle}));t=setTimeout(idle,7000)};
  idle()})}
+/* host, during games: a small always-visible "Join" card (QR + room code); press/click to enlarge so late joiners can scan */
+function jcUpdate(on){if(!on||!S.code){if(jcEl){jcEl.remove();jcEl=null}return}
+ if(jcCode!==S.code||!jcSvg){jcCode=S.code;jcSvg="";try{const q=qrcode(0,"M");q.addData(location.origin+location.pathname+"?join="+S.code.toUpperCase());q.make();jcSvg=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){console.error(e)}}
+ if(!jcSvg)return;qrCur=jcSvg;
+ if(!jcEl){jcEl=h("button","jchip glass");jcEl.type="button";jcEl.title="Show the big QR code";jcEl.setAttribute("aria-label","Join code "+S.code.toUpperCase()+". Enlarge QR code");jcEl.onclick=()=>qrSet(true);document.body.append(jcEl)}
+ if(jcEl.dataset.c!==S.code){jcEl.dataset.c=S.code;jcEl.replaceChildren(h("span","jc-q",null,q=>q.innerHTML=jcSvg),h("span","jc-t",null,t=>t.append(h("span","jc-l","Join"),h("span","jc-c",S.code.toUpperCase()),h("span","jc-h","Tap to enlarge"))))}}
 let lbEl=null;
 function lbUpdate(on){if(!on){if(lbEl){lbEl.remove();lbEl=null}return}
  if(!lbEl){lbEl=h("aside","lb glass");lbEl.setAttribute("aria-label","Scoreboard");document.body.append(lbEl)}
