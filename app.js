@@ -786,7 +786,7 @@ function mkMute(){if(document.querySelector(".mute"))return;
  b.onclick=()=>{if(panel)return close();panel=h("div","vpanel glass");draw();document.body.append(panel);document.addEventListener("click",outside,true)};
  document.body.append(b)}
 function bingoPick(){const n=S.pat.length;
- return h("div",0,null,w=>w.append(h("h2",0,"🎱 Choose the winning patterns"),h("p","mut","Tap to select. The game starts when you press Start."),
+ return h("div","bpick",null,w=>w.append(h("h2",0,"🎱 Choose the winning patterns"),h("p","mut","Tap to select. The game starts when you press Start."),
   h("div","pkg",null,g=>PT.forEach(p=>g.append(h("button","pk"+(S.pat.includes(p.id)?" sel":""),null,b=>{b.onclick=()=>togglePat(p.id);
    b.append(mini(p),h("div","pn",p.n),h("span","ck","✓"))})))),
  h("div","ncm",null,c=>{c.append(h("div","ncl","Number calling"),h("div","seg",null,g=>[["manual","Manual"],["auto","Auto"]].forEach(([m,t])=>g.append(h("button","segb"+(S.cm===m?" on":""),t,b=>{b.type="button";b.setAttribute("aria-pressed",S.cm===m?"true":"false");b.onclick=()=>setCm(m)})))));

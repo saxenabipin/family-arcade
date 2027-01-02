@@ -872,3 +872,14 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .abar i{display:block;height:100%;width:100%;background:var(--go);transform-origin:left;animation:abar linear forwards}
 @keyframes abar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .ncm{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin:10px 0 4px}
+
+/* Bingo pattern screen: sit a little higher and give the number-calling row and Start button breathing room */
+.bpick{margin-top:-4.5vh}
+.bpick h2{margin-bottom:.4em}.bpick>p.mut{margin:.2em 0 .6em}
+.bpick .pkg{margin:.6vw auto 0}
+.bpick .ncm{margin:3.2vh 0 2.6vh}
+.bpick .row{margin-top:2.4vh;margin-bottom:3vh}
+/* shorter screens: scale the pattern screen so Start stays visible */
+@media(max-height:1000px){.bpick{zoom:.9}}
+@media(max-height:860px){.bpick{zoom:.78}}
+@media(max-height:760px){.bpick{zoom:.68}}
