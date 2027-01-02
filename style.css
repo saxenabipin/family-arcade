@@ -804,3 +804,14 @@ button.cell.winf{animation:cwin .5s ease-in-out 4;background:var(--go)!important
 .pb{width:clamp(34px,9.6vw,46px);aspect-ratio:1;border-radius:50%;background:var(--rd);border:1px solid rgba(255,255,255,.55);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:clamp(13px,4vw,18px);line-height:1}
 .pb small{font-size:.5em;font-weight:800;letter-spacing:.06em;opacity:.9}
 @media(prefers-reduced-motion:reduce){.pball.pop{animation:none}}
+
+/* phone lobby: players joined */
+.lbj{margin:14px 0 6px;width:100%;max-width:420px}
+.lbjt{font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin-bottom:8px}
+.lbjl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.lbjp{display:flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;border-radius:999px;background:var(--cd);border:1px solid var(--ln);font-weight:700;font-size:.9rem;max-width:100%}
+.lbjp span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9em}
+.lbjp.me{border-color:var(--go)}
+.lbjp.new{animation:lbin .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes lbin{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.lbjp.new{animation:none}}
